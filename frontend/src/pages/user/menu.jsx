@@ -2,9 +2,36 @@ import { useState } from "react";
 
 /* ============================================================
    HALAMAN MENU TERA — satu file (struktur + CSS + JS)
-   FOTO: simpan di  frontend/public/images/menu/
-   Nama file = nama menu huruf kecil, spasi jadi tanda "-" (daftar ada di data di bawah)
+   Simpan di: src/pages/user/menu.jsx
+
+   FOTO: simpan semua di  frontend/public/images/menu/
+   Daftar nama file (harus persis, huruf kecil):
+     menu-hero.jpg          -> foto kecil di kanan banner atas
+     coffee-espresso.jpg    -> foto Espresso based
+     coffee-iced.jpg        -> foto Iced coffee
+     poster-signature.jpg   -> poster Signature Beverages
+     tea-based.jpg          -> foto Tea based
+     matcha-moment.jpg      -> foto Matcha (tinggi / potret)
+     poster-makanan.jpg     -> poster Makanan
+     poster-snacks.jpg      -> poster Snacks
+     poster-indomie.jpg     -> poster Indomie Series
+   Foto yang belum ada tidak merusak tampilan (area kosong saja).
    ============================================================ */
+
+const IMG = {
+  hero: "/images/menu/menu-hero.jpg",
+  espresso: "/images/menu/coffee-espresso.jpg",
+  iced: "/images/menu/coffee-iced.jpg",
+  signature: "/images/menu/poster-signature.jpg",
+  tea: "/images/menu/tea-based.jpg",
+  matcha: "/images/menu/matcha-moment.jpg",
+  makanan: "/images/menu/poster-makanan.jpg",
+  snacks: "/images/menu/poster-snacks.jpg",
+  indomie: "/images/menu/poster-indomie.jpg",
+};
+
+/* Tampilkan strip kecil di bawah navbar (seperti di Figma)? */
+const SHOW_STRIP = true;
 
 /* ---------------- CSS ---------------- */
 const css = `
@@ -12,14 +39,18 @@ const css = `
 
 :root {
   --green: #10302a;
-  --green-deep: #0a211d;
+  --green-deep: #0f241e;
+  --green-mid: #173a31;
   --orange: #ee7a42;
-  --orange-dark: #d9622b;
-  --cream: #f4efe6;
+  --orange-dark: #b9552a;
+  --gold: #e3b98a;
+  --cream: #f6f1e7;
+  --paper: #fffcf5;
   --mint: #e1eadd;
   --aqua: #3cc4df;
   --ink: #17221f;
   --muted: #5d6b66;
+  --line: #ddd3bd;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "DM Sans", system-ui, sans-serif;
 }
@@ -33,37 +64,25 @@ ul { list-style: none; }
 :focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
 
 .container { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; }
-h1 { font-size: clamp(2.8rem, 7vw, 5.2rem); color: #fff; }
-h1 em { color: var(--orange); font-weight: 500; }
-h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); }
-h3 { font-size: 1.5rem; }
+h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
 
-.eyebrow { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); font-weight: 700; margin-bottom: 14px; }
-.eyebrow--dark { color: var(--orange-dark); }
-
-/* ---------- Buttons & links ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-weight: 700; font-size: .92rem; border: 2px solid transparent; transition: transform .2s, background .2s, color .2s; cursor: pointer; }
 .btn:hover { transform: translateY(-2px); }
 .btn--orange { background: var(--orange); color: #fff; }
-.btn--orange:hover { background: var(--orange-dark); }
-.btn--ghost { border-color: rgba(255,255,255,.35); color: #fff; }
-.btn--ghost:hover { background: rgba(255,255,255,.1); }
-.btn--dark { background: var(--green); color: #fff; }
-.btn--dark:hover { background: var(--green-deep); }
-.btn--soft { background: #ece4d4; color: var(--green); }
-.btn--block { width: 100%; }
-.link { font-weight: 700; font-size: .92rem; color: var(--green); border-bottom: 2px solid var(--orange); padding-bottom: 2px; align-self: flex-end; }
-.link--light { color: #fff; align-self: auto; display: inline-block; margin-top: 8px; }
+.btn--orange:hover { background: #d9622b; }
 
 /* ---------- Navbar ---------- */
-.nav { position: sticky; top: 0; z-index: 50; background: rgba(16,48,42,.92); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.08); }
-.nav__inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.nav { position: sticky; top: 0; z-index: 50; background: rgba(16,48,42,.96); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.08); }
+.nav__inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 20px; }
 .logo { font-family: var(--serif); font-size: 2.1rem; font-weight: 600; color: var(--orange); line-height: .9; display: flex; flex-direction: column; }
 .logo small { font-family: var(--sans); font-size: .5rem; letter-spacing: .2em; text-transform: uppercase; color: #cfd9d3; margin-top: 4px; }
-.nav__links { display: flex; align-items: center; gap: 30px; color: #e9efe9; font-size: .92rem; }
+.nav__links { display: flex; align-items: center; gap: 34px; color: #e9efe9; font-size: .92rem; }
 .nav__links a:not(.btn):hover { color: var(--orange); }
+.nav__links a.is-active:not(.btn) { color: var(--orange); }
+.nav__cta--m { display: none; }
 .nav__burger { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; flex-direction: column; justify-content: center; gap: 6px; align-items: center; }
 .nav__burger span { width: 24px; height: 2px; background: #fff; border-radius: 2px; }
 
@@ -78,87 +97,152 @@ h3 { font-size: 1.5rem; }
 
 /* ---------- MENU PAGE ---------- */
 .menu { background: var(--cream); padding-bottom: 70px; }
-.menu h1 { color: var(--green); }
-.mhead { padding: 64px 0 36px; }
-.mhead__sub { color: var(--muted); max-width: 52ch; margin-top: 16px; }
 
-.catwrap { position: sticky; top: 72px; z-index: 40; padding: 10px 0; background: linear-gradient(var(--cream) 70%, rgba(244,239,230,0)); }
-.catbar { display: flex; gap: 4px; background: var(--green); border-radius: 14px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
+.strip { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0; font-size: .76rem; color: var(--muted); }
+.strip span:last-child { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green); }
+
+/* banner */
+.mhero { display: grid; grid-template-columns: 1fr minmax(220px, 290px); gap: 28px; align-items: center; background: var(--green); border-radius: 26px; padding: 26px 26px 26px 44px; margin-top: 8px; }
+.eyebrow { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--orange-dark); }
+.mhero .eyebrow { color: var(--gold); }
+.mhero h1 { color: #fff; font-size: clamp(2.3rem, 4.6vw, 3.7rem); margin: 18px 0 14px; letter-spacing: -.005em; }
+.mhero p { color: #dfe9e3; font-size: .95rem; max-width: 62ch; }
+.mhero__img { aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: linear-gradient(150deg, #24574b, #173a31); }
+.mhero__img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* kategori */
+.catwrap { position: sticky; top: 72px; z-index: 40; padding: 14px 0 10px; background: linear-gradient(var(--cream) 75%, rgba(246,241,231,0)); }
+.catbar { display: flex; background: var(--mint); border-radius: 16px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
 .catbar::-webkit-scrollbar { display: none; }
-.catbar a { flex: 1; white-space: nowrap; text-align: center; color: #dbe5df; font-size: .85rem; font-weight: 500; padding: 12px 18px; border-radius: 10px; transition: background .2s, color .2s; }
-.catbar a i { font-style: normal; color: var(--orange); font-weight: 700; margin-right: 6px; }
-.catbar a:hover { background: var(--orange); color: #fff; }
-.catbar a:hover i { color: #fff; }
+.catbar a { flex: 1; white-space: nowrap; text-align: center; color: var(--green); font-size: .86rem; font-weight: 500; padding: 14px 16px; border-radius: 12px; position: relative; transition: background .2s, color .2s; }
+.catbar a + a::before { content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: #c5d1c0; }
+.catbar a i { font-style: normal; font-weight: 700; margin-right: 6px; color: var(--orange-dark); }
+.catbar a:hover { background: var(--green); color: #fff; }
+.catbar a:hover i, .catbar a:hover::before, .catbar a:hover + a::before { color: var(--gold); background: transparent; }
 
-.msec { padding-top: 64px; scroll-margin-top: 120px; }
-.msec__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid #d9ceb8; padding-bottom: 14px; margin-bottom: 26px; }
-.msec__head h2 { color: var(--green); }
-.msec__tag { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1.1rem; }
+/* judul bagian */
+.msec { padding-top: 56px; scroll-margin-top: 150px; }
+.msec__head { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 14px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+.msec__head::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 54px; height: 2px; background: var(--orange); }
+.msec__head h2 { color: var(--green); margin-top: 8px; }
+.pill { flex: none; background: var(--mint); color: var(--green); font-size: .74rem; font-weight: 700; padding: 8px 24px; border-radius: 99px; margin-bottom: 6px; }
 
 /* daftar harga */
-.plist li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #d3c8b1; font-size: .92rem; }
+.plist li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e4dbc7; font-size: .9rem; }
+.plist span { color: #2c3b36; }
 .plist b { font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
-.plist li:hover span { color: var(--orange-dark); }
-.mcol h3 { color: var(--green); font-size: 1.6rem; margin: 18px 0 8px; }
-.mcol__img { aspect-ratio: 16/11; border-radius: 16px; overflow: hidden; background: #dcd2bc; }
+.mcol h3 { font-family: var(--sans); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; color: var(--green); margin: 18px 0 8px; }
+.mcol__img { aspect-ratio: 16 / 7.4; border-radius: 16px; overflow: hidden; background: #dcd2bc; }
 .mcol__img img { width: 100%; height: 100%; object-fit: cover; }
-.coffee, .tea { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
-.brew { margin-top: 20px; background: var(--mint); border-radius: 12px; padding: 16px 18px; }
-.brew h4 { font-family: var(--serif); font-size: 1.3rem; color: var(--green); }
-.brew p { font-size: .85rem; color: var(--muted); }
 
-.tea { grid-template-columns: 1fr 1.1fr 1fr; }
-.tea__big { position: relative; align-self: stretch; min-height: 380px; border-radius: 18px; overflow: hidden; background: #3d6b3a; }
+/* coffee */
+.coffee { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.sidecard { align-self: stretch; background: var(--mint); border-radius: 18px; padding: 24px 24px 28px; }
+.sidecard .eyebrow { display: block; }
+.sidecard h3 { font-family: var(--sans); font-weight: 700; font-size: 1.2rem; letter-spacing: -.01em; color: var(--green); margin: 14px 0 10px; }
+.sidecard .plist li { border-bottom-color: #cdd8c8; }
+.sidecard hr { border: 0; border-top: 1px solid #c5d1c0; margin: 22px 0 6px; }
+.sidecard p { font-size: .84rem; color: var(--muted); }
+
+/* signature */
+.sig { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 36px; background: var(--green-mid); border-radius: 26px; padding: 20px 20px 20px 52px; margin-top: 56px; scroll-margin-top: 150px; }
+.sig__txt { display: flex; flex-direction: column; padding: 34px 0 30px; }
+.sig__eyebrow { display: flex; align-items: center; gap: 12px; color: var(--gold); }
+.sig__eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--gold); }
+.sig h2 { font-size: clamp(3rem, 6.2vw, 5rem); line-height: 1; color: #fff; margin: 40px 0 22px; }
+.sig__lead { color: #dbe6e0; max-width: 34ch; }
+.sig__meta { margin-top: auto; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); }
+.sig__meta span { display: block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--gold); }
+.sig__meta b { display: block; margin-top: 4px; color: #fff; font-size: 1.02rem; }
+.sig__poster { aspect-ratio: 5 / 6.9; background: #fff; border-radius: 18px; overflow: hidden; }
+.sig__poster img { width: 100%; height: 100%; object-fit: contain; }
+
+/* tea */
+.tea { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .74fr) minmax(0, 1.25fr); gap: 24px; align-items: start; }
+.tea__big { position: relative; align-self: stretch; min-height: 340px; border-radius: 18px; overflow: hidden; background: #4f8a2b; }
 .tea__big img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tea__big span { position: absolute; left: 18px; bottom: 16px; font-family: var(--serif); font-style: italic; font-size: 1.5rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.tea__big span { position: absolute; left: 14px; right: 14px; bottom: 14px; background: rgba(15,36,30,.92); color: #fff; font-family: var(--serif); font-size: 1.35rem; padding: 10px 16px; border-radius: 10px; }
+.tea .mcol:last-child h3 { margin-top: 0; }
 
-/* kartu menu */
-.igrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.icard { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #e6dcc8; display: flex; flex-direction: column; transition: transform .25s, box-shadow .25s; }
-.icard:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(16,48,42,.12); }
-.icard__img { aspect-ratio: 4/3; background: #e8dfcb; overflow: hidden; }
-.icard__img--tall { aspect-ratio: 4/4.4; background: #f3ece0; }
-.icard__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-.icard:hover .icard__img img { transform: scale(1.06); }
-.icard__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: space-between; }
-.icard h3 { font-family: var(--sans); font-size: .95rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
-.icard p { align-self: flex-end; font-weight: 700; color: var(--orange-dark); font-variant-numeric: tabular-nums; }
+/* papan menu (makanan, snacks, indomie) */
+.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.95fr); gap: 26px; align-items: stretch; }
+.board__poster { background: #fff; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid #e6dfcd; }
+.board__poster--dark { background: #0b0b0b; border-color: #0b0b0b; }
+.board__poster img { width: 100%; height: 100%; object-fit: contain; }
+.board__list { background: var(--paper); border: 1px solid #e6dfcd; border-radius: 18px; padding: 22px 28px; display: flex; flex-direction: column; }
+.board__row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #e9e0cc; }
+.board__row:last-child { border-bottom: 0; }
+.board__row--head { padding-top: 0; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--orange-dark); }
+.board__row--item { flex: 1; font-size: .95rem; }
+.board__row--item span { font-weight: 700; color: var(--green); }
+.board__row--item b { font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+.board__row--item small { font-size: .66rem; font-weight: 700; color: var(--muted); letter-spacing: .08em; margin-right: 16px; }
+.board__name { display: flex; align-items: center; }
 
-.addbar { margin-top: 70px; background: var(--green); color: #fff; border-radius: 16px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.addbar p { color: #cfdad4; font-size: .92rem; }
-.note { margin-top: 18px; background: var(--mint); border-radius: 14px; padding: 18px 22px; font-size: .85rem; color: var(--muted); }
-.note strong { color: var(--green); }
+/* add-on */
+.addbar { margin-top: 56px; background: var(--green-deep); color: #fff; border-radius: 22px; padding: 28px 32px; display: grid; grid-template-columns: auto 1fr 1fr; gap: 18px; align-items: center; }
+.addbar .eyebrow { color: var(--gold); display: block; }
+.addbar h3 { font-size: 2.1rem; margin-top: 6px; color: #fff; min-width: 190px; }
+.addbar li { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #1f4036; border-radius: 14px; padding: 18px 20px; font-size: .9rem; color: #e6eee9; }
+.addbar li b { background: var(--cream); color: var(--green); font-size: .78rem; padding: 6px 14px; border-radius: 99px; white-space: nowrap; }
+.addbar ul { display: contents; }
 
-.nav__links a.is-active:not(.btn) { color: var(--orange); }
+.note { margin-top: 20px; background: var(--mint); border-radius: 14px; padding: 18px 22px; font-size: .82rem; color: var(--muted); }
+.note strong { display: block; color: var(--green); margin-bottom: 6px; }
 
+/* ---------- RESPONSIVE ---------- */
 @media (max-width: 1000px) {
-  .igrid { grid-template-columns: repeat(3, 1fr); }
   .coffee { grid-template-columns: 1fr 1fr; }
-  .coffee .mcol:last-child { grid-column: 1 / -1; }
+  .coffee .sidecard { grid-column: 1 / -1; }
   .tea { grid-template-columns: 1fr 1fr; }
-  .tea__big { grid-row: 1; grid-column: 1 / -1; min-height: 260px; }
+  .tea__big { grid-row: 1; grid-column: 1 / -1; min-height: 0; aspect-ratio: 16 / 8; }
+  .tea .mcol:last-child { grid-column: 1 / -1; }
+  .tea .mcol:last-child h3 { margin-top: 18px; }
+  .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .addbar { grid-template-columns: 1fr 1fr; }
+  .addbar > div { grid-column: 1 / -1; }
+  .sig { padding-left: 36px; gap: 24px; }
 }
 @media (max-width: 720px) {
   .nav__burger { display: flex; }
+  .nav__cta--d { display: none; }
+  .nav__cta--m { display: inline-flex; }
   .nav__links { position: absolute; top: 72px; left: 0; right: 0; background: var(--green); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; display: none; border-bottom: 1px solid rgba(255,255,255,.1); }
   .nav__links.is-open { display: flex; }
   .nav__links a:not(.btn) { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
-  .nav__cta { margin-top: 14px; }
-  .mhead { padding: 40px 0 24px; }
-  .msec { padding-top: 48px; }
-  .igrid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .icard__body { padding: 10px 12px 12px; }
-  .icard h3 { font-size: .85rem; }
-  .coffee, .tea { grid-template-columns: 1fr; }
-  .msec__head { flex-direction: column; align-items: flex-start; }
-  .footer__grid { grid-template-columns: 1fr; }
+  .nav__cta--m { margin-top: 14px; }
+
+  .strip { flex-direction: column; gap: 4px; padding: 12px 0; }
+  .mhero { grid-template-columns: 1fr; padding: 26px 20px 20px; gap: 20px; border-radius: 22px; }
+  .mhero h1 { margin: 14px 0 10px; }
+  .mhero__img { aspect-ratio: 16 / 9; }
+
   .catbar a { flex: none; }
+  .msec { padding-top: 44px; }
+  .msec__head { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .pill { margin-bottom: 0; }
+
+  .coffee, .tea { grid-template-columns: 1fr; }
+  .mcol__img { aspect-ratio: 16 / 8; }
+
+  .sig { grid-template-columns: 1fr; padding: 24px 18px 18px; gap: 20px; border-radius: 22px; }
+  .sig__txt { padding: 8px 4px 0; }
+  .sig h2 { margin: 24px 0 14px; }
+  .sig__meta { margin-top: 26px; }
+  .sig__poster { max-width: 420px; width: 100%; margin-inline: auto; }
+
+  .board { grid-template-columns: 1fr; gap: 14px; }
+  .board__poster { max-width: 420px; width: 100%; margin-inline: auto; }
+  .board__list { padding: 18px 18px; }
+
+  .addbar { grid-template-columns: 1fr; padding: 24px 20px; }
+  .addbar h3 { min-width: 0; }
+  .footer__grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .icard, .icard__img img { transition: none; }
   html { scroll-behavior: auto; }
+  .catbar a, .btn { transition: none; }
 }
-
 `;
 
 /* ---------------- NAVBAR ---------------- */
@@ -186,17 +270,14 @@ function Navbar() {
               {l.label}
             </a>
           ))}
-          <a href="/billiard" className="btn btn--orange nav__cta" onClick={() => setOpen(false)}>
+          <a href="/billiard" className="btn btn--orange nav__cta--m" onClick={() => setOpen(false)}>
             Cek meja
           </a>
         </nav>
 
-        <button
-          className="nav__burger"
-          aria-label="Buka menu"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
+        <a href="/billiard" className="btn btn--orange nav__cta--d">Cek meja ↗</a>
+
+        <button className="nav__burger" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span /><span /><span />
         </button>
       </div>
@@ -233,31 +314,25 @@ function Footer() {
   );
 }
 
-/* ---------------- DATA MENU ---------------- */
-/* Foto otomatis dicari di  public/images/menu/<nama-menu>.jpg
-   contoh: "Fizzy Sunset" -> /images/menu/fizzy-sunset.jpg
-   Ganti nama/harga di bawah sesuai menu asli Tera. */
-const slug = (s) => s.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const foto = (nama) => `/images/menu/${slug(nama)}.jpg`;
+/* ---------------- DATA MENU ----------------
+   Ganti nama / harga di bawah sesuai menu asli Tera. */
 const rp = (n) => n.toLocaleString("id-ID");
 
-const FEATURE = {
-  espresso: "/images/menu/coffee-espresso.jpg",
-  iced: "/images/menu/coffee-iced.jpg",
-  addon: "/images/menu/coffee-addon.jpg",
-  tea: "/images/menu/tea-based.jpg",
-  matcha: "/images/menu/matcha-moment.jpg",
-};
-
-const ESPRESSO = [["Americano", 18000], ["Cappuccino", 18000], ["Cafe Latte", 18000], ["Macchiato", 18000], ["Dirty Latte", 25000], ["Magic", 25000], ["Spicy Latte", 23000]];
-const ICED = [["Kopi Susu Caramel", 18000], ["Kopi Susu Almond", 18000], ["Kopi Susu Hazelnut", 18000], ["Kopi Susu Brown Sugar", 18000], ["Kopi Susu Aren", 18000], ["Kopi Susu Butterscotch", 20000], ["Kopi Susu Choco Hazelnut", 20000], ["Kopi Susu Salted Caramel", 20000]];
+const ESPRESSO = [["Americano", 18000], ["Cappuccino", 18000], ["Cafe Latte", 18000], ["Macchiato", 18000], ["Dirty Latte", 25000], ["Magic", 25000], ["Split Shot", 25000]];
+const ICED = [["Kopi Susu Caramel", 18000], ["Kopi Susu Almond", 18000], ["Kopi Susu Hazelnut", 18000], ["Kopi Susu Rum", 18000], ["Kopi Susu Butterscotch", 18000], ["Kopi Susu Aren", 18000], ["Kopi Susu Bubblegum", 19000], ["Kopi Susu Choco Cookies", 19000], ["Kopi Susu Matcha", 20000], ["Kopi Susu Salted Caramel", 20000]];
 const ADDON = [["Extra Shot", 4000], ["Oat Milk", 5000], ["Air Mineral", 8000]];
-const TEA = [["Black Tea", 10000], ["Bubblegum Tea", 15000], ["Rose Tea", 15000], ["Mint Tea", 15000], ["Lychee Tea", 15000]];
-const MILK = [["Red Velvet", 18000], ["Taro", 18000], ["Iced Matcha", 18000], ["Coklat", 15000], ["Coklat Spicy", 20000], ["Coklat Story", 20000], ["Choco Cheesecake", 20000], ["Matcha Cheesecake", 20000], ["Matcha Coffee", 22000], ["Matcha Oat Latte", 24000]];
 
-const SIGNATURE = [["Fizzy Sunset", 20000], ["Bloom in Berry", 21000], ["Summer Groove", 20000], ["Filling Blue", 20000], ["Gumdrood White", 22000], ["Breeze White", 22000], ["Creamy Violet", 20000], ["Kelly Pink Lady", 22000]];
-const FOOD = [["Nasi Goreng", 19000], ["Nasi Goreng Katsu", 28000], ["Chicken Katsu Curry", 21000], ["Classic Cheese Burger", 24000], ["Nasi Ayam Goreng Garlic", 21000], ["Mie Goreng", 19000], ["Nashville Hot Wings", 19000], ["Crispy Chicken Skin", 15000], ["Cordon Bleu", 20000], ["Ricebowl Spicy Chicken", 20000], ["Ricebowl Beef", 20000], ["Smoothies Bowl", 23000], ["Chicken Salad", 18000], ["Creamy Yogurt Fruits Salad", 23000]];
-const SNACKS = [["Corn Ribs", 15000], ["Sweet Potato", 15000], ["Onion Rings", 14000], ["Chicken Wings", 19000], ["Potato Chips", 15000], ["Nachos Cheese Bolognaise", 18000], ["Tempe Mendoan", 10000], ["Mix Platter", 23000]];
+const SIGNATURE = ["Fizzy Sunset", "Bloom in Berry", "Summer Groove", "Filling Blue", "Gumdrood White", "Breeze White", "Creamy Violet", "Kelly Pink Lady"];
+const SIGNATURE_RANGE = "Rp20.000–Rp22.000";
+
+const TEA = [["Black Tea", 15000], ["Bubblegum Tea", 15000], ["Rose Tea", 15000], ["Mint Tea", 15000], ["Lychee Tea", 15000]];
+const MILK = [["Red Velvet", 18000], ["Taro", 18000], ["Iced Matcha", 19000], ["Coklat", 19000], ["Coklat Candy", 20000], ["Coklat Berry", 20000], ["Coklat Cheesecake", 20000], ["Matcha Cheesecake", 20000], ["Matcha Coffee", 20000], ["Matcha Oat Latte", 24000]];
+
+const FOOD = [["Nasi Goreng", 19000], ["Nasi Goreng Katsu", 28000], ["Chicken Katsu Curry", 21000], ["Classic Cheese Burger", 24000], ["Nasi Ayam Goreng Garlic", 21000], ["Kwetiau Goreng", 19000], ["Nashville Hot Wings", 19000], ["Crispy Chicken Skin", 19000], ["Cordon Bleu", 28000], ["Ricebowl Spicy Chicken", 20000], ["Ricebowl Beef", 25000], ["Smoothies Bowl", 23000], ["Chicken Salad", 18000], ["Creamy Yogurt Fruits Salad", 23000]];
+const SNACKS = [["Corn Ribs", 16000], ["Sweet Potato", 15000], ["Onion Rings", 16000], ["Chicken Wings", 19000], ["Potato Chips", 15000], ["Nachos Cheese Bolognaise", 16000], ["Tempe Mendoan", 15000], ["Mix Platter", 23000]];
+const INDOMIE = [["Tori Kara", 25000], ["Ayam Bawang", 20000], ["Tori Miso", 25000], ["Spicy Rameyon", 25000]];
+
+const ADDON_FOOD = [["Spicy / Tomato / Blackpaper", 4000], ["Telur", 5000]];
 
 const CATS = [
   { id: "coffee", no: "01", label: "Coffee & espresso" },
@@ -265,6 +340,7 @@ const CATS = [
   { id: "tea", no: "03", label: "Tea, milk & matcha" },
   { id: "food", no: "04", label: "Makanan" },
   { id: "snacks", no: "05", label: "Snacks" },
+  { id: "indomie", no: "06", label: "Indomie Series" },
 ];
 
 /* ---------------- KOMPONEN KECIL ---------------- */
@@ -285,32 +361,40 @@ function PriceList({ items }) {
   );
 }
 
-function ItemGrid({ items, tall }) {
+function SectionHead({ eyebrow, title, pill }) {
   return (
-    <div className="igrid">
-      {items.map(([nama, harga]) => (
-        <article key={nama} className="icard">
-          <div className={`icard__img ${tall ? "icard__img--tall" : ""}`}>
-            <img src={foto(nama)} alt={nama} loading="lazy" onError={hideBroken} />
-          </div>
-          <div className="icard__body">
-            <h3>{nama}</h3>
-            <p>{rp(harga)}</p>
-          </div>
-        </article>
-      ))}
+    <div className="msec__head">
+      <div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h2>{title}</h2>
+      </div>
+      {pill && <span className="pill">{pill}</span>}
     </div>
   );
 }
 
-function SectionHead({ no, eyebrow, title, tag }) {
+/* poster di kiri + daftar harga di kanan */
+function Board({ poster, alt, items, dark, numbered }) {
   return (
-    <div className="msec__head">
-      <div>
-        <p className="eyebrow eyebrow--dark">{no} · {eyebrow}</p>
-        <h2>{title}</h2>
+    <div className="board">
+      <div className={`board__poster ${dark ? "board__poster--dark" : ""}`}>
+        <img src={poster} alt={alt} loading="lazy" onError={hideBroken} />
       </div>
-      {tag && <span className="msec__tag">{tag}</span>}
+      <div className="board__list">
+        <div className="board__row board__row--head">
+          <span>Pilihan menu</span>
+          <span>Harga (Rp)</span>
+        </div>
+        {items.map(([nama, harga], i) => (
+          <div key={nama} className="board__row board__row--item">
+            <div className="board__name">
+              {numbered && <small>{String(i + 1).padStart(2, "0")}</small>}
+              <span>{nama}</span>
+            </div>
+            <b>{rp(harga)}</b>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -323,23 +407,31 @@ function Menu() {
       <Navbar />
 
       <main className="menu">
-        {/* ===== Header ===== */}
-        <section className="mhead">
-          <div className="container">
-            <p className="eyebrow eyebrow--dark">Menu Tera · Coffee, bites & comfort</p>
-            <h1>Selalu ada rasa<br />untuk ceritamu.</h1>
-            <p className="mhead__sub">
-              Lihat pilihan makanan dan minuman di bawah. Pemesanan dan pembayaran dilakukan di kasir.
-            </p>
+        {SHOW_STRIP && (
+          <div className="container strip">
+            <span>© {new Date().getFullYear()} Tera Cafe & Billiard • Magetan</span>
+            <span>Demo MVP • Daftar menu bersumber dari katalog Tera</span>
           </div>
-        </section>
+        )}
+
+        {/* ===== Banner ===== */}
+        <div className="container">
+          <section className="mhero">
+            <div>
+              <p className="eyebrow">Menu Tera / Coffee, bites &amp; comfort</p>
+              <h1>Selalu ada rasa untuk ceritamu.</h1>
+              <p>Lihat pilihan makanan dan minuman sebelum datang. Pemesanan dan pembayaran dilakukan di kasir.</p>
+            </div>
+            <div className="mhero__img"><img src={IMG.hero} alt="Minuman Tera" onError={hideBroken} /></div>
+          </section>
+        </div>
 
         {/* ===== Kategori (menempel saat scroll) ===== */}
         <div className="catwrap">
           <nav className="container catbar" aria-label="Kategori menu">
             {CATS.map((c) => (
               <a key={c.id} href={`#${c.id}`}>
-                <i>{c.no}</i> {c.label}
+                <i>{c.no}</i>{c.label}
               </a>
             ))}
           </nav>
@@ -348,76 +440,102 @@ function Menu() {
         <div className="container">
           {/* ===== 01 COFFEE ===== */}
           <section id="coffee" className="msec">
-            <SectionHead no="01" eyebrow="Little pleasure" title="Coffee & espresso" />
+            <SectionHead eyebrow="01 / Coffee, your way" title="Coffee & espresso" />
             <div className="coffee">
               <div className="mcol">
-                <div className="mcol__img"><img src={FEATURE.espresso} alt="Espresso based" onError={hideBroken} /></div>
+                <div className="mcol__img"><img src={IMG.espresso} alt="Espresso based" onError={hideBroken} /></div>
                 <h3>Espresso based</h3>
                 <PriceList items={ESPRESSO} />
               </div>
               <div className="mcol">
-                <div className="mcol__img"><img src={FEATURE.iced} alt="Iced coffee" onError={hideBroken} /></div>
+                <div className="mcol__img"><img src={IMG.iced} alt="Iced coffee" onError={hideBroken} /></div>
                 <h3>Iced coffee</h3>
                 <PriceList items={ICED} />
               </div>
-              <div className="mcol">
-                <div className="mcol__img"><img src={FEATURE.addon} alt="Manual brew" onError={hideBroken} /></div>
+              <aside className="sidecard">
+                <span className="eyebrow">Pelengkap minuman</span>
                 <h3>Add-on & lainnya</h3>
                 <PriceList items={ADDON} />
-                <div className="brew">
-                  <h4>Manual brew</h4>
-                  <p>V60 · Tubruk. Tanyakan biji kopi yang tersedia hari ini ke barista.</p>
-                </div>
-              </div>
+                <hr />
+                <h3>Manual brew</h3>
+                <p>V60 &amp; Tubruk.<br />Tanyakan biji kopi yang tersedia hari ini ke barista.</p>
+              </aside>
             </div>
           </section>
 
           {/* ===== 02 SIGNATURE ===== */}
-          <section id="signature" className="msec">
-            <SectionHead no="02" eyebrow="Colorful sips" title="Signature & non-coffee" tag="Signature beverages" />
-            <ItemGrid items={SIGNATURE} tall />
+          <section id="signature" className="sig">
+            <div className="sig__txt">
+              <p className="eyebrow sig__eyebrow">02 / Colorful sips</p>
+              <h2>Signature<br />Beverages</h2>
+              <p className="sig__lead">Dari citrus yang segar sampai racikan creamy.</p>
+              <div className="sig__meta">
+                <span>{SIGNATURE.length} pilihan</span>
+                <b>{SIGNATURE_RANGE}</b>
+              </div>
+            </div>
+            <div className="sig__poster">
+              <img src={IMG.signature} alt={`Poster Signature Beverages: ${SIGNATURE.join(", ")}`} loading="lazy" onError={hideBroken} />
+            </div>
           </section>
 
           {/* ===== 03 TEA ===== */}
           <section id="tea" className="msec">
-            <SectionHead no="03" eyebrow="Slow & sweet" title="Tea, milk & matcha" />
+            <SectionHead eyebrow="03 / Something for every mood" title="Tea, milk & matcha" />
             <div className="tea">
               <div className="mcol">
-                <div className="mcol__img"><img src={FEATURE.tea} alt="Tea based" onError={hideBroken} /></div>
+                <div className="mcol__img"><img src={IMG.tea} alt="Tea based" onError={hideBroken} /></div>
                 <h3>Tea based</h3>
                 <PriceList items={TEA} />
               </div>
               <div className="tea__big">
-                <img src={FEATURE.matcha} alt="Matcha moment" onError={hideBroken} />
-                <span>Matcha moment</span>
+                <img src={IMG.matcha} alt="Matcha moment" loading="lazy" onError={hideBroken} />
+                <span>Matcha moment.</span>
               </div>
               <div className="mcol">
-                <h3>Milk & matcha</h3>
+                <h3>Milk &amp; matcha</h3>
                 <PriceList items={MILK} />
               </div>
             </div>
           </section>
 
-          {/* ===== 04 FOOD ===== */}
+          {/* ===== 04 MAKANAN ===== */}
           <section id="food" className="msec">
-            <SectionHead no="04" eyebrow="Comfort on a plate" title="Food & sharing" tag="Makanan" />
-            <ItemGrid items={FOOD} />
+            <SectionHead eyebrow="04 / Comfort on every plate" title="Food & sharing" pill="Makanan" />
+            <Board poster={IMG.makanan} alt="Poster menu makanan Tera" items={FOOD} />
           </section>
 
           {/* ===== 05 SNACKS ===== */}
           <section id="snacks" className="msec">
-            <SectionHead no="05" eyebrow="Just a bite" title="Snacks" tag="Snacks" />
-            <ItemGrid items={SNACKS} />
+            <SectionHead eyebrow="05 / Made to share" title="Snacks" pill="Snacks" />
+            <Board poster={IMG.snacks} alt="Poster menu snacks Tera" items={SNACKS} />
           </section>
 
-          {/* ===== Add-on & catatan ===== */}
-          <div className="addbar">
-            <h3>Add-on makanan</h3>
-            <p>Telur Rp4.000 · Keju Rp5.000 · Nasi Rp5.000 · Sambal gratis</p>
-          </div>
+          {/* ===== 06 INDOMIE ===== */}
+          <section id="indomie" className="msec">
+            <SectionHead eyebrow="06 / Menu baru" title="Indomie Series" pill="Mi instan" />
+            <Board poster={IMG.indomie} alt="Poster Indomie Series Tera" items={INDOMIE} dark numbered />
+          </section>
+
+          {/* ===== Add-on makanan ===== */}
+          <section className="addbar">
+            <div>
+              <span className="eyebrow">Pelengkap</span>
+              <h3>Add-on makanan</h3>
+            </div>
+            <ul>
+              {ADDON_FOOD.map(([nama, harga]) => (
+                <li key={nama}>
+                  <span>{nama}</span>
+                  <b>Rp{rp(harga)}</b>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <div className="note">
-            <strong>Harga dalam Rupiah.</strong>
-            <p>Harga dan ketersediaan menu dapat berubah sewaktu-waktu. Pemesanan dan pembayaran dilakukan di kasir.</p>
+            <strong>Harga dalam Rupiah • Sumber: katalog menu Tera</strong>
+            <p>Daftar mengikuti katalog yang diunggah dalam dokumen. Konfirmasi ketersediaan dan harga terbaru kepada staf. Tidak tersedia checkout makanan/minuman online dalam MVP.</p>
           </div>
         </div>
       </main>
