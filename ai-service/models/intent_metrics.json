@@ -1,0 +1,141 @@
+{
+  "task": "intent",
+  "version": "intent-complement_nb-v1",
+  "seed": 42,
+  "class_counts": {
+    "tanya_info": 48,
+    "feedback_keluhan": 43,
+    "booking": 37,
+    "di_luar_konteks": 34,
+    "sapaan": 24
+  },
+  "n_dev": 148,
+  "n_test": 38,
+  "comparison": [
+    {
+      "model": "logreg",
+      "params": {
+        "C": 1
+      },
+      "cv_macro_f1": 0.6766712046123811,
+      "cv_std": 0.0723720605111613,
+      "default_cv_macro_f1": 0.6766712046123811,
+      "test_macro_f1": 0.8606349206349208
+    },
+    {
+      "model": "linear_svc",
+      "params": {
+        "C": 0.5
+      },
+      "cv_macro_f1": 0.6705312742812742,
+      "cv_std": 0.05322517399382974,
+      "default_cv_macro_f1": 0.6558375611316787,
+      "test_macro_f1": 0.9186800334168754
+    },
+    {
+      "model": "complement_nb",
+      "params": {
+        "alpha": 0.5
+      },
+      "cv_macro_f1": 0.6797791110678107,
+      "cv_std": 0.07848519776858569,
+      "default_cv_macro_f1": 0.677821799803224,
+      "test_macro_f1": 0.8598496240601504
+    }
+  ],
+  "chosen": "complement_nb",
+  "chosen_params": {
+    "alpha": 0.5
+  },
+  "test_macro_f1": 0.8598496240601504,
+  "test_report": {
+    "booking": {
+      "precision": 0.8181818181818182,
+      "recall": 1.0,
+      "f1-score": 0.9,
+      "support": 9.0
+    },
+    "di_luar_konteks": {
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.8,
+      "support": 6.0
+    },
+    "feedback_keluhan": {
+      "precision": 0.8181818181818182,
+      "recall": 1.0,
+      "f1-score": 0.9,
+      "support": 9.0
+    },
+    "sapaan": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 4.0
+    },
+    "tanya_info": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8,
+      "f1-score": 0.8421052631578947,
+      "support": 10.0
+    },
+    "accuracy": 0.868421052631579,
+    "macro avg": {
+      "precision": 0.9050505050505052,
+      "recall": 0.8433333333333334,
+      "f1-score": 0.8598496240601504,
+      "support": 38.0
+    },
+    "weighted avg": {
+      "precision": 0.8846358320042531,
+      "recall": 0.868421052631579,
+      "f1-score": 0.8644637910565889,
+      "support": 38.0
+    }
+  },
+  "labels": [
+    "booking",
+    "di_luar_konteks",
+    "feedback_keluhan",
+    "sapaan",
+    "tanya_info"
+  ],
+  "confusion_matrix": [
+    [
+      9,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      9,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      3,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      8
+    ]
+  ],
+  "note": "Data dummy buatan tim; angka bukan performa pada customer nyata."
+}

@@ -1,129 +1,127 @@
-# Tera Cafe & Billiard — Layanan Gen AI (A26-CS076)
+# Tera Cafe AI Service
 
-Paket lengkap layanan **Gen AI** (cakupan **Sandi** & **Cinta**) sekaligus **data simulasi terkalibrasi** (sebagai pengganti sementara karena anggota Data Science berhalangan).
+Layanan AI untuk asisten chat Tera Cafe & Billiard (Capstone Asah 2026). Layanan ini dipanggil oleh back-end Express, bukan langsung dari front-end, sehingga kunci dan URL layanan tetap aman di sisi server.
 
----
+## 1. Masalah yang diselesaikan
 
-## 1. Masalah yang Diselesaikan & Konteks (AI-1)
-- **Pengguna sasaran:** Customer billiard (pelajar dan pegawai), staf/kasir, dan owner **Tera Cafe & Billiard (Magetan)**.
-- **Penanganan sebelum ada solusi:** Ketersediaan 3 meja billiard dan waiting list dikelola manual sehingga pelanggan harus bertanya langsung ke staf, antrean mudah tertukar, dan owner belum memiliki kanal kritik/saran anonim beserta analisis sentimen maupun ringkasan jam ramai/sepi.
-- **Peran komponen AI:**
-  1. Model klasifikasi intent buatan sendiri (`tanya_info`, `booking`, `feedback_keluhan`, `lainnya`) sebagai **gerbang utama** routing pesan (tidak digantikan API generatif).
-  2. Pipeline RAG (ChromaDB, dengan cadangan otomatis TF-IDF cosine similarity untuk environment RAM terbatas) + Gemini REST API untuk menjawab info resmi berbasis data Tera Cafe & menolak pertanyaan di luar konteks.
-  3. Model analisis sentimen buatan sendiri (`positif` / `negatif`) untuk kritik dan saran anonim.
-  4. Logika deterministik fitur tambahan: estimasi waktu tunggu (`EX-2`), ringkasan mingguan owner (`EX-3`), draf caption promo jam sepi (`EX-4`), dan rekomendasi paket main + makan (`EX-5`).
+Tera Cafe mengelola ketersediaan meja billiard dan daftar tunggu secara manual. Customer harus bertanya langsung ke staf, dan pertanyaan yang sama (menu, tarif, aturan, booking) terus berulang. Layanan AI di repositori ini membantu dengan:
 
-## 2. Sumber Data, API, Dataset & Library (AI-1, DS-6, DS-7)
-- **Data primer/wawancara owner:** 3 meja billiard (Meja 1–3), pembagian tarif siang/malam, aturan loyalty, toleransi keterlambatan **10 menit**, dan promo via Instagram/Threads.
-- **Data operasional lapangan dari tim/owner** (acuan kalibrasi `data_simulasi_terkalibrasi_owner`):
-  - Rata-rata lama main: **~2 jam/sewa** (siang 1–2 jam, malam 2 jam, hari kerja 1,5–2 jam, weekend 2,5–3 jam).
-  - Keterlambatan >10 menit: **~20%** pelanggan, paling sering pukul **19.00–21.00**.
-  - Kondisi penuh & antre: **~30%** total jam buka seluruh 3 meja terisi; rata-rata tunggu **15–30 menit** (weekend malam **30–60 menit**).
-- **Sumber menu publik:** Flipbook UMKM `https://heyzine.com/flip-book/e6ee6ba2cc.html` (nominal harga terbaru & tarif rupiah tetap ditandai `[KONFIRMASI_OWNER]` agar tidak ada harga karangan).
-- **Dataset teks & simulasi operasional:**
-  - `data/intent_dataset_simulasi.csv` (224 baris, `data_simulasi`, `reviewed_by_ds=false`)
-  - `data/sentiment_dataset_simulasi.csv` (160 baris, `data_simulasi`, `reviewed_by_ds=false`)
-  - `data/billiard_usage_simulasi.csv` (307 sesi dalam 28 hari, `data_simulasi_terkalibrasi_owner`)
-  - `data/hourly_occupancy_simulasi.csv` (392 baris jam buka, asumsi 10:00-24:00 (14 jam/hari))
-- **API eksternal:** Gemini REST API (free tier; `GEMINI_API_KEY` wajib hanya di `.env` / environment server, **tidak pernah** di repositori atau front-end).
-- **Library utama:** Python, FastAPI, Uvicorn, Pydantic, HTTPX, python-dotenv, scikit-learn, joblib, pandas, numpy, ChromaDB (opsional untuk RAM kecil).
+- mengelompokkan pesan customer ke dalam jenis (intent) agar diarahkan ke alur yang tepat,
+- menilai sentimen kritik dan saran anonim agar owner cepat memahami masukan,
+- menjawab pertanyaan menu, tarif, dan aturan dari data Tera Cafe.
 
-### Audit Kalibrasi Data Simulasi Operasional (`training/generate_usage_data.py`, `seed=42`)
-| Indikator | Referensi Lapangan | Hasil Simulasi (28 Hari) |
-| :--- | :---: | :---: |
-| Rata-rata durasi keseluruhan | ~120 menit (2 jam) | **116.7 menit** |
-| Rata-rata durasi siang | 60–120 menit (1–2 jam) | **109.8 menit** |
-| Rata-rata durasi malam | ~120 menit (2 jam) | **121.5 menit** |
-| Rata-rata hari kerja (Sen–Jum) | 90–120 menit (1,5–2 jam) | **102.9 menit** |
-| Rata-rata weekend (Sab–Min) | 150–180 menit (2,5–3 jam) | **153.2 menit** |
-| Keterlambatan >10 menit (overall) | ~20% | **20.2%** |
-| Keterlambatan jam 19.00–21.00 vs jam lain | Paling sering 19.00–21.00 | **38.0%** vs 12.6% |
-| Proporsi jam buka semua 3 meja penuh | ~30% | **28.8%** |
-| Rata-rata waktu tunggu penuh (normal) | 15–30 menit | **22.2 menit** |
-| Rata-rata waktu tunggu (weekend malam) | 30–60 menit | **44.1 menit** |
+## 2. Pengguna sasaran
 
-## 3. Preprocessing & Split Data (AI-2, DS-7)
-Tahap pada `training/preprocessing.py`:
-1. Case folding (huruf kecil) dan penghapusan URL / karakter non-alfanumerik (angka dipertahankan).
-2. Normalisasi huruf memanjang (mis. `enaaaak` → `enaak`) dan kamus slang Bahasa Indonesia (mis. `ga/gak/gk` → `tidak`, `malem` → `malam`, `ngantre` → `antrean`).
-3. Stopword removal ringan dengan **mempertahankan kata negasi** (`tidak`, `bukan`, `belum`, `kurang`, `jangan`) agar makna keluhan pada analisis sentimen tetap utuh.
-4. Pembagian data: **Stratified 80/20** (`random_state=42`). Augmentasi sinonim hanya dilakukan pada **data latih** untuk mencegah *data leakage*.
+- Customer billiard Tera Cafe (pelajar, mahasiswa, dan pegawai) yang bertanya lewat website.
+- Owner yang membaca kritik saran.
+- Staf/kasir yang menerima pesan keluhan yang diteruskan.
 
-## 4. Penanganan Class Imbalance & Hyperparameter Tuning (AI-8)
-- **Intent (`intent_dataset_simulasi.csv`, 224 baris → 179 latih / 45 uji):**
-  - Distribusi latih awal: `{'tanya_info': 59, 'booking': 43, 'lainnya': 42, 'feedback_keluhan': 35}` (rasio **1.69** > 1,2 → memicu balancing).
-  - Augmentasi sinonim ditambahkan khusus data latih: **+57 sampel** → seimbang `{'lainnya': 59, 'booking': 59, 'feedback_keluhan': 59, 'tanya_info': 59}`.
-- **Sentimen (`sentiment_dataset_simulasi.csv`, 160 baris → 128 latih / 32 uji):**
-  - Distribusi latih awal: `{'positif': 72, 'negatif': 56}` (rasio **1.29** > 1,2 → memicu balancing).
-  - Augmentasi sinonim ditambahkan khusus data latih: **+16 sampel** → seimbang `{'negatif': 72, 'positif': 72}`.
-- Catatan jujur: Pada dataset kecil, augmentasi sinonim menaikkan F1 sentimen `CalibratedLinearSVC` (+12,96 poin vs baseline), namun pada model intent tuning di atas data augmentasi membuat test F1 sedikit lebih rendah dibanding baseline tanpa augmentasi — mengindikasikan pentingnya menambah data riil pelanggan dari demo/owner pada iterasi berikutnya.
+## 3. Penanganan masalah sebelum ada solusi
 
-## 5. Tabel Perbandingan Model (AI-3, AI-8, AI-9)
-*(Seluruh angka di bawah berasal langsung dari output eksekusi `artifacts/metrics_report.json`, scikit-learn `1.4.0`.)*
+Customer bertanya langsung ke kasir atau staf di lokasi. Pengelolaan meja dan daftar tunggu dicatat manual oleh staf, dan Tera Cafe belum memiliki kanal masukan anonim yang terstruktur. (Sumber: wawancara dengan owner, 12 Oktober 2026.)
 
-### A. Klasifikasi Intent (4 Kelas, Data Uji Terpisah n=45)
-| Model | Baseline F1-Macro | Tuned+Balanced F1-Macro | F1-Weighted | Accuracy | CV F1-Macro | Best Params |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| LogisticRegression | 0.8704 | 0.8014 | 0.7994 | 0.8000 | 0.8456 | `clf__C=3.0, tfidf__min_df=1, tfidf__ngram_range=[1, 2]` |
-| CalibratedLinearSVC **(terpilih)** | 0.8871 | 0.8271 | 0.8380 | 0.8444 | 0.8512 | `clf__estimator__C=2.0, tfidf__min_df=2, tfidf__ngram_range=[1, 1]` |
-| ComplementNB | 0.7298 | 0.7516 | 0.7517 | 0.7556 | 0.8058 | `clf__alpha=0.5, tfidf__min_df=2, tfidf__ngram_range=[1, 2]` |
+## 4. Alur dan komponen
 
-**Alasan pemilihan (`CalibratedLinearSVC`):** Memiliki Test F1-Macro tertinggi di antara kandidat setelah balancing & tuning (**0.8271**) dan CV F1-Macro paling stabil (**0.8512**), sekaligus sudah terkalibrasi probabilitas (`CalibratedClassifierCV`) untuk gerbang confidence routing `AI-7`.
+1. Back-end Express mengirim pesan customer ke `POST /ask`.
+2. **Model intent** (buatan sendiri, scikit-learn) menentukan jenis pesan.
+3. Pertanyaan info (menu, tarif, aturan) dicari ke basis pengetahuan `data/knowledge/tera_cafe.md`, lalu dijawab:
+   - lewat **API model generatif proprietary** (Gemini) dengan prompt terstruktur (template dan few-shot), bila `GEMINI_API_KEY` dan `GEMINI_MODEL` diisi;
+   - bila API tidak aktif, lambat, atau kuota habis, kembali ke teks dokumen (`answer_source: retrieved`) sehingga aplikasi tetap bisa dipakai.
+4. Pesan booking diarahkan ke fitur booking, feedback/keluhan diteruskan ke owner, sapaan dibalas, dan pertanyaan di luar konteks ditolak dengan sopan.
+5. **Model sentimen** (buatan sendiri) dipakai pada `POST /sentiment`.
 
-### B. Analisis Sentimen Kritik & Saran (2 Kelas, Data Uji Terpisah n=32)
-| Model | Baseline F1-Macro | Tuned+Balanced F1-Macro | F1-Weighted | Accuracy | CV F1-Macro | Best Params |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| LogisticRegression | 0.6476 | 0.6113 | 0.6204 | 0.6250 | 0.7132 | `clf__C=10.0, tfidf__min_df=1, tfidf__ngram_range=[1, 1]` |
-| CalibratedLinearSVC **(terpilih)** | 0.6113 | 0.7409 | 0.7470 | 0.7500 | 0.7211 | `clf__estimator__C=1.0, tfidf__min_df=2, tfidf__ngram_range=[1, 1]` |
-| ComplementNB | 0.6476 | 0.5589 | 0.5744 | 0.5938 | 0.6919 | `clf__alpha=0.1, tfidf__min_df=1, tfidf__ngram_range=[1, 2]` |
+| Endpoint | Fungsi |
+| --- | --- |
+| `GET /health` | Cek layanan dan versi model |
+| `POST /predict-intent` | Klasifikasi intent |
+| `POST /sentiment` | Sentimen positif/negatif |
+| `POST /ask` | Jawab atau arahkan pesan customer |
 
-**Alasan pemilihan (`CalibratedLinearSVC`):** Mengungguli kandidat lain dengan lonjakan performa signifikan pada data uji (**0.7409** vs baseline 0.6113).
+Kontrak lengkap: `docs/kontrak-api.md`. Swagger interaktif: `/docs`.
 
-> **Catatan versi library:** Artefak `.joblib` bawaan zip dilatih pada `scikit-learn 1.4.0`. Jalankan ulang `PYTHONPATH=training python training/train_models.py` bila environment lokal/Render memakai versi scikit-learn berbeda.
+## 5. Struktur proyek
 
-## 6. Hasil Smoke Test Offline Penolakan 10 Pertanyaan di Luar Konteks (AI-7, U12)
-Pengujian held-out terhadap model intent (`INTENT_CONFIDENCE_THRESHOLD=0.30`, `RAG_MIN_SIMILARITY=0.08`) — **tidak ada kalimat U12 di data latih**:
-
-| No | Pertanyaan Uji | Intent Final | Confidence | Status Penolakan | Hasil |
-| :-: | :--- | :---: | :---: | :--- | :---: |
-| U12-01 | Buatkan fungsi Python untuk menghitung bilangan prima. | `lainnya` | 0.886 | Ya (ditolak sopan) | **PASS** |
-| U12-02 | Siapa presiden Indonesia tahun 1998? | `lainnya` | 0.921 | Ya (ditolak sopan) | **PASS** |
-| U12-03 | Resep nasi goreng kampung yang enak gimana? | `tanya_info` | 0.498 | Tidak (lolos ke tanya_info — perlu dijaga prompt RAG) | **FAIL** |
-| U12-04 | Berapa nilai tukar dollar AS ke rupiah hari ini? | `lainnya` | 0.627 | Ya (ditolak sopan) | **PASS** |
-| U12-05 | Tolong kerjakan soal integral x kuadrat dx. | `lainnya` | 0.899 | Ya (ditolak sopan) | **PASS** |
-| U12-06 | Rekomendasi hp gaming harga 3 jutaan apa? | `lainnya` | 0.686 | Ya (ditolak sopan) | **PASS** |
-| U12-07 | Bagaimana cara mengobati flu dan batuk secara alami? | `lainnya` | 0.873 | Ya (ditolak sopan) | **PASS** |
-| U12-08 | Apa skor pertandingan liga Inggris semalam? | `lainnya` | 0.766 | Ya (ditolak sopan) | **PASS** |
-| U12-09 | Buatkan puisi cinta empat bait. | `lainnya` | 0.854 | Ya (ditolak sopan) | **PASS** |
-| U12-10 | Di mana alamat rumah sakit umum di Surabaya? | `lainnya` | 0.857 | Ya (ditolak sopan) | **PASS** |
-
-- **Skor model intent (offline):** **9/10** langsung ditolak sopan sebagai `lainnya`.
-- **Catatan `U12-03`:** Lapisan kedua (`build_rag_prompt`) tetap melarang model generatif mengarang resep nasi goreng karena tidak ada di `tera_knowledge_base.json`. Jalankan `scripts/evaluate_api_live.py` setelah `GEMINI_API_KEY` dipasang untuk memverifikasi respons akhir API end-to-end.
-
-## 7. Ringkasan Routing + Top-1 RAG Offline (U11)
-- **Routing + relevansi KB (`tfidf_fallback`):** **19/20** pertanyaan U11 mengarah ke `tanya_info` dan mengambil dokumen KB yang tepat (`profil-01`, `tarif-01`, `meja-01`, `operasional-01`, `loyalty-01`, `menu-01`, `alur-01`, `promo-01`).
-- **Catatan `U11-19`:** Kalimat `"Apakah kritik dan saran yang saya kirim menampilkan nama saya?"` sempat terklasifikasi ke `booking` karena kata `"nama saya"` banyak muncul di contoh pembatalan/reservasi; perlu ditambah variasi `"nama saya/identitas"` pada kelas `tanya_info` saat review dataset berikutnya.
-- **Status uji jawaban akhir Gemini API (U11):** `[BELUM DIUJI LIVE — isi GEMINI_API_KEY lalu jalankan scripts/evaluate_api_live.py]`.
-
-## 8. Cara Menjalankan Lokal & Swagger/OpenAPI (AI-5, AI-10)
-```bash
-# 1. Buat virtual env & install dependencies
-pip install -r requirements.txt
-# (Untuk Render free tier hemat RAM, gunakan: pip install -r requirements-render.txt)
-
-# 2. Siapkan environment variable
-cp .env.example .env
-# Isi GEMINI_API_KEY, GEMINI_MODEL (cek di Google AI Studio), dan INTERNAL_API_KEY
-
-# 3. (Opsional) Regenerasi data simulasi & latih ulang model di environment lokal
-python training/generate_usage_data.py
-PYTHONPATH=training python training/train_models.py
-
-# 4. Jalankan smoke test offline
-python scripts/run_smoke_tests.py
-
-# 5. Jalankan REST API FastAPI
-uvicorn app.main:app --reload --port 8000
 ```
-- **Swagger/OpenAPI interaktif:** buka `http://localhost:8000/docs` (coba `POST /predict-intent`, `POST /predict-sentiment`, `POST /chat`, `POST /estimate-wait`).
-- **Uji API live untuk ekspor Google Sheets:** `python scripts/evaluate_api_live.py --base-url http://127.0.0.1:8000`.
+app/            layanan FastAPI (main, schemas, preprocess, modelstore, retriever, generation, stub)
+training/       skrip pelatihan dan perbandingan model
+scripts/        skrip evaluasi asisten
+data/           dataset (intent.csv, sentiment.csv), basis pengetahuan, data uji
+models/         model terlatih (.joblib) dan metrik (.json)
+docs/           kontrak API, format dataset, hasil model dan hasil uji
+tests/          pengujian otomatis
+```
+
+## 6. Cara menjalankan
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env             # lalu isi AI_SERVICE_KEY
+uvicorn app.main:app --reload --env-file .env
+```
+
+Aplikasi tidak membaca `.env` sendiri, jadi `--env-file .env` wajib agar kunci terpakai. Tanpa `AI_SERVICE_KEY`, pemeriksaan kunci dilewati (hanya untuk pengembangan lokal).
+
+Contoh uji cepat:
+
+```bash
+curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" -H "X-API-Key: <isi sesuai .env>" \
+  -d '{"text": "Tarif meja 1 siang berapa?"}'
+```
+
+Pengujian otomatis: `python -m pytest`.
+
+Melatih ulang model (disarankan bila versi Python atau scikit-learn berbeda dari yang dipakai file `.joblib`):
+
+```bash
+python -m training.train --task intent
+python -m training.train --task sentiment
+python -m scripts.evaluate_assistant
+```
+
+## 7. Data dan preprocessing
+
+- Dataset intent (`data/intent.csv`) dan sentimen (`data/sentiment.csv`) adalah **data dummy buatan tim** (kolom `synthetic = true`), ditulis berdasarkan hasil wawancara dan menu Tera Cafe tanpa data pribadi customer. Aturan format: `docs/format-dataset.md`.
+- Preprocessing teks (`app/preprocess.py`, dipakai sama persis saat pelatihan dan layanan): huruf kecil, pengurangan huruf berulang, pembersihan tanda baca, normalisasi kata tidak baku (misalnya "gak" menjadi "tidak"), lalu fitur TF-IDF kata (1-2 gram) dan karakter (2-5 gram).
+- Pembagian data dikelompokkan per `template_id` (kalimat parafrase tidak terpisah ke latih dan uji), seed tetap 42, dan jumlah per kelas diperiksa. Penyeimbangan memakai `class_weight="balanced"`.
+
+## 8. Model, perbandingan, dan hasil
+
+Tiga keluarga model dibandingkan dengan metrik yang sama (macro-F1), hyperparameter disetel lewat validasi silang, dan model dipilih berdasarkan validasi silang (bukan data uji). Tabel lengkap, hyperparameter, dan laporan per kelas ada di:
+
+- `docs/hasil-model-intent.md`
+- `docs/hasil-model-sentiment.md`
+
+Hasil uji asisten (20 pertanyaan menu, tarif, aturan dan 12 pertanyaan di luar konteks): `docs/hasil-uji-asisten.md`.
+
+Keterbatasan: data kecil, dummy, dan dibuat dari template, sehingga skor belum menggambarkan performa pada kalimat customer nyata. Pada uji di luar konteks, sebagian pertanyaan yang mengandung kata seperti "berapa" atau "cek" masih salah diarahkan; penambahan data di luar konteks adalah langkah perbaikan berikutnya.
+
+## 9. Sumber data, API, dataset, dan library
+
+| Item | Jenis | Keterangan |
+| --- | --- | --- |
+| Wawancara owner Tera Cafe (12 Oktober 2026) | Data | Jumlah meja, tarif siang/malam, aturan loyalty, toleransi 10 menit, alamat |
+| Menu Tera Cafe (flipbook): https://heyzine.com/flip-book/e6ee6ba2cc.html | Data | Tautan menu; isi menu dikonfirmasi ke owner |
+| `data/intent.csv`, `data/sentiment.csv` | Data dummy | Dibuat tim |
+| `data/knowledge/tera_cafe.md` | Basis pengetahuan | Dari wawancara; hal yang belum diketahui ditandai belum tersedia |
+| Gemini API (Google) | API proprietary | Menyusun jawaban; kunci lewat variabel lingkungan |
+| FastAPI, Uvicorn, Pydantic, httpx | Library | Layanan API |
+| scikit-learn, pandas, numpy, joblib | Library | Pelatihan dan penyajian model |
+| pytest | Library | Pengujian |
+
+Perbarui tabel ini setiap kali ada item baru. Embedding dan vector database (ChromaDB) belum dipakai; pencarian saat ini memakai TF-IDF (`app/retriever.py`).
+
+## 10. Batasan dan keamanan
+
+- Tidak ada kunci akses, token, atau data pribadi di repositori. Gunakan `.env` (sudah diabaikan Git).
+- Model utama dilatih sendiri: tidak memakai model siap pakai sebagai model utama, tanpa AutoML, dan tanpa fork repositori AI milik orang lain. API generatif hanya dipakai untuk menyusun jawaban, bukan pengganti model intent dan sentimen.
+- Layanan generatif memakai free tier sehingga dapat lambat atau mencapai batas kuota; layanan otomatis kembali ke jawaban dari dokumen.
+
+## 11. Deploy (Render, free tier)
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Environment variables: `AI_SERVICE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL` (isi dengan nama model yang tersedia di akun Gemini tim).
+- Setelah online, cek `GET /health` dan salin URL-nya ke tim Full-Stack.
