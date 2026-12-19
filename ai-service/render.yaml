@@ -9,11 +9,11 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.3
-      - key: GEMINI_API_KEY
+      - key: GROQ_API_KEY
         sync: false
       - key: SERVICE_API_KEY
         sync: false
-      - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
       - key: USE_CHROMA
         value: "true"

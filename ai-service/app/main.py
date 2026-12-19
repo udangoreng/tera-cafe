@@ -62,7 +62,7 @@ def _intent(text):
 
 @app.get("/health", tags=["sistem"])
 def health():
-    return {"status": "ok", "rag_mode": S["rag"].mode, "llm_configured": bool(settings.gemini_api_key)}
+    return {"status": "ok", "rag_mode": S["rag"].mode, "llm_configured": bool(settings.llm_key), "llm_provider": settings.llm_provider}
 
 @app.post("/predict-intent", response_model=IntentOut, tags=["model"], dependencies=[Depends(auth)])
 def predict_intent(body: TextIn):

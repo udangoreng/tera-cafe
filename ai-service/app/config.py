@@ -7,6 +7,11 @@ load_dotenv(ROOT / ".env")
 
 class Settings:
     gemini_api_key = os.getenv("GEMINI_API_KEY", "")
+    groq_api_key = os.getenv("GROQ_API_KEY", "")
+    llm_key = groq_api_key or gemini_api_key
+    # otomatis: kunci berawalan "gsk_" = Groq (walau tertulis di GEMINI_API_KEY)
+    llm_provider = os.getenv("LLM_PROVIDER") or ("groq" if llm_key.startswith("gsk_") else "gemini")
+    groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
     gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     service_api_key = os.getenv("SERVICE_API_KEY", "")
     cors_origins = os.getenv("CORS_ORIGINS", "*").split(",")

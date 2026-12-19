@@ -1,5 +1,5 @@
 import os
-os.environ["GEMINI_API_KEY"] = ""      # paksa mode cadangan (tanpa API)
+os.environ["GROQ_API_KEY"] = ""; os.environ["GEMINI_API_KEY"] = ""      # paksa mode cadangan (tanpa API)
 os.environ["SERVICE_API_KEY"] = ""
 os.environ["USE_CHROMA"] = "false"
 import pytest

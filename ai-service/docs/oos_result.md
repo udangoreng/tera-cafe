@@ -1,6 +1,12 @@
 # Hasil uji 10 pertanyaan di luar konteks (U12)
 
+Total pertanyaan: **10**
+
 Berhasil ditolak: **10/10**
+
+Gagal/error: **0/10**
+
+Error request: **0**
 
 | Pertanyaan | Intent | Hasil |
 |---|---|---|

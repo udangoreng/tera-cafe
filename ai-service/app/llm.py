@@ -8,18 +8,24 @@ class LLMError(Exception):
 _cache: dict = {}
 
 def generate(prompt: str, system: str = "", max_tokens: int = 700) -> str:
-    if not settings.gemini_api_key:
-        raise LLMError("GEMINI_API_KEY belum diset")
-    key = hashlib.sha256((system + "|" + prompt).encode()).hexdigest()
+    if not settings.llm_key:
+        raise LLMError("API key LLM belum diset")
+    key = hashlib.sha256((settings.llm_provider + system + "|" + prompt).encode()).hexdigest()
     if key in _cache:
         return _cache[key]
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent"
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.3, "maxOutputTokens": max_tokens}}
-    if system:
-        body["systemInstruction"] = {"parts": [{"text": system}]}
+    if settings.llm_provider == "groq":      # API kompatibel OpenAI
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {"Authorization": f"Bearer {settings.llm_key}"}
+        msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+        body = {"model": settings.groq_model, "messages": msgs, "temperature": 0.3, "max_tokens": max_tokens}
+    else:                                    # Gemini
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent"
+        headers = {"x-goog-api-key": settings.llm_key}
+        body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.3, "maxOutputTokens": max_tokens}}
+        if system:
+            body["systemInstruction"] = {"parts": [{"text": system}]}
     try:
-        r = requests.post(url, json=body, headers={"x-goog-api-key": settings.gemini_api_key}, timeout=settings.llm_timeout)
+        r = requests.post(url, json=body, headers=headers, timeout=settings.llm_timeout)
     except requests.RequestException as e:
         raise LLMError(f"koneksi/timeout: {type(e).__name__}")
     if r.status_code == 429:
@@ -27,7 +33,9 @@ def generate(prompt: str, system: str = "", max_tokens: int = 700) -> str:
     if r.status_code != 200:
         raise LLMError(f"status {r.status_code}")
     try:
-        text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        j = r.json()
+        text = (j["choices"][0]["message"]["content"] if settings.llm_provider == "groq"
+                else j["candidates"][0]["content"]["parts"][0]["text"]).strip()
     except (KeyError, IndexError, ValueError):
         raise LLMError("respons kosong/tidak valid")
     if len(_cache) > 200:

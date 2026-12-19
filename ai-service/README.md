@@ -15,7 +15,7 @@ Layanan AI (Python/FastAPI) untuk website Tera Cafe & Billiard: klasifikasi inte
 | Dataset intent & sentimen | **Data dummy berlabel (simulasi)** dibuat tim lewat `scripts/generate_data.py` (template + variasi). Bukan data operasional nyata. |
 | Holdout evaluasi | `data/eval/*.csv` kalimat tulisan tangan tim (bukan dari template) |
 | Knowledge base RAG | `data/knowledge/tera_data.json` — **DUMMY, WAJIB diganti dengan data asli owner** (wawancara + flipbook menu https://heyzine.com/flipbook/e6ee6ba2cc.html) |
-| API generatif proprietary | Google Gemini API (REST) |
+| API generatif proprietary | Groq API (model Llama, kompatibel OpenAI) — Gemini juga didukung lewat `GEMINI_API_KEY` |
 | Model embedding | MiniLM ONNX bawaan ChromaDB (open-source) |
 | Library | FastAPI, Uvicorn, scikit-learn, pandas, joblib, ChromaDB, requests, python-dotenv, pytest |
 
@@ -40,7 +40,7 @@ render.yaml  requirements.txt  .env.example
 ```bash
 python -m venv venv && source venv/bin/activate      # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                                  # isi GEMINI_API_KEY dan SERVICE_API_KEY
+cp .env.example .env                                  # isi GROQ_API_KEY dan SERVICE_API_KEY
 uvicorn app.main:app --reload --port 8000
 ```
 - Swagger: http://localhost:8000/docs (bisa coba `POST /predict-intent`) → AI-10
@@ -87,7 +87,7 @@ Alur kritik saran: simpan feedback dulu → panggil `/predict-sentiment` → sim
 Front-end membaca field `action`: `booking` → arahkan ke halaman meja; `forward_owner` → feedback masuk panel owner; `refused` → tampilkan balasan biasa; `package` → hasil rekomendasi.
 
 ### Langkah F — Uji (isi Google Sheets pengujian)
-U10 (F1, tabel model), U11 (20 pertanyaan menu/tarif/aturan, target ≥80%), U12 (`scripts/eval_oos`), U13 (matikan `GEMINI_API_KEY` → harus muncul jawaban "Mode cadangan"; kirim pesan kosong/ >500 huruf → 422), U20–U21.
+U10 (F1, tabel model), U11 (20 pertanyaan menu/tarif/aturan, target ≥80%), U12 (`scripts/eval_oos`), U13 (kosongkan `GROQ_API_KEY` → harus muncul jawaban "Mode cadangan"; kirim pesan kosong/ >500 huruf → 422), U20–U21.
 
 ---
 ## 5. Kontrak API

@@ -1,5 +1,5 @@
 import os
-os.environ.update(GEMINI_API_KEY="", SERVICE_API_KEY="", USE_CHROMA="false")
+os.environ.update(GROQ_API_KEY="", GEMINI_API_KEY="", SERVICE_API_KEY="", USE_CHROMA="false")
 import pandas as pd, pytest
 from fastapi.testclient import TestClient
 from ds import core, forecast
