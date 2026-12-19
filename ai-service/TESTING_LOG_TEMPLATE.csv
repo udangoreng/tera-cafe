@@ -1,0 +1,11 @@
+ID uji,fitur,skenario,hasil aktual,status,penanggung jawab,tanggal uji ulang
+U7,Analisis sentimen (AI-9),Uji 32 data uji terpisah + 4 sanity check kalimat negasi,CalibratedLinearSVC F1-macro=0.7409; sanity check 4/4 PASS,PASS (offline),Cinta,
+U10,"Model intent & perbandingan (AI-2, AI-3, AI-8)","Bandingkan 3 model (LR, CalibratedLinearSVC, ComplementNB) sebelum & sesudah balancing+tuning",Terpilih CalibratedLinearSVC F1-macro=0.8271 (n=45 test),PASS (offline),Cinta,
+U11,"Asisten RAG menu, tarif, aturan (AI-4, AI-6)",Ajukan 20 pertanyaan U11 ke POST /chat,Routing+Top1 RAG offline 19/20 (U11-19 bias 'nama saya'); uji LLM live menunggu GEMINI_API_KEY,PENDING LIVE,Sandi,
+U12,Penolakan OOD (AI-7),Ajukan 10 pertanyaan di luar konteks held-out,Model intent offline: 9/10 ditolak sebagai 'lainnya' (U12-03 lolos ke RAG; guard prompt aktif),PARTIAL (cek live),Sandi,
+U13,"Kegagalan layanan AI & input invalid (AI-10, FS-7)","Kirim pesan kosong, >500 karakter, simulasi timeout & HTTP 429",Belum diuji live di FastAPI/Express,PENDING LIVE,"Sandi, Divananda",
+U18,Estimasi waktu tunggu (EX-2),"Antrean 3 orang [10,25,40] vs antrean 0 orang",Antrean 3 -> 10/25/40 mnt + catatan jam 19-21 & weekend; antrean 0 -> show_estimate=False,PASS (offline),Sandi,
+U19,Ringkasan mingguan owner (EX-3),Minggu 1 (ada data) vs Minggu 5 (kosong),Minggu 1 menampilkan angka persis sumber; Minggu 5 -> 'Belum ada data untuk minggu yang dipilih.',PASS (offline),"Cinta, Rafid",
+U20,Draf caption promo jam sepi (EX-4),Draf caption Selasa 10:00-11:00 (tanpa diskon owner),Fallback tidak mengarang diskon/harga & siap salin,PASS (offline),"Sandi, Rafid",
+U21,Rekomendasi paket main & makan (EX-5),Uji 4 orang KB placeholder & uji budget kecil Rp20.000,Placeholder menampilkan keterbatasan data; budget kecil menampilkan selisih kekurangan & saran jam siang,PASS (offline),Sandi,
+U25,Uji penerimaan PIC UMKM,Demo alur utama 1-8 ke owner & staf Tera Cafe,Menunggu integrasi deploy & jadwal demo PIC,PENDING,Sandi,

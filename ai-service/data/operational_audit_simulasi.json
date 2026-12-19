@@ -1,0 +1,132 @@
+{
+  "data_source": "data_simulasi_terkalibrasi_owner",
+  "assumption_open_hours": "10:00-24:00 (14 jam/hari)",
+  "total_days": 28,
+  "total_sessions": 307,
+  "total_opening_hours": 392,
+  "avg_duration_overall_min": 116.7,
+  "avg_duration_siang_min": 109.8,
+  "avg_duration_malam_min": 121.5,
+  "avg_duration_weekday_min": 102.9,
+  "avg_duration_weekend_min": 153.2,
+  "late_rate_overall_pct": 20.2,
+  "late_rate_19_21_pct": 38.0,
+  "late_rate_other_hours_pct": 12.6,
+  "all_3_tables_full_hours_pct": 28.8,
+  "avg_wait_full_normal_min": 22.2,
+  "avg_wait_full_weekend_night_min": 44.1,
+  "hourly_profile": [
+    {
+      "hour_range": "10:00-11:00",
+      "time_slot": "siang",
+      "avg_occupied_tables": 0.86,
+      "pct_all_full": 0.0,
+      "avg_wait_when_full": 0.0,
+      "total_late_events": 1
+    },
+    {
+      "hour_range": "11:00-12:00",
+      "time_slot": "siang",
+      "avg_occupied_tables": 1.32,
+      "pct_all_full": 0.0,
+      "avg_wait_when_full": 0.0,
+      "total_late_events": 1
+    },
+    {
+      "hour_range": "12:00-13:00",
+      "time_slot": "siang",
+      "avg_occupied_tables": 1.18,
+      "pct_all_full": 0.0,
+      "avg_wait_when_full": 0.0,
+      "total_late_events": 0
+    },
+    {
+      "hour_range": "13:00-14:00",
+      "time_slot": "siang",
+      "avg_occupied_tables": 1.39,
+      "pct_all_full": 7.1,
+      "avg_wait_when_full": 17.0,
+      "total_late_events": 0
+    },
+    {
+      "hour_range": "14:00-15:00",
+      "time_slot": "siang",
+      "avg_occupied_tables": 1.61,
+      "pct_all_full": 14.3,
+      "avg_wait_when_full": 20.8,
+      "total_late_events": 2
+    },
+    {
+      "hour_range": "15:00-16:00",
+      "time_slot": "siang",
+      "avg_occupied_tables": 1.46,
+      "pct_all_full": 7.1,
+      "avg_wait_when_full": 22.5,
+      "total_late_events": 2
+    },
+    {
+      "hour_range": "16:00-17:00",
+      "time_slot": "siang",
+      "avg_occupied_tables": 1.25,
+      "pct_all_full": 10.7,
+      "avg_wait_when_full": 19.7,
+      "total_late_events": 3
+    },
+    {
+      "hour_range": "17:00-18:00",
+      "time_slot": "malam",
+      "avg_occupied_tables": 2.04,
+      "pct_all_full": 35.7,
+      "avg_wait_when_full": 30.0,
+      "total_late_events": 3
+    },
+    {
+      "hour_range": "18:00-19:00",
+      "time_slot": "malam",
+      "avg_occupied_tables": 2.43,
+      "pct_all_full": 53.6,
+      "avg_wait_when_full": 33.8,
+      "total_late_events": 6
+    },
+    {
+      "hour_range": "19:00-20:00",
+      "time_slot": "malam",
+      "avg_occupied_tables": 2.61,
+      "pct_all_full": 71.4,
+      "avg_wait_when_full": 27.0,
+      "total_late_events": 14
+    },
+    {
+      "hour_range": "20:00-21:00",
+      "time_slot": "malam",
+      "avg_occupied_tables": 2.68,
+      "pct_all_full": 71.4,
+      "avg_wait_when_full": 28.6,
+      "total_late_events": 11
+    },
+    {
+      "hour_range": "21:00-22:00",
+      "time_slot": "malam",
+      "avg_occupied_tables": 2.57,
+      "pct_all_full": 57.1,
+      "avg_wait_when_full": 30.0,
+      "total_late_events": 10
+    },
+    {
+      "hour_range": "22:00-23:00",
+      "time_slot": "malam",
+      "avg_occupied_tables": 2.54,
+      "pct_all_full": 60.7,
+      "avg_wait_when_full": 34.4,
+      "total_late_events": 9
+    },
+    {
+      "hour_range": "23:00-24:00",
+      "time_slot": "malam",
+      "avg_occupied_tables": 1.68,
+      "pct_all_full": 14.3,
+      "avg_wait_when_full": 43.8,
+      "total_late_events": 0
+    }
+  ]
+}

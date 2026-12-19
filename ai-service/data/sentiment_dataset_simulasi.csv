@@ -1,0 +1,161 @@
+id,text,sentiment,data_source,reviewed_by_ds
+SEN-001,"Tempatnya cozy banget, mejanya mulus dan staf ramah",positif,data_simulasi,False
+SEN-002,"Kopi susunya enak, harga masih aman buat pelajar",positif,data_simulasi,False
+SEN-003,Sistem antrean sekarang rapi jadi ga bingung nunggu,positif,data_simulasi,False
+SEN-004,"Mantap pelayanan cepat, bakal sering mampir lagi",positif,data_simulasi,False
+SEN-005,Meja billiardnya bersih dan karpetnya terasa baru,positif,data_simulasi,False
+SEN-006,Stiknya lurus semua enak buat main santai sama temen,positif,data_simulasi,False
+SEN-007,Suka banget fitur cek meja online jadi ga buang waktu ke lokasi,positif,data_simulasi,False
+SEN-008,"Toilet bersih, ruangan wangi dan AC dingin pas",positif,data_simulasi,False
+SEN-009,Karyawannya sopan dan gercep waktu dipanggil lewat QR,positif,data_simulasi,False
+SEN-010,Snack platternya gurih dan porsinya cukup buat berempat,positif,data_simulasi,False
+SEN-011,Harganya masuk akal buat kualitas tempat seperti ini,positif,data_simulasi,False
+SEN-012,Suasananya nyaman banget buat nongkrong habis jam kuliah,positif,data_simulasi,False
+SEN-013,Pencahayaan di setiap meja terang dan fokus ke bola,positif,data_simulasi,False
+SEN-014,Aturan telat 10 menit adil banget bikin antrean tertib,positif,data_simulasi,False
+SEN-015,Pesan lewat waiting list lancar estimasi waktunya akurat,positif,data_simulasi,False
+SEN-016,Photoboothnya keren hasil fotonya tajam dan lucu,positif,data_simulasi,False
+SEN-017,Parkirannya rapi ada yang bantu atur motor,positif,data_simulasi,False
+SEN-018,"Tidak mengecewakan sama sekali, pelayanan mantap",positif,data_simulasi,False
+SEN-019,Es teh dan kentang gorengnya enak cocok nemenin main,positif,data_simulasi,False
+SEN-020,Websitenya mudah dipakai ga ribet harus install aplikasi,positif,data_simulasi,False
+SEN-021,Cocok buat kumpul bareng pegawai pulang kerja,positif,data_simulasi,False
+SEN-022,Pelayanan malam minggu tetap ramah walaupun tempat penuh,positif,data_simulasi,False
+SEN-023,Meja 1 dan meja 2 kondisinya prima buat tanding kecil,positif,data_simulasi,False
+SEN-024,Lagu yang diputar pas tidak mengganggu konsentrasi main,positif,data_simulasi,False
+SEN-025,Wifi kencang dan stabil saat dipakai buka web,positif,data_simulasi,False
+SEN-026,Kasirnya jujur dan teliti saat hitung durasi main,positif,data_simulasi,False
+SEN-027,Tempat duduk area tunggunya nyaman tidak bikin pegal,positif,data_simulasi,False
+SEN-028,Menu minuman segar semuanya tidak terlalu manis,positif,data_simulasi,False
+SEN-029,Papan skor mingguan seru banget bikin makin semangat main,positif,data_simulasi,False
+SEN-030,Rekomendasi banget buat warga magetan yang cari tempat billiard nyaman,positif,data_simulasi,False
+SEN-031,Respon staf sangat baik saat saya tanya soal aturan loyalty,positif,data_simulasi,False
+SEN-032,Kebersihan ruangan selalu terjaga walaupun ramai pengunjung,positif,data_simulasi,False
+SEN-033,Main 2 jam di sini berasa cepat karena tempatnya asik,positif,data_simulasi,False
+SEN-034,Tidak ada kendala pas booking meja lewat website,positif,data_simulasi,False
+SEN-035,Kapur stik tersedia lengkap di tiap sudut meja,positif,data_simulasi,False
+SEN-036,Harga siang hari sangat bersahabat buat kantong mahasiswa,positif,data_simulasi,False
+SEN-037,Bola billiardnya mengkilap dan tidak ada yang retak,positif,data_simulasi,False
+SEN-038,Konsep cafe dan billiardnya estetik cocok buat foto,positif,data_simulasi,False
+SEN-039,Waktu selesai main pencet QR langsung direspon kasir,positif,data_simulasi,False
+SEN-040,Tempat favorit tiap akhir pekan bersama geng kampus,positif,data_simulasi,False
+SEN-041,Cepat banget dapet meja waktu dateng di jam siang,positif,data_simulasi,False
+SEN-042,Coklat panasnya mantap pas diminum malam hari,positif,data_simulasi,False
+SEN-043,Kualitas suara speaker cafe enak didengar,positif,data_simulasi,False
+SEN-044,Senang ada kanal kritik saran anonim jadi bebas kasih masukan,positif,data_simulasi,False
+SEN-045,Billiardnya seru tempatnya bersih tidak pengap,positif,data_simulasi,False
+SEN-046,Makanan hangat datang cepat dan rasanya lezat,positif,data_simulasi,False
+SEN-047,Penjelasan estimasi antrean sangat membantu mengatur jadwal datang,positif,data_simulasi,False
+SEN-048,Staf sangat kooperatif dan membantu pemula,positif,data_simulasi,False
+SEN-049,Jarak antar meja cukup lega tidak saling tabrakan stik,positif,data_simulasi,False
+SEN-050,Mantul abis pelayanan bintang lima buat tera cafe,positif,data_simulasi,False
+SEN-051,Tidak ribet daftar antre karena pakai kode antrean saja,positif,data_simulasi,False
+SEN-052,Suasana malam tenang tapi tetap hidup dan seru,positif,data_simulasi,False
+SEN-053,Pengalaman main pertama kali di sini sangat berkesan,positif,data_simulasi,False
+SEN-054,Minuman signature kopi gula arennya juara banget,positif,data_simulasi,False
+SEN-055,Kipas dan ac berfungsi baik bikin betah berlama lama,positif,data_simulasi,False
+SEN-056,Billiard terbaik di sekitar magetan sejauh ini,positif,data_simulasi,False
+SEN-057,Pesan snack tidak perlu nunggu lama langsung diantar ke meja,positif,data_simulasi,False
+SEN-058,Proses check in booking super cepat dan jelas,positif,data_simulasi,False
+SEN-059,Estetika interiornya modern dan rapi sekali,positif,data_simulasi,False
+SEN-060,Saran saya langsung ditanggapi baik oleh admin,positif,data_simulasi,False
+SEN-061,Makanan ringan renyah dan porsinya tidak pelit,positif,data_simulasi,False
+SEN-062,Sangat terbantu dengan informasi jam sepi di website,positif,data_simulasi,False
+SEN-063,Kamar mandi selalu tersedia tisu dan sabun,positif,data_simulasi,False
+SEN-064,Tiga meja terawat semua kualitasnya setara,positif,data_simulasi,False
+SEN-065,Promo jam sepinya menarik dan menghemat pengeluaran,positif,data_simulasi,False
+SEN-066,Boleh nongkrong santai tanpa dipaksa buru buru pulang,positif,data_simulasi,False
+SEN-067,Layanan ramah kepada pelajar maupun pelanggan dewasa,positif,data_simulasi,False
+SEN-068,Pencatatan skor mingguan rapi dan mudah diikuti,positif,data_simulasi,False
+SEN-069,Tidak bau rokok menyengat di area dalam,positif,data_simulasi,False
+SEN-070,Pelayanan kasir selalu disertai senyum dan sapaan,positif,data_simulasi,False
+SEN-071,Main 3 jam saat weekend sangat memuaskan,positif,data_simulasi,False
+SEN-072,Parkir aman dan lokasinya gampang dicari,positif,data_simulasi,False
+SEN-073,Rasa pisang goreng kejunya enak banget wajib coba,positif,data_simulasi,False
+SEN-074,Antrean transparan tidak ada serobotan giliran,positif,data_simulasi,False
+SEN-075,Cocok buat lepas penat selesai kerja,positif,data_simulasi,False
+SEN-076,Kualitas meja sangat datar laju bola akurat,positif,data_simulasi,False
+SEN-077,QR di meja sangat praktis tidak perlu teriak panggil staf,positif,data_simulasi,False
+SEN-078,Menu variatif mulai dari kopi sampai camilan berat,positif,data_simulasi,False
+SEN-079,Suasana hangat membuat nyaman main bareng keluarga,positif,data_simulasi,False
+SEN-080,Waktu datang tepat waktu langsung dipersilakan main,positif,data_simulasi,False
+SEN-081,Harga sebanding dengan fasilitas yang diberikan,positif,data_simulasi,False
+SEN-082,Cepat tanggap saat bola jatuh atau butuh kapur baru,positif,data_simulasi,False
+SEN-083,Desain website simpel dan nyaman dilihat di ponsel,positif,data_simulasi,False
+SEN-084,Sangat puas dengan pelayanan keseluruhan tim tera cafe,positif,data_simulasi,False
+SEN-085,Tepati janji estimasi tunggu 20 menit langsung kebagian meja,positif,data_simulasi,False
+SEN-086,Snack datang masih panas dan segar,positif,data_simulasi,False
+SEN-087,Tidak menyesal jauh jauh datang dari luar kota,positif,data_simulasi,False
+SEN-088,Staf sabar menjelaskan aturan toleransi keterlambatan,positif,data_simulasi,False
+SEN-089,Area tunggu bersih tidak ada sampah menumpuk,positif,data_simulasi,False
+SEN-090,Bagus sekali fasilitasnya pertahankan kualitas pelayanan,positif,data_simulasi,False
+SEN-091,Antreannya berantakan dan tidak dikasih estimasi jelas,negatif,data_simulasi,False
+SEN-092,"Lampu meja 3 redup, stik juga banyak yang kurang bagus",negatif,data_simulasi,False
+SEN-093,Minumannya terlalu manis dan penyajiannya lama,negatif,data_simulasi,False
+SEN-094,Ruangan agak pengap waktu malam minggu penuh,negatif,data_simulasi,False
+SEN-095,AC di area billiard tidak dingin kalau ramai pengunjung,negatif,data_simulasi,False
+SEN-096,Makanan datang telat hampir 45 menit bikin lapar nunggu,negatif,data_simulasi,False
+SEN-097,Stik billiard di meja 1 ujungnya sudah gundul dan bengkok,negatif,data_simulasi,False
+SEN-098,Status meja di web tidak update padahal meja sudah kosong,negatif,data_simulasi,False
+SEN-099,Tunggu giliran pas weekend malam hampir sejam terlalu lama,negatif,data_simulasi,False
+SEN-100,Kasir kurang ramah waktu ditanya sisa antrean,negatif,data_simulasi,False
+SEN-101,Meja 2 permukaannya agak miring bola selalu lari ke pinggir,negatif,data_simulasi,False
+SEN-102,Toilet kotor dan tisu habis waktu malam hari,negatif,data_simulasi,False
+SEN-103,Musik terlalu kencang sampai susah bicara dengan teman,negatif,data_simulasi,False
+SEN-104,Kapur stik habis tidak segera diisi ulang staf,negatif,data_simulasi,False
+SEN-105,Parkiran terlalu gelap dan sempit saat pengunjung ramai,negatif,data_simulasi,False
+SEN-106,Kentang goreng yang diantar sudah dingin dan lembek,negatif,data_simulasi,False
+SEN-107,Ada pelanggan telat lebih dari 10 menit tapi tetap didahulukan,negatif,data_simulasi,False
+SEN-108,Wifi lemot parah tidak bisa dipakai buka website,negatif,data_simulasi,False
+SEN-109,Kopi susunya encer kurang terasa kopinya,negatif,data_simulasi,False
+SEN-110,Sangat kecewa dengan pelayanan yang lambat malam ini,negatif,data_simulasi,False
+SEN-111,Karpet meja penuh debu dan bekas noda minuman,negatif,data_simulasi,False
+SEN-112,Kurang bersih area meja tunggu masih banyak gelas bekas,negatif,data_simulasi,False
+SEN-113,Tombol panggil staf sudah ditekan tapi lama tidak ada yang datang,negatif,data_simulasi,False
+SEN-114,Ruangan bau asap rokok terlalu menyengat,negatif,data_simulasi,False
+SEN-115,Kursi tunggu ada yang rusak dan goyang,negatif,data_simulasi,False
+SEN-116,Estimasi waktu tunggu meleset jauh dari kenyataan,negatif,data_simulasi,False
+SEN-117,Staf salah mencatat nama dan kode antrean saya,negatif,data_simulasi,False
+SEN-118,Harga snack terlalu mahal untuk porsi sekecil itu,negatif,data_simulasi,False
+SEN-119,Belum ada kepastian jadwal meja padahal sudah menunggu lama,negatif,data_simulasi,False
+SEN-120,Pencahayaan area sudut ruangan terlalu gelap,negatif,data_simulasi,False
+SEN-121,Tidak nyaman karena jarak meja terlalu dekat dengan jalur jalan,negatif,data_simulasi,False
+SEN-122,Pelayanan kurang profesional saat menangani komplain,negatif,data_simulasi,False
+SEN-123,Bola billiard terasa lengket dan kurang dirawat,negatif,data_simulasi,False
+SEN-124,Jaringan internet di dalam ruangan susah sinyal,negatif,data_simulasi,False
+SEN-125,Pesanan saya sempat tertukar dengan meja sebelah,negatif,data_simulasi,False
+SEN-126,Sangat berisik dan terasa sesak waktu jam 7 sampai 9 malam,negatif,data_simulasi,False
+SEN-127,Colokan listrik dekat tempat duduk tidak berfungsi,negatif,data_simulasi,False
+SEN-128,Kamar mandi berbau tidak sedap,negatif,data_simulasi,False
+SEN-129,Terlalu lama proses pembersihan meja sebelum giliran kami masuk,negatif,data_simulasi,False
+SEN-130,Papan skor error dan tidak mencatat skor dengan benar,negatif,data_simulasi,False
+SEN-131,Air minum terasa kurang segar,negatif,data_simulasi,False
+SEN-132,Pelayanan saat ramai jadi kacau dan tidak teratur,negatif,data_simulasi,False
+SEN-133,Website sempat lambat dibuka saat mau cek ketersediaan meja,negatif,data_simulasi,False
+SEN-134,Aturan antrean tidak konsisten diterapkan staf,negatif,data_simulasi,False
+SEN-135,Mengecewakan karena stik cadangan semuanya kurang layak,negatif,data_simulasi,False
+SEN-136,Pendingin ruangan mati sebentar sehingga panas sekali,negatif,data_simulasi,False
+SEN-137,Kasir terlihat bingung saat menghitung durasi sewa,negatif,data_simulasi,False
+SEN-138,Snack platter isinya sedikit tidak sesuai ekspektasi,negatif,data_simulasi,False
+SEN-139,Sangat disayangkan tidak ada kejelasan saat antrean dibatalkan,negatif,data_simulasi,False
+SEN-140,Nunggu di luar karena kursi tunggu tidak cukup,negatif,data_simulasi,False
+SEN-141,Tidak sesuai harapan kebersihan gelas kurang maksimal,negatif,data_simulasi,False
+SEN-142,Kualitas suara musik pecah dan mengganggu,negatif,data_simulasi,False
+SEN-143,Lampu meja 1 berkedip terus bikin mata cepat lelah,negatif,data_simulasi,False
+SEN-144,Pelanggan lain menyerobot giliran tanpa ditegur staf,negatif,data_simulasi,False
+SEN-145,Belum ada pilihan menu makanan berat yang cukup,negatif,data_simulasi,False
+SEN-146,Meja billiard sering kotor karena jarang dilap,negatif,data_simulasi,False
+SEN-147,Layanan photobooth sempat gangguan saat mau dipakai,negatif,data_simulasi,False
+SEN-148,Terlalu lama menanti kasir merespon selesai main,negatif,data_simulasi,False
+SEN-149,Kualitas tip stik buruk sering slip saat pukul bola,negatif,data_simulasi,False
+SEN-150,Area cuci tangan airnya mengalir sangat kecil,negatif,data_simulasi,False
+SEN-151,Kecewa berat karena antrean saya hilang dari daftar,negatif,data_simulasi,False
+SEN-152,Suasananya terlalu panas ketika 3 meja penuh,negatif,data_simulasi,False
+SEN-153,Rasa coklat panasnya hambar dan kurang kental,negatif,data_simulasi,False
+SEN-154,Pengalaman kurang menyenangkan malam ini pelayanannya buruk,negatif,data_simulasi,False
+SEN-155,Tidak puas dengan kebersihan meja setelah dipakai tamu sebelumnya,negatif,data_simulasi,False
+SEN-156,Antrean panjang sekali dan tidak ada informasi transparan,negatif,data_simulasi,False
+SEN-157,Sangat lambat respon admin saat ditanya via meja,negatif,data_simulasi,False
+SEN-158,Tempat sampah di pojok ruangan penuh meluap,negatif,data_simulasi,False
+SEN-159,Makanan terlalu asin tidak enak dimakan,negatif,data_simulasi,False
+SEN-160,Posisi lampu kurang pas menimbulkan bayangan di bola,negatif,data_simulasi,False
