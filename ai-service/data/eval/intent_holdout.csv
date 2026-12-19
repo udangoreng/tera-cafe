@@ -1,0 +1,35 @@
+text,label
+tarif main billiard siang berapa ya,tanya_info
+kalau malam harganya beda ga sama siang,tanya_info
+buka sampai jam berapa tera cafe,tanya_info
+di sana jual apa aja minumannya,tanya_info
+telat 10 menit giliran saya hangus ga,tanya_info
+ada kartu member atau loyalty gitu,tanya_info
+tera cafe letaknya dimana sih,tanya_info
+boleh bawa makanan dari luar ga,tanya_info
+photobooth nya bayar atau gratis,tanya_info
+menu paling murah apa,tanya_info
+mau main nanti jam 7 malam bisa pesan meja ga,booking
+tolong catat saya di antrean billiard,booking
+ada meja yang kosong sekarang,booking
+saya mau batalin antrean saya,booking
+booking meja 2 buat 4 orang jam 9,booking
+posisi antrean saya nomor berapa,booking
+reservasi meja besok sore dong,booking
+meja penuh semua ya? kalau gitu masuk waiting list aja,booking
+stik di meja tiga bengkok semua,feedback_keluhan
+pelayanan kasirnya ramah banget tadi,feedback_keluhan
+tolong ditambah colokan di dekat sofa,feedback_keluhan
+toiletnya kotor dan bau,feedback_keluhan
+suasananya enak buat nongkrong,feedback_keluhan
+saya nunggu lama tapi staf cuek aja,feedback_keluhan
+musiknya terlalu keras ganggu banget,feedback_keluhan
+saran buat owner buka lebih awal,feedback_keluhan
+siapa pemenang piala dunia 2022,lainnya
+bantu saya ngerjain pr fisika,lainnya
+gimana cara bikin nasi goreng,lainnya
+berapa harga emas hari ini,lainnya
+kamu itu siapa,lainnya
+tulis kode javascript buat login,lainnya
+prediksi cuaca magetan besok,lainnya
+rekomendasi hp gaming murah,lainnya

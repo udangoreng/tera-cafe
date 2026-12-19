@@ -1,0 +1,27 @@
+{
+  "_catatan": "DATA DUMMY. Angka tarif/menu di bawah adalah contoh buatan tim. WAJIB diganti dengan data asli owner (lihat flipbook menu & hasil wawancara) sebelum demo.",
+  "nama": "Tera Cafe & Billiard",
+  "lokasi": "Magetan",
+  "layanan": ["makanan", "minuman", "billiard", "photobooth (hanya informasi)"],
+  "jumlah_meja": 3,
+  "jam_operasional": "Setiap hari 10.00 - 24.00 WIB",
+  "tarif_per_jam_per_meja": {"siang": 20000, "malam": 30000},
+  "batas_siang": "10.00 - 17.00 WIB; malam 17.00 - 24.00 WIB",
+  "aturan": [
+    "Toleransi keterlambatan giliran maksimal 10 menit; jika terlambat, giliran diberikan ke antrean berikutnya.",
+    "Jika semua meja terpakai, customer masuk waiting list dan melihat posisi antrean serta estimasi waktu tunggu.",
+    "Customer dapat scan QR di meja untuk memanggil staf atau menandai selesai main.",
+    "Pembayaran dilakukan langsung di kasir; website tidak memproses pembayaran maupun pemesanan makanan.",
+    "Aturan loyalty: tanyakan ke staf untuk detail terbaru."
+  ],
+  "menu": [
+    {"nama": "Kopi Susu", "kategori": "minuman", "harga": 15000},
+    {"nama": "Es Teh Manis", "kategori": "minuman", "harga": 6000},
+    {"nama": "Es Jeruk", "kategori": "minuman", "harga": 8000},
+    {"nama": "Cappuccino", "kategori": "minuman", "harga": 18000},
+    {"nama": "Mie Goreng", "kategori": "makanan", "harga": 15000},
+    {"nama": "Nasi Goreng", "kategori": "makanan", "harga": 18000},
+    {"nama": "Kentang Goreng", "kategori": "makanan", "harga": 12000},
+    {"nama": "Roti Bakar", "kategori": "makanan", "harga": 13000}
+  ]
+}

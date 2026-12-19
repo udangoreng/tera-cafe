@@ -1,129 +1,321 @@
-id,text,sentiment,template_id,synthetic,notes
-1,Mejanya bersih dan stafnya ramah,positif,positif-01,True,
-2,"Tempatnya bersih, stafnya ramah banget",positif,positif-01,True,
-3,"Pelayanan cepat, saya puas",positif,positif-02,True,
-4,"Dilayani dengan cepat dan sopan, puas deh",positif,positif-02,True,
-5,Stik billiardnya bagus dan terawat,positif,positif-03,True,
-6,"Peralatan billiardnya terawat, enak dipakai",positif,positif-03,True,
-7,Tempatnya nyaman buat nongkrong bareng teman,positif,positif-04,True,
-8,Suasananya asik dan nyaman banget,positif,positif-04,True,
-9,"Harga terjangkau buat pelajar, mantap",positif,positif-05,True,
-10,Tarifnya murah dan sesuai kantong anak sekolah,positif,positif-05,True,
-11,Makanannya enak dan porsinya pas,positif,positif-06,True,
-12,"Menunya enak, minumannya segar",positif,positif-06,True,
-13,"Antrean jadi jelas, tidak bingung lagi",positif,positif-07,True,
-14,"Sistem antreannya rapi, saya suka",positif,positif-07,True,
-15,"AC dingin, ruangannya nyaman",positif,positif-08,True,
-16,Ruangan sejuk dan tidak pengap,positif,positif-08,True,
-17,Kasirnya jujur dan teliti,positif,positif-09,True,
-18,Pembayaran lancar dan tidak ada salah hitung,positif,positif-09,True,
-19,"Photoboothnya seru, hasilnya bagus",positif,positif-10,True,
-20,Foto di photobooth hasilnya keren,positif,positif-10,True,
-21,"Musiknya pas, tidak terlalu keras",positif,positif-11,True,
-22,"Suasana tenang, bisa ngobrol enak",positif,positif-11,True,
-23,Staf membantu menjelaskan aturan dengan sabar,positif,positif-12,True,
-24,Stafnya sabar menjawab pertanyaan saya,positif,positif-12,True,
-25,Meja billiard rata dan lancar mainnya,positif,positif-13,True,
-26,"Kondisi meja bagus, bola meluncur mulus",positif,positif-13,True,
-27,Recommended banget buat main billiard,positif,positif-14,True,
-28,"Pasti balik lagi ke sini, mantap",positif,positif-14,True,
-29,Tempat parkir luas dan aman,positif,positif-15,True,
-30,"Parkirannya lega, tidak repot",positif,positif-15,True,
-31,Program stempel gratis mainnya bikin betah,positif,positif-16,True,
-32,"Promo loyaltynya menarik, stempelnya jelas",positif,positif-16,True,
-33,Toilet bersih dan terawat,positif,positif-17,True,
-34,Mushola dan toiletnya bersih,positif,positif-17,True,
-35,Booking lewat website gampang dan cepat,positif,positif-18,True,
-36,Cek meja kosong dari HP praktis banget,positif,positif-18,True,
-37,Mejanya kotor dan stafnya cuek,negatif,negatif-01,True,
-38,"Tempatnya kotor, pelayanannya jutek",negatif,negatif-01,True,
-39,"Pelayanan lambat, saya kecewa",negatif,negatif-02,True,
-40,"Nunggu pesanan lama banget, mengecewakan",negatif,negatif-02,True,
-41,Stik billiardnya banyak yang rusak,negatif,negatif-03,True,
-42,Stiknya bengkok dan ujungnya habis,negatif,negatif-03,True,
-43,Tempatnya panas dan pengap,negatif,negatif-04,True,
-44,"AC mati, ruangan gerah banget",negatif,negatif-04,True,
-45,Harganya kemahalan buat pelajar,negatif,negatif-05,True,
-46,Tarif malam terlalu mahal menurut saya,negatif,negatif-05,True,
-47,Makanannya hambar dan porsinya sedikit,negatif,negatif-06,True,
-48,"Minumannya kurang enak, mengecewakan",negatif,negatif-06,True,
-49,"Antreannya tidak jelas, urutan sering tertukar",negatif,negatif-07,True,
-50,Giliran saya dilewati padahal sudah antre lama,negatif,negatif-07,True,
-51,"Musiknya terlalu keras, berisik banget",negatif,negatif-08,True,
-52,"Suasana bising, susah ngobrol",negatif,negatif-08,True,
-53,"Kasirnya salah hitung, saya dirugikan",negatif,negatif-09,True,
-54,"Tagihan tidak sesuai, kecewa",negatif,negatif-09,True,
-55,Meja billiard miring dan bolanya tidak lancar,negatif,negatif-10,True,
-56,"Kain mejanya robek, bola susah jalan",negatif,negatif-10,True,
-57,Toilet kotor dan bau,negatif,negatif-11,True,
-58,Toiletnya tidak terawat,negatif,negatif-11,True,
-59,Stafnya tidak ramah dan malas menjawab,negatif,negatif-12,True,
-60,Ditanya malah dicuekin,negatif,negatif-12,True,
-61,"Tidak ada info meja kosong, harus bolak-balik tanya",negatif,negatif-13,True,
-62,"Datang jauh-jauh ternyata meja penuh semua, capek",negatif,negatif-13,True,
-63,Parkirannya sempit dan susah,negatif,negatif-14,True,
-64,Parkiran penuh dan berantakan,negatif,negatif-14,True,
-65,"Tidak akan balik lagi, mengecewakan",negatif,negatif-15,True,
-66,"Pengalaman buruk, tidak recommended",negatif,negatif-15,True,
-67,"Fotonya buram, photobooth rusak",negatif,negatif-16,True,
-68,Photoboothnya error dan tidak bisa dipakai,negatif,negatif-16,True,
-69,Sudah booking tapi mejanya malah dipakai orang lain,negatif,negatif-17,True,
-70,"Booking saya tidak dihargai, meja diberikan ke orang lain",negatif,negatif-17,True,
-71,Banyak nyamuk dan tempatnya tidak nyaman,negatif,negatif-18,True,
-72,Area duduknya sempit dan tidak nyaman,negatif,negatif-18,True,
-73,"Makanannya enak banget, porsinya pas",positif,positif-19,true,
-74,Minumannya segar dan enak,positif,positif-19,true,
-75,Stafnya ramah dan cepat melayani,positif,positif-20,true,
-76,"Pelayanannya cepat, puas banget",positif,positif-20,true,
-77,"Harganya murah dan terjangkau, mantap",positif,positif-21,true,
-78,"Tarif mainnya murah, recommended",positif,positif-21,true,
-79,Tempatnya bersih dan rapi,positif,positif-22,true,
-80,"Ruangannya bersih, nyaman dipakai",positif,positif-22,true,
-81,Meja billiardnya bagus dan lancar,positif,positif-23,true,
-82,Peralatannya bagus dan terawat,positif,positif-23,true,
-83,Suasananya seru dan nyaman buat nongkrong,positif,positif-24,true,
-84,"Tempatnya asik, betah lama-lama",positif,positif-24,true,
-85,"Antreannya rapi dan jelas, saya suka",positif,positif-25,true,
-86,"Giliran main diatur dengan tertib, bagus",positif,positif-25,true,
-87,"Kasirnya teliti, pembayaran lancar",positif,positif-26,true,
-88,Pembayarannya cepat dan tidak ribet,positif,positif-26,true,
-89,Ruangannya sejuk dan wangi,positif,positif-27,true,
-90,"AC-nya dingin, nyaman banget",positif,positif-27,true,
-91,"Hasil fotonya bagus, saya suka",positif,positif-28,true,
-92,Photoboothnya seru dan memuaskan,positif,positif-28,true,
-93,"Pasti balik lagi, pengalaman yang menyenangkan",positif,positif-29,true,
-94,"Memuaskan, tempat favorit saya sekarang",positif,positif-29,true,
-95,"Informasinya jelas, gampang dicek lewat HP",positif,positif-30,true,
-96,Fitur bookingnya praktis dan cepat,positif,positif-30,true,
-97,"Musiknya enak, suasananya santai",positif,positif-31,true,
-98,Lampunya terang dan nyaman di mata,positif,positif-31,true,
-99,Stafnya baik hati dan membantu,positif,positif-32,true,
-100,"Dibantu dengan sabar, terima kasih, mantap",positif,positif-32,true,
-101,Makanannya tidak enak dan mahal,negatif,negatif-19,true,
-102,"Minumannya hambar, mengecewakan",negatif,negatif-19,true,
-103,Stafnya lambat dan tidak ramah,negatif,negatif-20,true,
-104,"Pelayanannya lama banget, kecewa",negatif,negatif-20,true,
-105,Harganya mahal dan tidak sesuai,negatif,negatif-21,true,
-106,"Tarif mainnya kemahalan, tidak worth it",negatif,negatif-21,true,
-107,Tempatnya kotor dan berantakan,negatif,negatif-22,true,
-108,"Ruangannya kotor dan bau, tidak nyaman",negatif,negatif-22,true,
-109,Meja billiardnya rusak dan jelek,negatif,negatif-23,true,
-110,Peralatannya rusak dan tidak terawat,negatif,negatif-23,true,
-111,Suasananya berisik dan tidak nyaman,negatif,negatif-24,true,
-112,"Tempatnya panas, tidak betah",negatif,negatif-24,true,
-113,Antreannya kacau dan tidak jelas,negatif,negatif-25,true,
-114,"Giliran main sering dilewati, mengecewakan",negatif,negatif-25,true,
-115,Kasirnya salah hitung dan lama,negatif,negatif-26,true,
-116,Pembayarannya ribet dan lambat,negatif,negatif-26,true,
-117,Ruangannya panas dan pengap,negatif,negatif-27,true,
-118,"AC-nya mati, gerah banget",negatif,negatif-27,true,
-119,"Hasil fotonya buruk, saya kecewa",negatif,negatif-28,true,
-120,Photoboothnya rusak dan mengecewakan,negatif,negatif-28,true,
-121,"Tidak akan balik lagi, pengalaman buruk",negatif,negatif-29,true,
-122,"Mengecewakan, tidak recommended sama sekali",negatif,negatif-29,true,
-123,"Informasinya tidak jelas, harus bolak-balik tanya",negatif,negatif-30,true,
-124,Sistemnya ribet dan lambat,negatif,negatif-30,true,
-125,Musiknya terlalu keras dan mengganggu,negatif,negatif-31,true,
-126,Lampunya redup dan tidak nyaman,negatif,negatif-31,true,
-127,Stafnya cuek dan tidak membantu,negatif,negatif-32,true,
-128,"Ditanya malah dicuekin, mengecewakan",negatif,negatif-32,true,
+text,label
+oy harganya memuaskan?,positif
+antreannya jelek banget dong,negatif
+"halo meja billiardnya nyaman, pasti balik lagi dong",positif
+tempatnya kotor kemarin nih,negatif
+kak admin harganya kurang bersih banget nih,negatif
+"min tidak recommended, AC nya jelek?",negatif
+kak meja billiardnya kurang bersih banget?,negatif
+"bang harganya keren, pasti balik lagi ya",positif
+puas dengan AC nya,positif
+halo stafnya panas ya,negatif
+"permisi stafnya bau, males balik lagi min",negatif
+min ramah stik billiardnya di sini ??,positif
+"oy recommended, tempatnya keren please",positif
+"halo recommended, harganya nyaman dong",positif
+murah kopinya di sini?,positif
+"tanya dong tidak recommended, AC nya panas?",negatif
+min meja billiardnya ramah sih nih,positif
+stik billiardnya oke banget,positif
+kak memuaskan pelayanan di sini nih,positif
+permisi meja billiardnya kotor min,negatif
+kak admin kecewa dengan stik billiardnya ya,negatif
+kecewa dengan kopinya,negatif
+"kak tidak recommended, pelayanan rusak ??",negatif
+"permisi recommended, meja billiardnya keren please",positif
+puas dengan makanannya,positif
+min jelek stafnya di sini ya,negatif
+stafnya kurang bersih sih,negatif
+kecewa dengan antreannya min,negatif
+oy harganya kurang bersih dong,negatif
+bang makanannya mantap banget ??,positif
+tanya dong stik billiardnya panas dong,negatif
+suasananya cepat kemarin nih,positif
+permisi bagus meja billiardnya di sini thanks,positif
+"halo harganya kotor, males balik lagi",negatif
+kak admin suasananya oke thanks,positif
+stafnya panas banget?,negatif
+"kak admin recommended, AC nya oke?",positif
+tanya dong AC nya kurang bersih kemarin ??,negatif
+"kak tidak recommended, harganya kotor ya",negatif
+permisi bersih stafnya di sini?,positif
+kak kecewa dengan tempatnya nih,negatif
+halo stik billiardnya memuaskan ya,positif
+permisi kecewa dengan fasilitasnya please,negatif
+kak lambat harganya di sini ??,negatif
+min tempatnya rusak banget ya,negatif
+murah harganya di sini ??,positif
+halo suasananya oke min,positif
+tanya dong bagus fasilitasnya di sini please,positif
+halo fasilitasnya kotor kemarin min,negatif
+min kopinya enak banget dong,positif
+kak admin panas fasilitasnya di sini min,negatif
+tanya dong tidak ramah kopinya di sini,negatif
+"permisi recommended, tempatnya nyaman please",positif
+"oy recommended, pelayanan mantap nih",positif
+halo kecewa dengan AC nya nih,negatif
+permisi AC nya lambat,negatif
+kak kopinya mengecewakan sih ya,negatif
+"makanannya oke, pasti balik lagi please",positif
+tanya dong kecewa dengan antreannya,negatif
+"kak admin AC nya bau, males balik lagi",negatif
+bang kecewa dengan stafnya ya,negatif
+oy fasilitasnya jelek banget ya,negatif
+"tidak recommended, pelayanan rusak",negatif
+kak admin kopinya ramah banget min,positif
+permisi enak suasananya di sini ??,positif
+kak admin puas dengan AC nya thanks,positif
+"halo meja billiardnya kotor, males balik lagi",negatif
+"tanya dong recommended, AC nya bersih ??",positif
+"permisi suasananya nyaman, pasti balik lagi thanks",positif
+kak kopinya keren ??,positif
+oy pelayanan memuaskan,positif
+"kak tidak recommended, AC nya tidak ramah",negatif
+permisi kurang bersih pelayanan di sini please,negatif
+kak admin tempatnya oke kak nih,positif
+"min meja billiardnya tidak ramah, males balik lagi",negatif
+puas dengan stik billiardnya thanks,positif
+"kak AC nya nyaman, pasti balik lagi ya",positif
+cepat harganya di sini,positif
+"recommended, kopinya keren dong",positif
+"recommended, tempatnya oke thanks",positif
+"min recommended, suasananya mantap?",positif
+bang meja billiardnya buruk pokoknya kak,negatif
+halo tempatnya mahal banget dong,negatif
+"min recommended, harganya oke?",positif
+"kak stik billiardnya mantap, pasti balik lagi min",positif
+"harganya memuaskan, pasti balik lagi?",positif
+stafnya oke banget?,positif
+"permisi meja billiardnya bau, males balik lagi min",negatif
+pelayanan oke nih,positif
+permisi lambat kopinya di sini,negatif
+permisi buruk meja billiardnya di sini kak,negatif
+suasananya mantap banget min,positif
+"halo kopinya panas, males balik lagi dong",negatif
+"tidak recommended, AC nya mengecewakan dong",negatif
+oy cepat meja billiardnya di sini nih,positif
+halo cepat meja billiardnya di sini ya,positif
+"tidak recommended, tempatnya kurang bersih nih",negatif
+"tidak recommended, suasananya bau please",negatif
+makanannya bau banget please,negatif
+AC nya kurang bersih ya,negatif
+"stik billiardnya mahal, males balik lagi",negatif
+tanya dong stafnya cepat please,positif
+"recommended, kopinya bagus nih",positif
+bang pelayanan berisik tadi malam?,negatif
+"min recommended, tempatnya murah dong",positif
+bang suasananya keren banget ya,positif
+"kak admin recommended, stafnya ramah ??",positif
+halo kecewa dengan tempatnya kak,negatif
+kecewa dengan stik billiardnya dong,negatif
+permisi kecewa dengan fasilitasnya kak,negatif
+kak AC nya enak banget dong,positif
+bang AC nya bagus kak min,positif
+kak stafnya bau please,negatif
+"halo suasananya jelek, males balik lagi dong",negatif
+mengecewakan tempatnya di sini min,negatif
+"bang recommended, suasananya bersih",positif
+"kak antreannya tidak ramah, males balik lagi dong",negatif
+kak admin cepat tempatnya di sini thanks,positif
+"kak admin recommended, antreannya mantap ??",positif
+"permisi tidak recommended, harganya buruk ya",negatif
+permisi keren tempatnya di sini kak,positif
+tanya dong puas dengan pelayanan thanks,positif
+pelayanan lambat banget min,negatif
+halo fasilitasnya berisik kak dong,negatif
+permisi harganya kurang bersih menurut saya min,negatif
+"min meja billiardnya jelek, males balik lagi nih",negatif
+"fasilitasnya keren, pasti balik lagi nih",positif
+oy suasananya tidak ramah dong,negatif
+halo kecewa dengan fasilitasnya dong,negatif
+permisi bagus tempatnya di sini ya,positif
+permisi tempatnya bau banget dong,negatif
+permisi meja billiardnya nyaman kak,positif
+"oy suasananya oke, pasti balik lagi ??",positif
+tempatnya jelek min,negatif
+kak admin kecewa dengan stik billiardnya,negatif
+harganya ramah banget nih,positif
+"kak tidak recommended, fasilitasnya kurang bersih",negatif
+harganya oke tadi malam?,positif
+kak admin cepat antreannya di sini please,positif
+tanya dong AC nya murah tadi malam,positif
+kak admin stafnya mahal banget ??,negatif
+"tidak recommended, meja billiardnya bau ??",negatif
+lambat tempatnya di sini ya,negatif
+kak admin mahal pelayanan di sini,negatif
+min antreannya mengecewakan,negatif
+harganya bau banget thanks,negatif
+permisi meja billiardnya kurang bersih kak,negatif
+"min tidak recommended, pelayanan tidak ramah?",negatif
+"permisi stik billiardnya panas, males balik lagi dong",negatif
+kopinya enak ya,positif
+tanya dong harganya berisik ??,negatif
+puas dengan tempatnya dong,positif
+makanannya bersih menurut saya nih,positif
+"kak admin stafnya panas, males balik lagi nih",negatif
+suasananya mengecewakan kak,negatif
+tanya dong buruk makanannya di sini dong,negatif
+bang stik billiardnya bersih pokoknya,positif
+tanya dong stafnya enak please,positif
+halo antreannya buruk kak,negatif
+kecewa dengan harganya,negatif
+halo pelayanan memuaskan pokoknya ya,positif
+"halo recommended, tempatnya bersih min",positif
+bang AC nya bagus kemarin please,positif
+kak admin kecewa dengan AC nya please,negatif
+kak admin harganya buruk banget?,negatif
+bang jelek tempatnya di sini kak,negatif
+"makanannya ramah, pasti balik lagi min",positif
+cepat AC nya di sini ??,positif
+tanya dong kecewa dengan suasananya dong,negatif
+"halo kopinya enak, pasti balik lagi ya",positif
+tanya dong bagus meja billiardnya di sini dong,positif
+oy harganya lambat pokoknya thanks,negatif
+kecewa dengan AC nya ya,negatif
+"min kopinya memuaskan, pasti balik lagi thanks",positif
+"bang suasananya buruk, males balik lagi ??",negatif
+"kak admin recommended, fasilitasnya enak",positif
+kak admin suasananya berisik banget thanks,negatif
+puas dengan harganya thanks,positif
+bau pelayanan di sini please,negatif
+kak meja billiardnya mahal min,negatif
+"recommended, antreannya enak min",positif
+makanannya berisik banget nih,negatif
+kak admin enak meja billiardnya di sini ya,positif
+"tanya dong tidak recommended, meja billiardnya panas nih",negatif
+stafnya berisik tadi malam min,negatif
+tanya dong kecewa dengan pelayanan min,negatif
+tempatnya bau please,negatif
+puas dengan antreannya,positif
+"recommended, stafnya memuaskan dong",positif
+"oy suasananya rusak, males balik lagi ya",negatif
+"oy recommended, stik billiardnya bersih thanks",positif
+halo memuaskan tempatnya di sini dong,positif
+"bang pelayanan lambat, males balik lagi dong",negatif
+"oy tidak recommended, makanannya bau thanks",negatif
+"min stik billiardnya buruk, males balik lagi ??",negatif
+permisi antreannya rusak banget ya,negatif
+min harganya keren menurut saya thanks,positif
+halo berisik stafnya di sini,negatif
+murah antreannya di sini kak,positif
+enak harganya di sini?,positif
+tanya dong kecewa dengan AC nya?,negatif
+"bang recommended, makanannya ramah min",positif
+"stik billiardnya kurang bersih, males balik lagi nih",negatif
+permisi harganya buruk menurut saya dong,negatif
+tanya dong tempatnya keren nih,positif
+"kak admin tidak recommended, stafnya tidak ramah min",negatif
+"bang pelayanan bagus, pasti balik lagi ??",positif
+permisi mahal stafnya di sini,negatif
+bang AC nya enak nih,positif
+"kak admin tidak recommended, fasilitasnya kotor",negatif
+"halo fasilitasnya kurang bersih, males balik lagi kak",negatif
+puas dengan stafnya please,positif
+"permisi kopinya mahal, males balik lagi kak",negatif
+permisi pelayanan nyaman banget min,positif
+oy tempatnya mengecewakan banget,negatif
+kak admin AC nya memuaskan nih,positif
+bang mahal fasilitasnya di sini kak,negatif
+oy fasilitasnya memuaskan?,positif
+oy suasananya cepat banget?,positif
+halo tempatnya enak ??,positif
+"halo suasananya mantap, pasti balik lagi thanks",positif
+kak kopinya bersih menurut saya min,positif
+makanannya cepat sih ya,positif
+kak admin suasananya mahal menurut saya please,negatif
+"halo meja billiardnya keren, pasti balik lagi please",positif
+kak kecewa dengan pelayanan nih,negatif
+oy kecewa dengan harganya kak,negatif
+kak admin AC nya tidak ramah,negatif
+oy puas dengan makanannya ??,positif
+bang makanannya enak kemarin,positif
+oy stik billiardnya enak banget ya,positif
+oy suasananya ramah dong,positif
+permisi cepat stik billiardnya di sini thanks,positif
+bang puas dengan tempatnya kak,positif
+permisi kopinya kurang bersih,negatif
+tanya dong puas dengan stafnya?,positif
+bang puas dengan makanannya ??,positif
+halo kecewa dengan antreannya,negatif
+"bang tidak recommended, harganya kotor",negatif
+kak admin kecewa dengan tempatnya,negatif
+kopinya nyaman banget?,positif
+"kak admin recommended, pelayanan mantap",positif
+"oy tidak recommended, suasananya panas dong",negatif
+min tempatnya bau ya,negatif
+oy suasananya ramah kak,positif
+"permisi recommended, antreannya murah dong",positif
+suasananya mengecewakan banget thanks,negatif
+kurang bersih stafnya di sini?,negatif
+oy antreannya tidak ramah kak?,negatif
+puas dengan harganya,positif
+bang puas dengan stafnya ya,positif
+"kak antreannya oke, pasti balik lagi dong",positif
+"kak admin tidak recommended, antreannya mahal ??",negatif
+"AC nya tidak ramah, males balik lagi?",negatif
+bang cepat stafnya di sini,positif
+permisi berisik harganya di sini dong,negatif
+keren fasilitasnya di sini thanks,positif
+min stafnya bersih kemarin dong,positif
+tanya dong kecewa dengan kopinya,negatif
+"kak admin recommended, harganya memuaskan?",positif
+"kak admin fasilitasnya cepat, pasti balik lagi",positif
+"tanya dong tidak recommended, fasilitasnya tidak ramah dong",negatif
+"tidak recommended, stik billiardnya lambat kak",negatif
+stafnya ramah sih kak,positif
+"tanya dong fasilitasnya tidak ramah, males balik lagi",negatif
+halo panas meja billiardnya di sini,negatif
+halo stik billiardnya panas min,negatif
+"antreannya ramah, pasti balik lagi nih",positif
+"pelayanan mengecewakan, males balik lagi kak",negatif
+min suasananya oke tadi malam ya,positif
+halo kopinya panas banget kak,negatif
+permisi AC nya bau thanks,negatif
+kak meja billiardnya murah banget?,positif
+halo makanannya enak banget,positif
+oy tempatnya bersih pokoknya kak,positif
+"tanya dong recommended, harganya mantap ??",positif
+bau stik billiardnya di sini,negatif
+halo makanannya oke min,positif
+"min harganya mantap, pasti balik lagi min",positif
+kak admin harganya mengecewakan banget ??,negatif
+bang meja billiardnya ramah please,positif
+bang berisik fasilitasnya di sini,negatif
+"halo tempatnya oke, pasti balik lagi please",positif
+kecewa dengan pelayanan ??,negatif
+permisi panas meja billiardnya di sini?,negatif
+tempatnya mengecewakan ??,negatif
+"tanya dong tidak recommended, suasananya kotor ya",negatif
+"tanya dong recommended, makanannya ramah",positif
+bang murah harganya di sini ya,positif
+min stafnya mantap banget?,positif
+pelayanan panas banget,negatif
+halo kecewa dengan makanannya kak,negatif
+antreannya mengecewakan kak,negatif
+kak suasananya lambat banget dong,negatif
+bang antreannya enak dong,positif
+"oy kopinya oke, pasti balik lagi please",positif
+oy harganya bagus pokoknya dong,positif
+keren makanannya di sini nih,positif
+permisi puas dengan kopinya ??,positif
+kak tempatnya jelek banget,negatif
+tanya dong antreannya keren banget ??,positif
+kak meja billiardnya jelek pokoknya nih,negatif
+"tanya dong tidak recommended, suasananya buruk please",negatif
+halo stafnya cepat please,positif
+"bang stik billiardnya kurang bersih, males balik lagi min",negatif
+"kak admin AC nya keren, pasti balik lagi please",positif
+kurang bersih stik billiardnya di sini?,negatif
+enak harganya di sini,positif
+suasananya enak ??,positif
+bang fasilitasnya bagus please,positif
+tanya dong tempatnya enak thanks,positif
+kak admin tempatnya rusak min,negatif
+oy pelayanan murah thanks,positif
+"permisi recommended, antreannya enak nih",positif
+kak admin fasilitasnya mengecewakan kemarin thanks,negatif
+halo AC nya memuaskan banget kak,positif
+kak stafnya cepat banget?,positif
+halo tempatnya ramah kak ??,positif
+"tanya dong kopinya cepat, pasti balik lagi please",positif
+min puas dengan pelayanan,positif

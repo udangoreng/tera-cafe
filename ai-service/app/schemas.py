@@ -1,49 +1,46 @@
-from typing import Annotated, Literal, Optional
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field
 
-from pydantic import BaseModel, Field, StringConstraints
+class TextIn(BaseModel):
+    text: str = Field(..., min_length=1, max_length=500, description="Teks pesan/feedback")
 
-Intent = Literal["tanya_info", "booking", "feedback_keluhan", "sapaan", "di_luar_konteks"]
-Sentiment = Literal["positif", "negatif"]
-RoutedTo = Literal["answer", "booking", "owner", "greeting", "refusal"]
-AnswerSource = Literal["generated", "retrieved", "template"]
+class IntentOut(BaseModel):
+    intent: str
+    confidence: float
+    probabilities: Dict[str, float]
 
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+class SentimentOut(BaseModel):
+    sentiment: str
+    confidence: float
 
+class Turn(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., max_length=500)
 
-class TextRequest(BaseModel):
-    text: Text = Field(..., examples=["Ada menu yang tidak pedas?"])
+class ChatIn(BaseModel):
+    message: str = Field(..., min_length=1, max_length=500)
+    history: List[Turn] = Field(default_factory=list, max_length=8)
 
+class ChatOut(BaseModel):
+    reply: str
+    intent: str
+    confidence: float
+    action: str  # none | booking | forward_owner | refused | package
+    sentiment: Optional[str] = None
+    sources: List[str] = []
+    used_llm: bool
+    fallback: bool
 
-class IntentResponse(BaseModel):
-    intent: Intent
-    confidence: float = Field(..., ge=0, le=1)
-    model_version: str
+class PackageIn(BaseModel):
+    people: int = Field(..., ge=1, le=20)
+    budget: int = Field(..., ge=1000, le=10_000_000, description="Rupiah")
+    hours: float = Field(1.0, gt=0, le=6)
+    period: str = Field("malam", pattern="^(siang|malam)$")
 
+class WeeklyIn(BaseModel):
+    week_label: str = Field(..., max_length=60)
+    metrics: Optional[Dict[str, Any]] = Field(None, description="Angka dari dasbor: total_booking, hari_ramai, jam_ramai, jam_sepi, meja_terbanyak, rata_durasi_menit, persen_terlambat, sentimen_positif, sentimen_negatif")
 
-class SentimentResponse(BaseModel):
-    sentiment: Sentiment
-    confidence: float = Field(..., ge=0, le=1)
-    model_version: str
-
-
-class AskRequest(BaseModel):
-    text: Text
-    session_id: Optional[str] = Field(default=None, max_length=64)
-
-
-class AskResponse(BaseModel):
-    intent: Intent
-    routed_to: RoutedTo
-    answer: str
-    sources: list[str] = []
-    answer_source: AnswerSource
-    model_version: str
-
-
-class ErrorDetail(BaseModel):
-    code: str
-    message: str
-
-
-class ErrorResponse(BaseModel):
-    error: ErrorDetail
+class PromoIn(BaseModel):
+    quiet_hours: List[str] = Field(..., min_length=1, max_length=6, description='contoh: ["Selasa 14.00-17.00"]')
+    platform: str = Field("Instagram", pattern="^(Instagram|Threads)$")

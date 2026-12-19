@@ -1,107 +1,34 @@
-import httpx
+import os
+os.environ["GEMINI_API_KEY"] = ""      # paksa mode cadangan (tanpa API)
+os.environ["SERVICE_API_KEY"] = ""
+os.environ["USE_CHROMA"] = "false"
+import pytest
 from fastapi.testclient import TestClient
-
-from app import generation
 from app.main import app
 
-client = TestClient(app)
-INTENTS = {"tanya_info", "booking", "feedback_keluhan", "sapaan", "di_luar_konteks"}
+@pytest.fixture(scope="module")
+def c():
+    with TestClient(app) as cl:
+        yield cl
 
-
-def test_health():
-    r = client.get("/health")
-    assert r.status_code == 200
-    body = r.json()
-    assert body["status"] == "ok"
-    assert "intent_model" in body and "generation_enabled" in body
-
-
-def test_predict_intent_valid():
-    r = client.post("/predict-intent", json={"text": "Tarif meja 2 kalau malam berapa?"})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["intent"] in INTENTS
-    assert 0 <= body["confidence"] <= 1
-
-
-def test_predict_intent_empty_text_rejected():
-    r = client.post("/predict-intent", json={"text": "   "})
-    assert r.status_code == 422
-    assert r.json()["error"]["code"] == "invalid_input"
-
-
-def test_text_too_long_rejected():
-    r = client.post("/sentiment", json={"text": "a" * 501})
-    assert r.status_code == 422
-    assert r.json()["error"]["code"] == "text_too_long"
-
-
-def test_sentiment_valid():
-    r = client.post("/sentiment", json={"text": "Pelayanan cepat dan stafnya ramah"})
-    assert r.status_code == 200
-    assert r.json()["sentiment"] in {"positif", "negatif"}
-
-
-def test_ask_greeting_and_booking_routes():
-    assert client.post("/ask", json={"text": "Halo kak"}).json()["routed_to"] == "greeting"
-    assert client.post("/ask", json={"text": "Mau booking meja jam 8 malam untuk 4 orang"}).json()["routed_to"] == "booking"
-
-
-def test_ask_info_uses_knowledge_base_without_generation(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("GEMINI_MODEL", raising=False)
-    body = client.post("/ask", json={"text": "Tarif meja 1 siang berapa?"}).json()
-    assert body["routed_to"] == "answer"
-    assert body["answer_source"] == "retrieved"
-    assert "30.000" in body["answer"]
-    assert body["sources"]
-
-
-def test_ask_info_unknown_topic_points_to_staff(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("GEMINI_MODEL", raising=False)
-    body = client.post("/ask", json={"text": "Jam buka sampai jam berapa?"}).json()
-    assert "staf" in body["answer"].lower()
-
-
-def test_generation_success_is_used(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "kunci-uji")
-    monkeypatch.setenv("GEMINI_MODEL", "model-uji")
-
-    def fake_post(url, json, headers, timeout):
-        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Jawaban dari model."}]}}]})
-
-    monkeypatch.setattr(generation.httpx, "post", fake_post)
-    body = client.post("/ask", json={"text": "Tarif meja 1 siang berapa?"}).json()
-    assert body["answer_source"] == "generated"
-    assert body["answer"] == "Jawaban dari model."
-
-
-def test_generation_quota_falls_back_to_documents(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "kunci-uji")
-    monkeypatch.setenv("GEMINI_MODEL", "model-uji")
-    monkeypatch.setattr(generation.httpx, "post", lambda *a, **k: httpx.Response(429, json={}))
-    r = client.post("/ask", json={"text": "Tarif meja 1 siang berapa?"})
-    assert r.status_code == 200
-    assert r.json()["answer_source"] == "retrieved"
-    assert "30.000" in r.json()["answer"]
-
-
-def test_generation_timeout_falls_back(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "kunci-uji")
-    monkeypatch.setenv("GEMINI_MODEL", "model-uji")
-
-    def boom(*a, **k):
-        raise httpx.TimeoutException("lambat")
-
-    monkeypatch.setattr(generation.httpx, "post", boom)
-    assert client.post("/ask", json={"text": "Tarif meja 1 siang berapa?"}).json()["answer_source"] == "retrieved"
-
-
-def test_api_key_required_when_configured(monkeypatch):
-    monkeypatch.setenv("AI_SERVICE_KEY", "rahasia-uji")
-    r = client.post("/predict-intent", json={"text": "halo"})
-    assert r.status_code == 401
-    assert r.json()["error"]["code"] == "unauthorized"
-    ok = client.post("/predict-intent", json={"text": "halo"}, headers={"X-API-Key": "rahasia-uji"})
-    assert ok.status_code == 200
+def test_health(c): assert c.get("/health").json()["status"] == "ok"
+def test_intent(c):
+    r = c.post("/predict-intent", json={"text": "tarif billiard malam berapa"}).json()
+    assert r["intent"] == "tanya_info"
+def test_sentiment(c):
+    assert c.post("/predict-sentiment", json={"text": "pelayanan mengecewakan dan kotor"}).json()["sentiment"] == "negatif"
+def test_invalid_empty(c):
+    r = c.post("/chat", json={"message": ""}); assert r.status_code == 422 and r.json()["error"] == "input_tidak_valid"
+def test_too_long(c): assert c.post("/chat", json={"message": "a" * 600}).status_code == 422
+def test_oos_refused(c):
+    assert c.post("/chat", json={"message": "tolong buatkan kode python"}).json()["action"] == "refused"
+def test_chat_fallback(c):
+    r = c.post("/chat", json={"message": "tarif billiard malam berapa"}).json()
+    assert r["fallback"] is True and "30.000" in r["reply"]
+def test_package(c):
+    r = c.post("/recommend-package", json={"people": 4, "budget": 200000, "hours": 1}).json()
+    assert r["feasible"] and r["total"] <= 200000
+def test_package_too_small(c):
+    assert c.post("/recommend-package", json={"people": 4, "budget": 5000}).json()["feasible"] is False
+def test_weekly_empty(c):
+    assert "Belum ada data" in c.post("/weekly-summary", json={"week_label": "W1"}).json()["summary"]

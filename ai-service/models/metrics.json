@@ -1,0 +1,179 @@
+{
+  "intent": {
+    "task": "intent",
+    "class_distribution": {
+      "tanya_info": 300,
+      "booking": 230,
+      "feedback_keluhan": 170,
+      "lainnya": 130
+    },
+    "variants": {
+      "baseline (tanpa penanganan imbalance)": [
+        {
+          "model": "MultinomialNB",
+          "best_params": {
+            "c__alpha": 0.1
+          },
+          "cv_f1_macro": 0.9792,
+          "test_f1_macro": 0.9847,
+          "holdout_f1_macro": 0.8246
+        },
+        {
+          "model": "LogisticRegression",
+          "best_params": {
+            "c__C": 20
+          },
+          "cv_f1_macro": 0.9869,
+          "test_f1_macro": 0.9859,
+          "holdout_f1_macro": 0.8478
+        },
+        {
+          "model": "LinearSVC_calibrated",
+          "best_params": {
+            "c__estimator__C": 0.5
+          },
+          "cv_f1_macro": 0.9944,
+          "test_f1_macro": 1.0,
+          "holdout_f1_macro": 0.7937
+        }
+      ],
+      "class_weight + augmentasi": [
+        {
+          "model": "MultinomialNB",
+          "best_params": {
+            "c__alpha": 0.1
+          },
+          "cv_f1_macro": 0.9917,
+          "test_f1_macro": 0.9847,
+          "holdout_f1_macro": 0.8246
+        },
+        {
+          "model": "LogisticRegression",
+          "best_params": {
+            "c__C": 5
+          },
+          "cv_f1_macro": 1.0,
+          "test_f1_macro": 1.0,
+          "holdout_f1_macro": 0.8223
+        },
+        {
+          "model": "LinearSVC_calibrated",
+          "best_params": {
+            "c__estimator__C": 0.5
+          },
+          "cv_f1_macro": 0.9988,
+          "test_f1_macro": 1.0,
+          "holdout_f1_macro": 0.7937
+        }
+      ]
+    },
+    "selected_model": "LogisticRegression",
+    "selected_reason": "CV F1-macro tertinggi (tie-break: F1 holdout tulisan tangan)",
+    "holdout_classification_report": {
+      "booking": {
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "f1-score": 0.9411764705882353,
+        "support": 8.0
+      },
+      "feedback_keluhan": {
+        "precision": 0.6666666666666666,
+        "recall": 0.75,
+        "f1-score": 0.7058823529411765,
+        "support": 8.0
+      },
+      "lainnya": {
+        "precision": 0.8571428571428571,
+        "recall": 0.75,
+        "f1-score": 0.8,
+        "support": 8.0
+      },
+      "tanya_info": {
+        "precision": 0.8888888888888888,
+        "recall": 0.8,
+        "f1-score": 0.8421052631578947,
+        "support": 10.0
+      },
+      "accuracy": 0.8235294117647058,
+      "macro avg": {
+        "precision": 0.8253968253968254,
+        "recall": 0.825,
+        "f1-score": 0.8222910216718267,
+        "support": 34.0
+      },
+      "weighted avg": {
+        "precision": 0.8291316526610644,
+        "recall": 0.8235294117647058,
+        "f1-score": 0.8234565652886542,
+        "support": 34.0
+      }
+    }
+  },
+  "sentiment": {
+    "task": "sentiment",
+    "class_distribution": {
+      "positif": 160,
+      "negatif": 160
+    },
+    "variants": {
+      "standar": [
+        {
+          "model": "MultinomialNB",
+          "best_params": {
+            "c__alpha": 0.1
+          },
+          "cv_f1_macro": 0.9727,
+          "test_f1_macro": 0.9844,
+          "holdout_f1_macro": 0.9373
+        },
+        {
+          "model": "LogisticRegression",
+          "best_params": {
+            "c__C": 20
+          },
+          "cv_f1_macro": 0.9845,
+          "test_f1_macro": 1.0,
+          "holdout_f1_macro": 0.873
+        },
+        {
+          "model": "LinearSVC_calibrated",
+          "best_params": {
+            "c__estimator__C": 5
+          },
+          "cv_f1_macro": 0.9922,
+          "test_f1_macro": 1.0,
+          "holdout_f1_macro": 0.875
+        }
+      ]
+    },
+    "selected_model": "LinearSVC_calibrated",
+    "selected_reason": "CV F1-macro tertinggi (tie-break: F1 holdout tulisan tangan)",
+    "holdout_classification_report": {
+      "negatif": {
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1-score": 0.875,
+        "support": 8.0
+      },
+      "positif": {
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1-score": 0.875,
+        "support": 8.0
+      },
+      "accuracy": 0.875,
+      "macro avg": {
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1-score": 0.875,
+        "support": 16.0
+      },
+      "weighted avg": {
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1-score": 0.875,
+        "support": 16.0
+      }
+    }
+  }
+}

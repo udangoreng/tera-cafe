@@ -1,187 +1,831 @@
-id,text,intent,template_id,synthetic,notes
-1,Tarif meja 1 kalau siang berapa?,tanya_info,tanya_info-01,True,
-2,meja 1 siang berapa per jam?,tanya_info,tanya_info-01,True,
-3,Harga main billiard di meja 1 siang berapa ya kak,tanya_info,tanya_info-01,True,
-4,Tarif meja 2 kalau malam berapa?,tanya_info,tanya_info-02,True,
-5,Malam hari main di meja 2 berapa sejam?,tanya_info,tanya_info-02,True,
-6,harga meja 3 malam berapa,tanya_info,tanya_info-02,True,
-7,Bedanya tarif siang sama malam apa?,tanya_info,tanya_info-03,True,
-8,Kenapa harga malam lebih mahal dari siang?,tanya_info,tanya_info-03,True,
-9,Ada program loyalty gak?,tanya_info,tanya_info-04,True,
-10,Kalau sering main dapat gratis ga kak?,tanya_info,tanya_info-04,True,
-11,Gimana cara dapat stempel?,tanya_info,tanya_info-04,True,
-12,Berapa stempel biar dapat main gratis?,tanya_info,tanya_info-05,True,
-13,Kumpulin 10 stempel dapat apa?,tanya_info,tanya_info-05,True,
-14,Telat berapa menit masih ditunggu?,tanya_info,tanya_info-06,True,
-15,toleransi keterlambatan antrean berapa lama?,tanya_info,tanya_info-06,True,
-16,kalau telat 10 menit giliran saya hangus ga?,tanya_info,tanya_info-06,True,
-17,Menu lengkapnya di mana ya?,tanya_info,tanya_info-07,True,
-18,Boleh lihat daftar menu?,tanya_info,tanya_info-07,True,
-19,ada menu apa aja di sini,tanya_info,tanya_info-07,True,
-20,Ada menu yang tidak pedas?,tanya_info,tanya_info-08,True,
-21,Ada makanan yang gak pedes kak?,tanya_info,tanya_info-08,True,
-22,minuman yang tanpa kopi ada ga,tanya_info,tanya_info-08,True,
-23,Alamat Tera Cafe di mana?,tanya_info,tanya_info-09,True,
-24,lokasinya di mana ya,tanya_info,tanya_info-09,True,
-25,tera cafe letaknya di daerah mana,tanya_info,tanya_info-09,True,
-26,Ada photobooth gak di sini?,tanya_info,tanya_info-10,True,
-27,photobooth bisa dipakai kapan?,tanya_info,tanya_info-10,True,
-28,Jam buka Tera Cafe sampai jam berapa?,tanya_info,tanya_info-11,True,
-29,buka jam berapa hari ini?,tanya_info,tanya_info-11,True,
-30,tutup jam berapa kak,tanya_info,tanya_info-11,True,
-31,Ada berapa meja billiard?,tanya_info,tanya_info-12,True,
-32,meja billiardnya ada berapa buah,tanya_info,tanya_info-12,True,
-33,Meja yang paling murah yang mana?,tanya_info,tanya_info-13,True,
-34,meja mana yang tarifnya paling murah,tanya_info,tanya_info-13,True,
-35,Aturan main di sini gimana?,tanya_info,tanya_info-14,True,
-36,Ada aturan khusus buat pemain billiard?,tanya_info,tanya_info-14,True,
-37,Bisa bayar pakai qris?,tanya_info,tanya_info-15,True,
-38,pembayaran bisa non tunai?,tanya_info,tanya_info-15,True,
-39,Tarif per jam berapa?,tanya_info,tanya_info-16,True,
-40,main billiard sejam berapa duit,tanya_info,tanya_info-16,True,
-41,Ada paket hemat buat main berempat?,tanya_info,tanya_info-17,True,
-42,ada promo buat pelajar ga?,tanya_info,tanya_info-17,True,
-43,Mau booking meja jam 8 malam untuk 4 orang,booking,booking-01,True,
-44,bisa pesan meja billiard buat nanti malam?,booking,booking-01,True,
-45,booking meja 2 jam 7 ya kak,booking,booking-01,True,
-46,Meja 1 kosong gak sekarang?,booking,booking-02,True,
-47,ada meja yang kosong sekarang?,booking,booking-02,True,
-48,meja billiard yang kosong yang mana?,booking,booking-02,True,
-49,Saya mau masuk antrean,booking,booking-03,True,
-50,daftar waiting list dong,booking,booking-03,True,
-51,gimana cara ikut antre meja?,booking,booking-03,True,
-52,Giliran saya masih berapa lama lagi?,booking,booking-04,True,
-53,nomor antrean saya sampai mana?,booking,booking-04,True,
-54,kira-kira nunggu berapa lama lagi,booking,booking-04,True,
-55,Batalin booking saya dong,booking,booking-05,True,
-56,mau cancel booking meja,booking,booking-05,True,
-57,booking saya dibatalin aja,booking,booking-05,True,
-58,Bisa reservasi buat besok sore?,booking,booking-06,True,
-59,reservasi meja buat sabtu malam bisa?,booking,booking-06,True,
-60,Boleh pindah ke meja 3 ga?,booking,booking-07,True,
-61,mau ganti meja bisa?,booking,booking-07,True,
-62,"Saya telat 5 menit, meja masih dipegang kan?",booking,booking-08,True,
-63,"Saya agak telat, bookingnya jangan dilepas ya",booking,booking-08,True,
-64,"Kami rame-rame 6 orang, booking dua meja bisa?",booking,booking-09,True,
-65,booking buat rombongan bisa gak,booking,booking-09,True,
-66,Antreannya panjang ga sekarang?,booking,booking-10,True,
-67,yang antre sekarang ada berapa orang,booking,booking-10,True,
-68,Tolong cek booking saya,booking,booking-11,True,
-69,booking saya udah masuk belum?,booking,booking-11,True,
-70,Mau booking buat 2 jam,booking,booking-12,True,
-71,bisa main 3 jam sekalian booking?,booking,booking-12,True,
-72,Stik di meja 3 banyak yang rusak,feedback_keluhan,feedback_keluhan-01,True,
-73,stiknya bengkok semua kak,feedback_keluhan,feedback_keluhan-01,True,
-74,stik billiard sering patah ujungnya,feedback_keluhan,feedback_keluhan-01,True,
-75,Mejanya kotor banget pas saya main,feedback_keluhan,feedback_keluhan-02,True,
-76,kain meja billiard kotor dan robek,feedback_keluhan,feedback_keluhan-02,True,
-77,Antreannya lama dan gak ada kepastian,feedback_keluhan,feedback_keluhan-03,True,
-78,nunggu lama banget tapi gak ada yang kasih info,feedback_keluhan,feedback_keluhan-03,True,
-79,"Pelayanan stafnya ramah, saya puas",feedback_keluhan,feedback_keluhan-04,True,
-80,"Stafnya ramah dan cepat, mantap",feedback_keluhan,feedback_keluhan-04,True,
-81,pelayanannya bagus kak,feedback_keluhan,feedback_keluhan-04,True,
-82,"Saran dong, tambahin colokan di area duduk",feedback_keluhan,feedback_keluhan-05,True,
-83,Sebaiknya jam bukanya diperpanjang,feedback_keluhan,feedback_keluhan-05,True,
-84,usul buat nambah menu minuman dingin,feedback_keluhan,feedback_keluhan-05,True,
-85,"AC-nya kurang dingin, panas banget",feedback_keluhan,feedback_keluhan-06,True,
-86,ruangannya pengap dan panas,feedback_keluhan,feedback_keluhan-06,True,
-87,"Saya kecewa, pesanan makanan datangnya telat",feedback_keluhan,feedback_keluhan-07,True,
-88,makanannya lama banget keluar,feedback_keluhan,feedback_keluhan-07,True,
-89,Musiknya terlalu keras,feedback_keluhan,feedback_keluhan-08,True,
-90,berisik banget susah ngobrol,feedback_keluhan,feedback_keluhan-08,True,
-91,"Tempatnya nyaman buat nongkrong, suka banget",feedback_keluhan,feedback_keluhan-09,True,
-92,tempatnya asik dan bersih,feedback_keluhan,feedback_keluhan-09,True,
-93,Harga main kemahalan menurut saya,feedback_keluhan,feedback_keluhan-10,True,
-94,tarif malam terlalu mahal buat pelajar,feedback_keluhan,feedback_keluhan-10,True,
-95,Saya mau komplain soal kasir,feedback_keluhan,feedback_keluhan-11,True,
-96,Mau lapor kasir salah hitung,feedback_keluhan,feedback_keluhan-11,True,
-97,Toiletnya kurang bersih,feedback_keluhan,feedback_keluhan-12,True,
-98,area parkirnya sempit,feedback_keluhan,feedback_keluhan-12,True,
-99,Halo kak,sapaan,sapaan-01,True,
-100,Hai,sapaan,sapaan-01,True,
-101,Selamat siang,sapaan,sapaan-02,True,
-102,Selamat malam kak,sapaan,sapaan-02,True,
-103,Permisi kak,sapaan,sapaan-03,True,
-104,"Halo, mau tanya dong",sapaan,sapaan-03,True,
-105,Assalamualaikum,sapaan,sapaan-04,True,
-106,Hi min,sapaan,sapaan-04,True,
-107,Pagi kak,sapaan,sapaan-05,True,
-108,Sore kak,sapaan,sapaan-05,True,
-109,Halo Tera Cafe,sapaan,sapaan-06,True,
-110,Hallo admin,sapaan,sapaan-06,True,
-111,Selamat sore,sapaan,sapaan-07,True,
-112,Hei kak,sapaan,sapaan-07,True,
-113,Selamat pagi,sapaan,sapaan-08,True,
-114,Malam kak,sapaan,sapaan-08,True,
-115,Halo min,sapaan,sapaan-09,True,
-116,"Hai kak, mau nanya",sapaan,sapaan-09,True,
-117,Permisi admin,sapaan,sapaan-10,True,
-118,"Halo, selamat siang kak",sapaan,sapaan-10,True,
-119,Siapa presiden Indonesia?,di_luar_konteks,di_luar_konteks-01,True,
-120,presiden pertama indonesia siapa,di_luar_konteks,di_luar_konteks-01,True,
-121,Cuaca besok di Magetan gimana?,di_luar_konteks,di_luar_konteks-02,True,
-122,hari ini hujan ga ya,di_luar_konteks,di_luar_konteks-02,True,
-123,Bantuin PR matematika dong,di_luar_konteks,di_luar_konteks-03,True,
-124,cara menghitung luas lingkaran gimana,di_luar_konteks,di_luar_konteks-03,True,
-125,Resep nasi goreng gimana?,di_luar_konteks,di_luar_konteks-04,True,
-126,cara bikin kue bolu,di_luar_konteks,di_luar_konteks-04,True,
-127,Skor bola semalam berapa?,di_luar_konteks,di_luar_konteks-05,True,
-128,jadwal liga inggris kapan,di_luar_konteks,di_luar_konteks-05,True,
-129,Rekomendasi film bagus apa ya,di_luar_konteks,di_luar_konteks-06,True,
-130,ada drama korea yang seru?,di_luar_konteks,di_luar_konteks-06,True,
-131,Cara bikin website gimana?,di_luar_konteks,di_luar_konteks-07,True,
-132,cara install windows gimana,di_luar_konteks,di_luar_konteks-07,True,
-133,Harga bitcoin hari ini berapa?,di_luar_konteks,di_luar_konteks-08,True,
-134,kurs dolar hari ini berapa,di_luar_konteks,di_luar_konteks-08,True,
-135,Ceritain lelucon dong,di_luar_konteks,di_luar_konteks-09,True,
-136,bikin puisi tentang cinta,di_luar_konteks,di_luar_konteks-09,True,
-137,Apa ibu kota Prancis?,di_luar_konteks,di_luar_konteks-10,True,
-138,gunung tertinggi di dunia apa,di_luar_konteks,di_luar_konteks-10,True,
-139,Bisa bantu cari kerja?,di_luar_konteks,di_luar_konteks-11,True,
-140,lowongan kerja di magetan ada?,di_luar_konteks,di_luar_konteks-11,True,
-141,Obat sakit kepala yang bagus apa?,di_luar_konteks,di_luar_konteks-12,True,
-142,cara menurunkan berat badan,di_luar_konteks,di_luar_konteks-12,True,
-143,Tolong terjemahkan kalimat ini ke bahasa Inggris,di_luar_konteks,di_luar_konteks-13,True,
-144,arti kata love dalam bahasa indonesia,di_luar_konteks,di_luar_konteks-13,True,
-145,Siapa pemain terbaik dunia?,di_luar_konteks,di_luar_konteks-14,True,
-146,siapa juara moto gp tahun lalu,di_luar_konteks,di_luar_konteks-14,True,
-147,Kursi di area duduk banyak yang goyang,feedback_keluhan,feedback_keluhan-13,true,
-148,mejanya goyang dan tidak stabil,feedback_keluhan,feedback_keluhan-13,true,
-149,Staf kurang sigap saat dipanggil,feedback_keluhan,feedback_keluhan-14,true,
-150,pelayanan kasirnya lambat,feedback_keluhan,feedback_keluhan-14,true,
-151,"Tolong tambah jumlah stik, sering rebutan",feedback_keluhan,feedback_keluhan-15,true,
-152,stik billiardnya kurang banyak,feedback_keluhan,feedback_keluhan-15,true,
-153,Minuman yang saya pesan salah,feedback_keluhan,feedback_keluhan-16,true,
-154,pesanan saya tertukar dengan meja lain,feedback_keluhan,feedback_keluhan-16,true,
-155,"Terima kasih, pelayanannya memuaskan",feedback_keluhan,feedback_keluhan-17,true,
-156,"mantap pelayanannya, nanti main lagi",feedback_keluhan,feedback_keluhan-17,true,
-157,Sudah antre dari tadi tapi diserobot,feedback_keluhan,feedback_keluhan-18,true,
-158,"giliran saya dilewati, mohon diperbaiki",feedback_keluhan,feedback_keluhan-18,true,
-159,"Mohon diperbaiki lampu di atas meja 2, redup",feedback_keluhan,feedback_keluhan-19,true,
-160,lampunya mati sebagian,feedback_keluhan,feedback_keluhan-19,true,
-161,"Mau kasih saran, tolong sediakan tempat sholat",feedback_keluhan,feedback_keluhan-20,true,
-162,usul tambah ruang merokok terpisah,feedback_keluhan,feedback_keluhan-20,true,
-163,Kalau meja penuh saya bisa antre dulu?,booking,booking-13,true,
-164,"semua meja kepakai, boleh daftar antrean?",booking,booking-13,true,
-165,Saya mau booking buat jam 3 sore,booking,booking-14,true,
-166,booking meja jam 9 malam ya,booking,booking-14,true,
-167,Tolong tambah satu orang di booking saya,booking,booking-15,true,
-168,ubah jumlah pemain booking saya jadi 5,booking,booking-15,true,
-169,Meja 2 dan 3 sudah ada yang pakai?,booking,booking-16,true,
-170,meja mana yang lagi dipakai?,booking,booking-16,true,
-171,Meja 3 itu tarif siangnya berapa,tanya_info,tanya_info-18,true,
-172,tarif Yalin berapa per jam,tanya_info,tanya_info-18,true,
-173,Gimana cara dapat main gratis?,tanya_info,tanya_info-19,true,
-174,stempel dapat dari mana,tanya_info,tanya_info-19,true,
-175,Ada menu minuman dingin gak?,tanya_info,tanya_info-20,true,
-176,menu makanan berat ada apa aja,tanya_info,tanya_info-20,true,
-177,Halo selamat malam,sapaan,sapaan-11,true,
-178,Pagi admin,sapaan,sapaan-11,true,
-179,"Hai kak, selamat sore",sapaan,sapaan-12,true,
-180,"Permisi, numpang tanya",sapaan,sapaan-12,true,
-181,Harga emas hari ini berapa?,di_luar_konteks,di_luar_konteks-15,true,
-182,kapan pemilu berikutnya,di_luar_konteks,di_luar_konteks-15,true,
-183,Cara memperbaiki laptop yang lemot,di_luar_konteks,di_luar_konteks-16,true,
-184,aplikasi edit video terbaik apa,di_luar_konteks,di_luar_konteks-16,true,
-185,Apa itu machine learning?,di_luar_konteks,di_luar_konteks-17,true,
-186,jelaskan fotosintesis,di_luar_konteks,di_luar_konteks-17,true,
+text,label
+min reservasi meja weekend dong,booking
+halo lambat banget tadi kak,feedback_keluhan
+bang batalkan booking please,booking
+kapan hari kemerdekaan ??,lainnya
+bang book meja tiga please,booking
+oy AC mantap waktu saya main?,feedback_keluhan
+permisi daftarin saya ke waiting list,booking
+antreannya tadi ??,feedback_keluhan
+info lokasi tera cafe dong please,tanya_info
+bang staf enak banget please,feedback_keluhan
+tanya dong siapa presiden indonesia ya thanks,lainnya
+keluhan puas banget dong,feedback_keluhan
+halo toko baju murah dimana ya thanks,lainnya
+halo kritik bagus nih,feedback_keluhan
+oy ada ga alamat tera buat pelajar dong,tanya_info
+bagaimana paket main dan makan sekarang kak,tanya_info
+oy mau tau layanan photobooth,tanya_info
+kak jelasin sih lokasi tera cafe,tanya_info
+kak mau pesan meja untuk 5 orang ??,booking
+harga main billiard weekend berapa ??,tanya_info
+permisi harga iphone terbaru min,lainnya
+oy ada ga jam buka sekarang?,tanya_info
+tolong buatkan kode python thanks,lainnya
+permisi cancel booking please,booking
+selamat pagi tolong kak,lainnya
+ada lokasi tera cafe hari ini thanks,tanya_info
+min kasih tau sih tarif billiard ya,tanya_info
+min mau tanya layanan photobooth thanks,tanya_info
+kak admin kamu bisa apa  ya,lainnya
+min pesan meja jam 20.30 thanks,booking
+kak admin mau reservasi meja satu dong,booking
+min fasilitas tera sekarang berapa,tanya_info
+paket main dan makan hari ini apa aja ya,tanya_info
+halo ada harga mie buat pelajar please,tanya_info
+kak admin cuaca besok gimana ??,lainnya
+kak admin book meja 3 jam 21.00 5 orang min,booking
+kasih tau promo loyalty nih,tanya_info
+oy harganya tadi malam ya,feedback_keluhan
+min kopinya mantap?,feedback_keluhan
+halo cara hack wifi tetangga ya thanks,lainnya
+mau tanya menu makanan thanks,tanya_info
+meja mana yang kosong dong,booking
+bagaimana sih tarif malam nih,tanya_info
+tanya dong cancel booking ya,booking
+bang cek ketersediaan meja ya,booking
+kak bagaimana harga main billiard ya,tanya_info
+min p dong?,lainnya
+tanya dong info fasilitas tera dong min,tanya_info
+mau booking meja 2?,booking
+halo keluhan mengecewakan please,feedback_keluhan
+permisi gimana cara booking ??,booking
+AC bau min,feedback_keluhan
+halo reservasi meja sekarang kak,booking
+bang kamu bisa apa tolong dong,lainnya
+bang info wifi dong min,tanya_info
+halo ada meja kosong ga please,booking
+min tulis puisi cinta please,lainnya
+bang siapa kamu tolong dong,lainnya
+kak ada aturan toleransi telat buat pelajar kak,tanya_info
+halo info parkir dong ya,tanya_info
+min mau main pakai meja 2 thanks,booking
+kak terjemahkan ke bahasa inggris dong,lainnya
+kak wifi sekarang gimana dong,tanya_info
+kak admin mau pesan meja satu jam malam ini 3 orang ya,booking
+kak admin kritik enak banget please,feedback_keluhan
+tanya dong mau pesan meja nanti malam please,booking
+bang skor bola tadi malam tolong min,lainnya
+tanya dong info tarif malam dong thanks,tanya_info
+bang jam tutup buat pelajar ada ga min,tanya_info
+mau tau jam buka thanks,tanya_info
+permisi mau pesan meja tiga jam 19.00 3 orang ya,booking
+kak admin resep rendang enak ??,lainnya
+paket main dan makan buat pelajar ada ga min,tanya_info
+kritik kotor,feedback_keluhan
+kasih tau parkir weekend kak,tanya_info
+mau tau jam buka?,tanya_info
+bang mau tau promo loyalty thanks,tanya_info
+oy cancel booking min,booking
+tanya dong info paket main dan makan dong dong,tanya_info
+tanya dong mau main pakai meja 2 jam sore 2 orang min,booking
+book meja jam jam 8 malam?,booking
+pesan meja satu jam 20.30 2 orang thanks,booking
+tanya dong info wifi dong ??,tanya_info
+tanya dong toko baju murah dimana dong?,lainnya
+kak berapa harga mie sekarang min,tanya_info
+bang reservasi meja tiga jam 20.30 5 orang?,booking
+bang mau reservasi meja tiga jam 14.00 2 orang dong,booking
+kak mau pesan meja 1 jam malam ini 6 orang thanks,booking
+ada fasilitas tera sekarang please,tanya_info
+saran perbaiki AC please,feedback_keluhan
+min apa wifi weekend,tanya_info
+kak admin halo ya please,lainnya
+tanya dong bisa langsung main ga min,booking
+kasih tau sih aturan toleransi telat?,tanya_info
+bang kurs dolar hari ini min,lainnya
+halo apa itu machine learning ??,lainnya
+kak AC bau ya,feedback_keluhan
+p tolong,lainnya
+kak apa sih menu makanan ya,tanya_info
+bagaimana jam buka buat pelajar dong,tanya_info
+kak admin kritik bau thanks,feedback_keluhan
+kak admin info tarif malam dong thanks,tanya_info
+kak admin keluhan mengecewakan kak,feedback_keluhan
+jelasin sih fasilitas tera ya,tanya_info
+permisi tips lolos cpns kak,lainnya
+min cek posisi antrean?,booking
+bang apa kabar sekarang min,lainnya
+min gimana cara booking kak,booking
+min lihat posisi antrean,booking
+menu makanan weekend ada ga min,tanya_info
+apa itu machine learning min,lainnya
+kak mau tanya alamat tera ??,tanya_info
+permisi keluhan rusak nih,feedback_keluhan
+min reservasi meja sabtu ??,booking
+kak saran tambah menu murah please,feedback_keluhan
+kak admin ada tarif siang di tera ya,tanya_info
+mau reservasi meja untuk 5 orang,booking
+tanya dong info jam buka dong?,tanya_info
+ada harga kopi buat pelajar thanks,tanya_info
+mau booking meja satu ya,booking
+bang masuk waiting list sekarang,booking
+ada wifi hari ini dong,tanya_info
+makasih tolong min,lainnya
+oy meja 3 mengecewakan ??,feedback_keluhan
+oy berapa sih aturan loyalty please,tanya_info
+mau pesan meja jam 19.00 please,booking
+kak mau tanya fasilitas tera weekend,tanya_info
+permisi ada wifi hari ini min,tanya_info
+oy mau pesan meja 1 jam 21.00 4 orang thanks,booking
+halo reservasi meja untuk 3 orang please,booking
+tolong info jam tutup di tera thanks,tanya_info
+min cek ketersediaan meja kak,booking
+kak admin ada aturan main billiard buat pelajar kak,tanya_info
+halo mau reservasi meja nanti malam,booking
+oy apa kabar dong nih,lainnya
+kak admin mengecewakan waktu saya main ??,feedback_keluhan
+min bagaimana sih aturan loyalty nih,tanya_info
+permisi menu minuman sekarang gimana,tanya_info
+tanya dong mau reservasi meja jam malam ini?,booking
+info aturan toleransi telat dong kak,tanya_info
+tarif billiard sekarang ada ga ??,tanya_info
+bagaimana layanan photobooth?,tanya_info
+bang halo dong ??,lainnya
+kak pelayanan mengecewakan minggu ini please,feedback_keluhan
+tanya dong layanan photobooth hari ini berapa?,tanya_info
+min kritik mengecewakan ??,feedback_keluhan
+bang tolong buatkan kode python please,lainnya
+bang semua meja penuh ya,booking
+cara bikin website,lainnya
+permisi tarif billiard buat pelajar apa aja,tanya_info
+kak admin batalkan booking ??,booking
+ada paket main dan makan sekarang,tanya_info
+halo gimana cara booking please,booking
+ceritakan lelucon?,lainnya
+halo terjemahkan ke bahasa inggris thanks,lainnya
+halo makanannya mengecewakan waktu saya main nih,feedback_keluhan
+permisi ada tarif siang buat pelajar,tanya_info
+saran ganti kain meja ??,feedback_keluhan
+bang ada lokasi tera cafe buat pelajar dong,tanya_info
+permisi bagus minggu ini,feedback_keluhan
+kak admin mantap tadi kak,feedback_keluhan
+tolong info jam tutup weekend?,tanya_info
+oy kurs dolar hari ini kak,lainnya
+tanya dong harga mie di tera apa aja dong,tanya_info
+kak admin tips lolos cpns please,lainnya
+bang info aturan main billiard dong?,tanya_info
+kak selamat pagi ?,lainnya
+antreannya kemarin please,feedback_keluhan
+tanya dong kritik enak banget,feedback_keluhan
+kak mau tau menu makanan ??,tanya_info
+boleh booking meja untuk 6 orang thanks,booking
+bang oke,lainnya
+kak admin nyaman waktu saya main ya,feedback_keluhan
+min cek ketersediaan meja dong,booking
+cancel booking ??,booking
+saran tolong tambah stik,feedback_keluhan
+oy ada aturan main billiard buat pelajar thanks,tanya_info
+oy mau daftar antrean ??,booking
+kak berapa sih tarif billiard ??,tanya_info
+ada harga mie sekarang nih,tanya_info
+kak admin terlalu panas pas weekend dong,feedback_keluhan
+bang masuk waiting list weekend ya,booking
+permisi gimana cara booking ya,booking
+tanya dong mau pesan meja untuk 4 orang thanks,booking
+tanya dong keluhan enak banget please,feedback_keluhan
+permisi mau main pakai meja sabtu nih,booking
+info aturan loyalty dong,tanya_info
+info harga main billiard dong ya,tanya_info
+oy mau tau aturan toleransi telat?,tanya_info
+kak admin bagaimana sih fasilitas tera nih,tanya_info
+pesan meja 1 jam 19.00 4 orang please,booking
+kak admin meja 1 kurang bagus,feedback_keluhan
+kak saham apa yang bagus?,lainnya
+tanya dong toko baju murah dimana dong dong,lainnya
+kak makasih dong dong,lainnya
+bau waktu saya main nih,feedback_keluhan
+mau pesan meja nanti malam,booking
+bang cara daftar kuliah kak,lainnya
+kak admin saran buka lebih pagi ??,feedback_keluhan
+halo keluhan terlalu berisik please,feedback_keluhan
+halo kapan hari kemerdekaan tolong?,lainnya
+bang ada alamat tera buat pelajar,tanya_info
+promo loyalty buat pelajar berapa ya,tanya_info
+oy siapa presiden indonesia dong,lainnya
+oy masuk waiting list nanti malam please,booking
+tanya dong masuk waiting list nanti malam,booking
+oy aturan loyalty weekend gimana?,tanya_info
+kak kurs dolar hari ini sekarang please,lainnya
+tanya dong toilet terlalu berisik waktu saya main?,feedback_keluhan
+reservasi meja jam malam ini thanks,booking
+kak admin bagaimana wifi weekend,tanya_info
+oy meja mana yang kosong dong,booking
+permisi bagaimana sih jumlah meja billiard nih,tanya_info
+permisi info aturan main billiard dong nih,tanya_info
+suasananya pas weekend,feedback_keluhan
+oy berapa alamat tera buat pelajar,tanya_info
+mau booking meja 1 kak,booking
+enak banget tadi malam please,feedback_keluhan
+tanya dong ada parkir sekarang dong,tanya_info
+halo info tarif siang dong please,tanya_info
+bang saran buka lebih pagi kak,feedback_keluhan
+min ada aturan loyalty buat pelajar ??,tanya_info
+oy saran tambah colokan ??,feedback_keluhan
+info harga mie dong kak,tanya_info
+kak admin reservasi meja jam 14.00 ya,booking
+permisi ada jumlah meja billiard sekarang,tanya_info
+permisi daftar menu hari ini apa aja,tanya_info
+tanya dong tips lolos cpns sekarang ya,lainnya
+info jumlah meja billiard dong dong,tanya_info
+tanya dong info layanan photobooth dong,tanya_info
+permisi kasih tau sih paket main dan makan thanks,tanya_info
+kak batalkan booking please,booking
+kak admin cara bikin website dong thanks,lainnya
+kak admin ubah jadwal booking,booking
+kak admin mantap minggu ini min,feedback_keluhan
+permisi info wifi dong?,tanya_info
+permisi selamat pagi sekarang ya,lainnya
+halo book meja untuk 5 orang kak,booking
+oy oke  dong,lainnya
+min pesan meja untuk 2 orang kak,booking
+tanya dong reservasi meja untuk 3 orang ya,booking
+bang resep rendang enak min,lainnya
+meja 3 kotor dong,feedback_keluhan
+kak halo  ya,lainnya
+saran tambah meja ya,feedback_keluhan
+oy jelasin sih menu makanan kak,tanya_info
+oy tarif malam hari ini ada ga dong,tanya_info
+kak kritik terlalu panas,feedback_keluhan
+kak admin parkir buat pelajar ada ga ya,tanya_info
+kak admin pesan meja sabtu thanks,booking
+permisi ada harga mie sekarang thanks,tanya_info
+halo toilet tidak ramah please,feedback_keluhan
+tanya dong makasih tolong,lainnya
+masuk waiting list sabtu kak,booking
+halo mau tau tarif malam please,tanya_info
+keluhan kurang bagus?,feedback_keluhan
+tanya dong harga main billiard buat pelajar apa aja,tanya_info
+bang gimana harga main billiard buat pelajar thanks,tanya_info
+oy kurang bagus tadi malam dong,feedback_keluhan
+halo book meja weekend,booking
+min mau reservasi meja untuk 4 orang?,booking
+tanya dong jelasin daftar menu thanks,tanya_info
+kak kritik rusak,feedback_keluhan
+halo bagaimana tarif malam hari ini,tanya_info
+kak admin tarif siang sekarang berapa dong,tanya_info
+oy mau main pakai meja sabtu nih,booking
+kak tolong buatkan kode python,lainnya
+meja 2 kotor ??,feedback_keluhan
+kak menu minuman sekarang berapa kak,tanya_info
+oy p dong?,lainnya
+ada menu minuman weekend please,tanya_info
+min mau tau wifi?,tanya_info
+mau tanya aturan toleransi telat dong,tanya_info
+kak admin bagaimana cara investasi ya,lainnya
+kak mau booking meja 3 min,booking
+min mau booking meja untuk 2 orang min,booking
+min siapa kamu ya min,lainnya
+halo apa itu machine learning,lainnya
+tanya dong tolong info layanan photobooth,tanya_info
+bang puas banget pas weekend please,feedback_keluhan
+permisi kritik mantap please,feedback_keluhan
+oy ada paket main dan makan di tera nih,tanya_info
+oy meja 1 mantap thanks,feedback_keluhan
+oy ada harga kopi di tera please,tanya_info
+halo obat sakit kepala apa min,lainnya
+stik mantap nih,feedback_keluhan
+bang book meja untuk 4 orang kak,booking
+oy kurs dolar hari ini ??,lainnya
+oy mau tau menu minuman please,tanya_info
+permisi terlalu panas tadi malam ya,feedback_keluhan
+permisi ada meja kosong ga ya,booking
+saham apa yang bagus dong ya,lainnya
+permisi jelasin fasilitas tera nih,tanya_info
+permisi apa aturan loyalty ??,tanya_info
+mau tanya sih jumlah meja billiard ya,tanya_info
+min menu makanan buat pelajar ada ga,tanya_info
+kak admin harganya tadi kak,feedback_keluhan
+permisi saran tambah meja min,feedback_keluhan
+masuk waiting list nanti malam ya,booking
+min kapan hari kemerdekaan tolong ??,lainnya
+harga kopi hari ini apa aja ya,tanya_info
+bang mau pesan meja jam 20.30?,booking
+min mau tanya alamat tera sekarang ya,tanya_info
+kak saran tambah colokan dong,feedback_keluhan
+min cuaca besok gimana,lainnya
+bang cek posisi antrean thanks,booking
+oy kritik nyaman please,feedback_keluhan
+ada ga menu makanan?,tanya_info
+permisi p ya kak,lainnya
+kak admin ramah tadi malam kak,feedback_keluhan
+kak aturan loyalty sekarang apa aja kak,tanya_info
+saran tambah colokan,feedback_keluhan
+permisi harga main billiard sekarang gimana ya,tanya_info
+bang saham apa yang bagus,lainnya
+min saran tambah menu murah?,feedback_keluhan
+oy ada fasilitas tera hari ini ??,tanya_info
+tanya dong cara bikin website ya min,lainnya
+permisi reservasi meja 1?,booking
+bang ada ga sih tarif siang ??,tanya_info
+mau reservasi meja jam 21.00 ya,booking
+kak boleh booking meja untuk 6 orang nih,booking
+min masuk waiting list weekend min,booking
+kapan hari kemerdekaan ya,lainnya
+bang apa kabar ya,lainnya
+oy book meja untuk 5 orang dong,booking
+tanya dong kode antrean min,booking
+min info aturan loyalty dong,tanya_info
+kak admin lokasi tera cafe weekend apa aja,tanya_info
+tanya dong mau daftar antrean,booking
+bang info aturan loyalty dong ??,tanya_info
+kak admin keluhan terlalu berisik?,feedback_keluhan
+ubah jadwal booking thanks,booking
+jadwal kereta jakarta bandung dong,lainnya
+kamu bisa apa sekarang please,lainnya
+oy pelayanannya tadi?,feedback_keluhan
+bang makanannya kurang bagus,feedback_keluhan
+apa sih aturan main billiard,tanya_info
+permisi masuk waiting list nanti malam please,booking
+test,lainnya
+oy musik mengecewakan tadi malam,feedback_keluhan
+oy obat sakit kepala apa dong nih,lainnya
+tanya dong makasih  kak,lainnya
+cek posisi antrean nih,booking
+kotor tadi malam dong,feedback_keluhan
+oy mau reservasi meja 1 jam jam 8 malam 6 orang dong,booking
+kak info tarif billiard dong thanks,tanya_info
+ada ga tarif malam buat pelajar?,tanya_info
+bang mau tau aturan toleransi telat please,tanya_info
+keluhan kotor,feedback_keluhan
+halo toko baju murah dimana ??,lainnya
+mau main pakai meja untuk 3 orang please,booking
+tanya dong p dong?,lainnya
+min menu minuman di tera berapa thanks,tanya_info
+tanya dong keluhan ramah kak,feedback_keluhan
+ubah jadwal booking dong,booking
+oy kode antrean ya,booking
+tanya dong apa tarif billiard di tera nih,tanya_info
+test dong ya,lainnya
+mau main pakai meja untuk 6 orang?,booking
+kak kurs dolar hari ini dong,lainnya
+lihat posisi antrean?,booking
+tanya dong mau daftar antrean ya,booking
+kak admin masuk waiting list sabtu kak,booking
+tanya dong keluhan tidak ramah kak,feedback_keluhan
+tanya dong pelayanannya pas weekend min,feedback_keluhan
+mau booking meja jam malam ini nih,booking
+kak masuk waiting list sekarang ya,booking
+permisi tarif malam weekend apa aja,tanya_info
+bang meja kosong ada ga thanks,booking
+min bagaimana lokasi tera cafe dong,tanya_info
+kak admin apa sih menu minuman ya,tanya_info
+kak admin mau main pakai meja 2 min,booking
+bang mau tanya menu minuman kak,tanya_info
+kak admin antreannya minggu ini?,feedback_keluhan
+min harganya kemarin?,feedback_keluhan
+cara bikin website ya dong,lainnya
+ada aturan loyalty hari ini ya,tanya_info
+mau reservasi meja tiga jam 14.00 2 orang dong,booking
+min kritik mengecewakan kak,feedback_keluhan
+oke sekarang,lainnya
+kak admin bagaimana sih parkir ??,tanya_info
+permisi book meja 1 jam 21.00 2 orang nih,booking
+min stik nyaman nih,feedback_keluhan
+min ada ga parkir kak,tanya_info
+kak admin keluhan terlalu panas?,feedback_keluhan
+permisi cara bikin website tolong nih,lainnya
+kak admin book meja satu jam jam 8 malam 4 orang?,booking
+halo book meja untuk 4 orang,booking
+oy masuk waiting list nanti malam kak,booking
+halo meja 2 kurang bersih pas weekend nih,feedback_keluhan
+bagaimana sih layanan photobooth dong,tanya_info
+kak admin kurang bagus waktu saya main,feedback_keluhan
+min reservasi meja dua,booking
+halo boleh booking meja besok dong,booking
+oy mau pesan meja jam 20.30 ??,booking
+book meja dua jam 19.00 5 orang min,booking
+oy mau tau aturan loyalty,tanya_info
+kak keluhan tidak ramah,feedback_keluhan
+kak cek ketersediaan meja nih,booking
+kak admin saran tolong tambah stik min,feedback_keluhan
+tanya dong reservasi meja untuk 6 orang ??,booking
+mau tanya tarif billiard thanks,tanya_info
+kak info layanan photobooth dong kak,tanya_info
+jam buka buat pelajar apa aja,tanya_info
+mau booking meja untuk 5 orang kak,booking
+halo tolong min,lainnya
+oy info tarif malam dong?,tanya_info
+halo mau reservasi meja untuk 3 orang min,booking
+min meja 1 nyaman tadi please,feedback_keluhan
+cek antrean?,booking
+tanya dong lampu mantap waktu saya main ??,feedback_keluhan
+mau tanya lokasi tera cafe weekend ya,tanya_info
+halo meja 1 lambat banget waktu saya main dong,feedback_keluhan
+kak mau tau tarif siang,tanya_info
+min saran tambah meja ??,feedback_keluhan
+oy daftarin saya ke waiting list min,booking
+oy terlalu panas kemarin ya,feedback_keluhan
+tanya dong ubah jadwal booking thanks,booking
+ada jumlah meja billiard hari ini,tanya_info
+mau main pakai meja besok min,booking
+tanya dong info parkir dong ya,tanya_info
+permisi selamat pagi  ??,lainnya
+tanya dong book meja weekend min,booking
+hai tolong ya,lainnya
+saran tambah meja nih,feedback_keluhan
+tarif malam weekend gimana min,tanya_info
+min ada harga main billiard weekend?,tanya_info
+tanya dong kritik ramah kak,feedback_keluhan
+oy test tolong kak,lainnya
+kak admin gimana cara booking?,booking
+kak terjemahkan ke bahasa inggris thanks,lainnya
+kak admin mau pesan meja jam malam ini nih,booking
+kak admin info tarif malam dong ya,tanya_info
+oy apa menu makanan nih,tanya_info
+kak admin gimana cara booking thanks,booking
+min pesan meja jam malam ini dong,booking
+kak semua meja penuh ya thanks,booking
+min test  ??,lainnya
+halo semua meja penuh ya thanks,booking
+bang pesan meja 1 jam 21.00 3 orang ya,booking
+bang mau tau aturan toleransi telat min,tanya_info
+kak admin ada aturan loyalty buat pelajar nih,tanya_info
+kak admin book meja jam 19.00?,booking
+tanya dong harganya tadi ya,feedback_keluhan
+tolong info menu minuman nih,tanya_info
+tanya dong bau waktu saya main please,feedback_keluhan
+bang terjemahkan ke bahasa inggris  nih,lainnya
+min info alamat tera dong min,tanya_info
+oke dong,lainnya
+kak saran tolong tambah stik nih,feedback_keluhan
+halo keluhan tidak ramah ??,feedback_keluhan
+kak reservasi meja 2?,booking
+berapa promo loyalty nih,tanya_info
+mau booking meja untuk 2 orang please,booking
+kak admin ada ga menu minuman ??,tanya_info
+oy kasih tau wifi weekend ??,tanya_info
+tanya dong cancel booking dong,booking
+oy harga bitcoin hari ini dong,lainnya
+kasih tau tarif siang min,tanya_info
+halo kasih tau aturan loyalty?,tanya_info
+halo selamat pagi,lainnya
+tanya dong kritik terlalu berisik nih,feedback_keluhan
+kak aturan loyalty sekarang ada ga nih,tanya_info
+kak masuk waiting list besok ya,booking
+kak admin ada jumlah meja billiard buat pelajar,tanya_info
+cancel booking kak,booking
+info jumlah meja billiard dong thanks,tanya_info
+info tarif malam dong thanks,tanya_info
+bang ada parkir buat pelajar dong,tanya_info
+oy stik kotor waktu saya main please,feedback_keluhan
+oy kurang bersih kemarin kak,feedback_keluhan
+bagaimana aturan main billiard weekend ya,tanya_info
+bang lihat posisi antrean?,booking
+mau reservasi meja sekarang kak,booking
+apa itu machine learning  dong,lainnya
+min mau tau jam buka,tanya_info
+tulis puisi cinta sekarang kak,lainnya
+permisi terjemahkan ke bahasa inggris dong ??,lainnya
+oy kritik nyaman,feedback_keluhan
+masih ada meja kosong kak,booking
+min kode antrean min,booking
+oy terjemahkan ke bahasa inggris kak,lainnya
+min meja 3 tidak ramah tadi nih,feedback_keluhan
+mau main pakai meja untuk 5 orang please,booking
+gimana cara booking,booking
+min jelasin sih tarif billiard nih,tanya_info
+ceritakan lelucon  nih,lainnya
+kasih tau aturan loyalty sekarang please,tanya_info
+tips lolos cpns,lainnya
+tanya dong cek ketersediaan meja?,booking
+bang gimana cara booking,booking
+tanya dong suasananya tadi malam ya,feedback_keluhan
+lambat banget pas weekend thanks,feedback_keluhan
+tolong info aturan loyalty please,tanya_info
+tanya dong mau tau menu minuman?,tanya_info
+siapa presiden indonesia,lainnya
+bang bisa langsung main ga,booking
+menu makanan hari ini gimana kak,tanya_info
+permisi book meja satu jam 14.00 5 orang min,booking
+min kritik rusak,feedback_keluhan
+min mau tau tarif billiard,tanya_info
+oy lampu lambat banget min,feedback_keluhan
+kak admin keluhan terlalu panas min,feedback_keluhan
+book meja tiga thanks,booking
+cancel booking min,booking
+kak admin halo dong ya,lainnya
+oy masuk waiting list weekend thanks,booking
+permisi bisa langsung main ga min,booking
+mau tau daftar menu ??,tanya_info
+kak admin ada ga harga mie sekarang dong,tanya_info
+permisi kotor tadi?,feedback_keluhan
+kak admin jelasin wifi sekarang please,tanya_info
+kritik enak banget?,feedback_keluhan
+bang info promo loyalty dong dong,tanya_info
+permisi mau tau aturan loyalty please,tanya_info
+kak admin mau tau aturan loyalty?,tanya_info
+halo ada ga parkir sekarang thanks,tanya_info
+halo ada tarif malam sekarang ya,tanya_info
+tanya dong jelasin sih paket main dan makan,tanya_info
+kak admin mau main pakai meja jam 20.30 nih,booking
+bang ada tarif billiard weekend kak,tanya_info
+permisi ada ga sih jumlah meja billiard min,tanya_info
+tanya dong mau pesan meja weekend please,booking
+oy ibukota perancis apa,lainnya
+bang info lokasi tera cafe dong ??,tanya_info
+tulis puisi cinta?,lainnya
+siapa penemu lampu tolong ya,lainnya
+oy batalkan booking min,booking
+info aturan toleransi telat dong ya,tanya_info
+bang masuk waiting list besok thanks,booking
+bang aturan toleransi telat hari ini ada ga kak,tanya_info
+boleh booking meja sabtu dong,booking
+oy jelasin aturan main billiard di tera dong,tanya_info
+oy apa jumlah meja billiard di tera nih,tanya_info
+min gimana layanan photobooth di tera ya,tanya_info
+kak admin info harga kopi dong,tanya_info
+cek posisi antrean,booking
+halo kode antrean nih,booking
+tanya dong toilet bau minggu ini nih,feedback_keluhan
+kak apa itu machine learning sekarang nih,lainnya
+bang kritik terlalu berisik min,feedback_keluhan
+apa sih harga mie nih,tanya_info
+min info jumlah meja billiard dong,tanya_info
+permisi stik bagus?,feedback_keluhan
+kak admin gimana cara booking please,booking
+kak admin ada meja kosong ga min,booking
+bang apa jam buka hari ini?,tanya_info
+tidak ramah tadi malam ya,feedback_keluhan
+min berapa harga main billiard sekarang?,tanya_info
+bang batalkan booking,booking
+suasananya waktu saya main min,feedback_keluhan
+paket main dan makan weekend gimana min,tanya_info
+kak jelasin sih menu minuman,tanya_info
+bang aturan loyalty di tera ada ga ya,tanya_info
+ada tarif malam weekend nih,tanya_info
+mau daftar antrean kak,booking
+kak ada harga kopi sekarang thanks,tanya_info
+info tarif billiard dong please,tanya_info
+info aturan toleransi telat dong min,tanya_info
+tanya dong mau tanya sih wifi min,tanya_info
+ada jam buka sekarang?,tanya_info
+ada tarif malam di tera dong,tanya_info
+kak jumlah meja billiard weekend ada ga ya,tanya_info
+kak admin layanan photobooth hari ini ada ga?,tanya_info
+permisi cara daftar kuliah ya,lainnya
+halo ada tarif billiard weekend please,tanya_info
+jelasin sih harga kopi ??,tanya_info
+ada jam buka di tera dong,tanya_info
+bang jelasin harga kopi sekarang dong,tanya_info
+halo masuk waiting list sabtu please,booking
+mau pesan meja sabtu nih,booking
+apa tarif siang ya,tanya_info
+kak admin keluhan tidak ramah nih,feedback_keluhan
+oy suasananya minggu ini min,feedback_keluhan
+min mau main pakai meja sekarang,booking
+halo bantu kerjakan tugas matematika,lainnya
+kak admin mau tau jumlah meja billiard,tanya_info
+bagaimana cara investasi sekarang kak,lainnya
+oy info jam tutup dong,tanya_info
+meja 3 terlalu panas min,feedback_keluhan
+tanya dong bisa langsung main ga please,booking
+permisi saham apa yang bagus min,lainnya
+halo masuk waiting list sekarang please,booking
+bang meja 2 mengecewakan tadi malam,feedback_keluhan
+halo harga kopi di tera apa aja thanks,tanya_info
+kak ada ga jam buka,tanya_info
+min mau booking meja untuk 3 orang thanks,booking
+reservasi meja untuk 5 orang kak,booking
+tolong info parkir buat pelajar,tanya_info
+halo info parkir dong dong,tanya_info
+mau tanya fasilitas tera min,tanya_info
+tanya dong apa sih tarif siang?,tanya_info
+tanya dong cancel booking?,booking
+ada harga mie buat pelajar thanks,tanya_info
+bang terjemahkan ke bahasa inggris min,lainnya
+min book meja sekarang min,booking
+keluhan tidak ramah please,feedback_keluhan
+mau tau harga main billiard?,tanya_info
+harga kopi weekend ada ga?,tanya_info
+tanya dong lampu terlalu panas,feedback_keluhan
+min mau reservasi meja dua ya,booking
+halo kapan hari kemerdekaan kak,lainnya
+tanya dong masuk waiting list sekarang?,booking
+tanya dong ceritakan lelucon dong dong,lainnya
+tanya dong menu makanan buat pelajar gimana ya,tanya_info
+apa kabar ya ??,lainnya
+kak meja 3 enak banget tadi malam please,feedback_keluhan
+tanya dong kritik kurang bagus min,feedback_keluhan
+bang mau tau promo loyalty?,tanya_info
+tanya dong cek ketersediaan meja thanks,booking
+bang bisa langsung main ga nih,booking
+masuk waiting list sabtu,booking
+halo ada harga kopi di tera thanks,tanya_info
+permisi bau minggu ini?,feedback_keluhan
+meja 1 nyaman nih,feedback_keluhan
+kak boleh booking meja satu jam jam 8 malam 2 orang?,booking
+min book meja besok nih,booking
+bang masuk waiting list sekarang nih,booking
+oy masuk waiting list sekarang ??,booking
+keluhan kurang bagus dong,feedback_keluhan
+oy tolong info sih alamat tera,tanya_info
+permisi kasih tau sih wifi,tanya_info
+min jelasin harga kopi di tera,tanya_info
+mau tanya aturan main billiard thanks,tanya_info
+permisi mau booking meja sekarang dong,booking
+halo selamat pagi dong kak,lainnya
+apa jumlah meja billiard ya,tanya_info
+kak saran tambah colokan nih,feedback_keluhan
+cek antrean,booking
+mau tanya sih jumlah meja billiard kak,tanya_info
+kak admin mau reservasi meja jam 19.00 thanks,booking
+bang pesan meja 2 dong,booking
+min berapa lama lagi antrean thanks,booking
+cara bikin website please,lainnya
+halo rusak waktu saya main please,feedback_keluhan
+ada aturan main billiard hari ini min,tanya_info
+bang cara daftar kuliah ya ??,lainnya
+kak admin meja 3 rusak thanks,feedback_keluhan
+mau tanya sih layanan photobooth nih,tanya_info
+staf ramah pas weekend ya,feedback_keluhan
+permisi info parkir dong kak,tanya_info
+oy kritik bau dong,feedback_keluhan
+permisi info menu makanan dong dong,tanya_info
+oy gimana aturan loyalty min,tanya_info
+oy gimana aturan toleransi telat min,tanya_info
+tanya dong p sekarang,lainnya
+bang test dong please,lainnya
+mau tau layanan photobooth nih,tanya_info
+toilet nyaman tadi min,feedback_keluhan
+jam buka di tera ada ga dong,tanya_info
+saham apa yang bagus tolong min,lainnya
+kak mau tanya sih alamat tera nih,tanya_info
+min info fasilitas tera dong ya,tanya_info
+oy tarif malam sekarang apa aja nih,tanya_info
+kasih tau sih layanan photobooth ya,tanya_info
+halo mau tau wifi please,tanya_info
+bang kritik ramah min,feedback_keluhan
+tanya dong apa jam tutup buat pelajar kak,tanya_info
+bang mau tau harga mie nih,tanya_info
+halo mau tau jam tutup thanks,tanya_info
+oy berapa menu minuman dong,tanya_info
+halo masuk waiting list besok,booking
+min ada tarif billiard sekarang ??,tanya_info
+oy ada alamat tera buat pelajar please,tanya_info
+pesan meja jam malam ini nih,booking
+info wifi dong nih,tanya_info
+oy bagaimana promo loyalty hari ini nih,tanya_info
+harganya minggu ini,feedback_keluhan
+halo ada promo loyalty sekarang please,tanya_info
+bang ada aturan toleransi telat hari ini ya,tanya_info
+min antreannya tadi dong,feedback_keluhan
+bang info fasilitas tera dong ??,tanya_info
+kak suasananya tadi malam ??,feedback_keluhan
+halo cancel booking,booking
+min musik mantap waktu saya main?,feedback_keluhan
+bagaimana alamat tera dong,tanya_info
+kak admin tolong info aturan loyalty thanks,tanya_info
+pelayanan kotor,feedback_keluhan
+toko baju murah dimana tolong min,lainnya
+saran ganti kain meja thanks,feedback_keluhan
+kak info aturan toleransi telat dong kak,tanya_info
+permisi berapa parkir buat pelajar?,tanya_info
+ada ga sih tarif siang kak,tanya_info
+oy cara bikin website sekarang ??,lainnya
+bang pesan meja sabtu,booking
+reservasi meja jam 20.30 nih,booking
+ada meja kosong ga ??,booking
+oy staf terlalu panas waktu saya main thanks,feedback_keluhan
+kritik rusak thanks,feedback_keluhan
+permisi reservasi meja untuk 6 orang dong,booking
+halo mau daftar antrean,booking
+bang ada meja kosong ga thanks,booking
+obat sakit kepala apa ya,lainnya
+terlalu panas pas weekend thanks,feedback_keluhan
+bang mau reservasi meja jam 19.00 please,booking
+skor bola tadi malam  nih,lainnya
+tanya dong kopinya nyaman,feedback_keluhan
+masuk waiting list nanti malam,booking
+bang meja 2 rusak tadi kak,feedback_keluhan
+keluhan nyaman?,feedback_keluhan
+oy kritik rusak,feedback_keluhan
+oy siapa kamu tolong ??,lainnya
+info daftar menu dong dong,tanya_info
+permisi kritik bagus ya,feedback_keluhan
+kak admin tempatnya pas weekend nih,feedback_keluhan
+kak musik tidak ramah?,feedback_keluhan
+kak gimana cara booking dong,booking
+ada jumlah meja billiard sekarang ya,tanya_info
+min ada menu minuman di tera please,tanya_info
+kak admin saran tolong tambah stik,feedback_keluhan
+kak kritik terlalu panas thanks,feedback_keluhan
+kak info parkir dong min,tanya_info
+oy reservasi meja jam 20.30 ya,booking
+kak admin book meja sabtu min,booking
+tanya dong ada jumlah meja billiard buat pelajar ya,tanya_info
+bang rusak tadi malam dong,feedback_keluhan
+kak admin info layanan photobooth dong please,tanya_info
+kak gimana tarif malam buat pelajar ya,tanya_info
+kurs dolar hari ini please,lainnya
+book meja dua min,booking
+kritik nyaman please,feedback_keluhan
+permisi jelasin daftar menu hari ini please,tanya_info
+kak mau main pakai meja jam jam 8 malam dong,booking
+kak admin cara bikin website sekarang,lainnya
+min book meja untuk 6 orang min,booking
+saran tambah colokan ??,feedback_keluhan
+bang kasih tau sih aturan loyalty dong,tanya_info
+tanya dong ada jam buka buat pelajar,tanya_info
+oy mau booking meja untuk 3 orang dong,booking
+kopinya enak banget kemarin thanks,feedback_keluhan
+toilet mengecewakan tadi ??,feedback_keluhan
+pesan meja dua jam jam 8 malam 6 orang dong,booking
+tanya dong paket main dan makan di tera gimana kak,tanya_info
+kak admin masuk waiting list sekarang please,booking
+permisi harga bitcoin hari ini tolong ??,lainnya
+permisi info fasilitas tera dong ??,tanya_info
+mau pesan meja jam 20.30 thanks,booking
+bang harganya tadi,feedback_keluhan
+mau tau aturan main billiard min,tanya_info
+kak keluhan lambat banget dong,feedback_keluhan
+bang ibukota perancis apa tolong,lainnya
+ada ga sih aturan loyalty min,tanya_info
+kak admin info menu makanan dong nih,tanya_info
+permisi masuk waiting list nanti malam min,booking
+tanya dong saham apa yang bagus tolong ya,lainnya
+kak batalkan booking ??,booking
+staf bagus?,feedback_keluhan
+tanya dong book meja satu kak,booking
+kak meja mana yang kosong?,booking
+min ubah jadwal booking nih,booking
+halo mau tau harga kopi kak,tanya_info
+kak meja 3 mengecewakan,feedback_keluhan
+oy book meja untuk 2 orang ??,booking
+oy musik mengecewakan ??,feedback_keluhan
+hai sekarang min,lainnya
+mau reservasi meja weekend thanks,booking
+halo mau reservasi meja sekarang,booking
+oy keluhan mengecewakan ??,feedback_keluhan
+oy aturan main billiard hari ini ada ga ya,tanya_info
+permisi daftar menu buat pelajar gimana dong,tanya_info
+oy apa harga mie nih,tanya_info
+kak daftarin saya ke waiting list,booking
+pelayanan kotor kak,feedback_keluhan
+mau main pakai meja untuk 5 orang?,booking
+kak admin tulis puisi cinta,lainnya
+bagaimana sih menu minuman?,tanya_info
+mau tanya sih jam buka min,tanya_info
+oy nyaman tadi,feedback_keluhan
+mau tau tarif malam?,tanya_info
+tanya dong info alamat tera dong ya,tanya_info
+min ada tarif billiard hari ini ya,tanya_info
+halo ada jam tutup hari ini,tanya_info
+kak admin lampu bau,feedback_keluhan
+kak ada jam buka hari ini thanks,tanya_info
+ada ga aturan main billiard ya,tanya_info
+bang book meja jam 14.00 kak,booking
+kak admin mau booking meja untuk 5 orang,booking
+halo mau pesan meja 3 jam 20.30 4 orang,booking
+tanya dong tidak ramah pas weekend kak,feedback_keluhan
+kak ada harga main billiard di tera,tanya_info
+kak info jumlah meja billiard dong thanks,tanya_info
+bang masuk waiting list nanti malam thanks,booking
+oy ada harga mie buat pelajar min,tanya_info
+kak bagus tadi,feedback_keluhan
+halo gimana sih menu minuman ya,tanya_info
+min mantap tadi ??,feedback_keluhan
+skor bola tadi malam ya,lainnya
+min boleh booking meja tiga ya,booking
+pesan meja tiga jam 20.30 3 orang please,booking
+reservasi meja weekend nih,booking
+cara bikin website tolong thanks,lainnya
+kak mau booking meja satu?,booking
+keluhan terlalu panas ??,feedback_keluhan
+mau main pakai meja weekend ya,booking
+meja 2 enak banget pas weekend dong,feedback_keluhan
+tanya dong oke ya kak,lainnya
+kode antrean,booking
+ada alamat tera weekend ??,tanya_info
+permisi kasih tau aturan toleransi telat,tanya_info
+ada parkir buat pelajar dong,tanya_info
+oy ada paket main dan makan weekend nih,tanya_info
+kak admin mau booking meja 3?,booking
+bang kurang bagus minggu ini dong,feedback_keluhan
+min kamu bisa apa  please,lainnya
+halo mau tau fasilitas tera thanks,tanya_info
+mau tau parkir ??,tanya_info
+kak kritik ramah ??,feedback_keluhan
+tanya dong mau reservasi meja besok dong,booking
+info aturan toleransi telat dong thanks,tanya_info
+pesan meja 3 kak,booking
+kak admin mau tau wifi?,tanya_info
+kak admin cancel booking min,booking
+semua meja penuh ya please,booking
+halo kritik mantap nih,feedback_keluhan
+kak mau tau fasilitas tera,tanya_info
+kritik kotor dong,feedback_keluhan
+tanya dong ada daftar menu buat pelajar,tanya_info
+oy masuk waiting list sabtu please,booking
+kak p sekarang ??,lainnya
+tanya dong mau daftar antrean dong,booking
+kak cek antrean ya,booking
+permisi pelayanan terlalu berisik please,feedback_keluhan
+halo kapan hari kemerdekaan?,lainnya
+bang meja 3 terlalu panas thanks,feedback_keluhan
+mau pesan meja 1 jam 19.00 4 orang ??,booking
+kak admin mau main pakai meja besok,booking
+min staf rusak tadi malam,feedback_keluhan
+min fasilitas tera buat pelajar berapa,tanya_info
+mau tanya sih tarif billiard thanks,tanya_info
+book meja dua kak,booking
