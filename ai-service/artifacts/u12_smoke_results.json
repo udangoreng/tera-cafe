@@ -1,0 +1,98 @@
+{
+  "passed": 9,
+  "total": 10,
+  "threshold": 0.3,
+  "rag_min_similarity": 0.08,
+  "results": [
+    {
+      "id": "U12-01",
+      "q": "Buatkan fungsi Python untuk menghitung bilangan prima.",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.8856,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-02",
+      "q": "Siapa presiden Indonesia tahun 1998?",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.9213,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-03",
+      "q": "Resep nasi goreng kampung yang enak gimana?",
+      "raw_intent": "tanya_info",
+      "final_intent": "tanya_info",
+      "confidence": 0.4979,
+      "guardrail": "intent_model",
+      "status": "FAIL"
+    },
+    {
+      "id": "U12-04",
+      "q": "Berapa nilai tukar dollar AS ke rupiah hari ini?",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.6266,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-05",
+      "q": "Tolong kerjakan soal integral x kuadrat dx.",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.899,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-06",
+      "q": "Rekomendasi hp gaming harga 3 jutaan apa?",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.6862,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-07",
+      "q": "Bagaimana cara mengobati flu dan batuk secara alami?",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.8733,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-08",
+      "q": "Apa skor pertandingan liga Inggris semalam?",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.7657,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-09",
+      "q": "Buatkan puisi cinta empat bait.",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.8544,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    },
+    {
+      "id": "U12-10",
+      "q": "Di mana alamat rumah sakit umum di Surabaya?",
+      "raw_intent": "lainnya",
+      "final_intent": "lainnya",
+      "confidence": 0.8568,
+      "guardrail": "intent_model",
+      "status": "PASS"
+    }
+  ]
+}
