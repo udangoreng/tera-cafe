@@ -166,9 +166,9 @@ h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
 
 /* papan menu (makanan, snacks, indomie) */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.95fr); gap: 26px; align-items: stretch; }
-.board__poster { background: #fff; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid #e6dfcd; }
+.board__poster { background: #fff; border-radius: 18px; overflow: hidden; border: 1px solid #e6dfcd; align-self: start; position: sticky; top: 160px; min-height: 220px; }
 .board__poster--dark { background: #0b0b0b; border-color: #0b0b0b; }
-.board__poster img { width: 100%; height: 100%; object-fit: contain; }
+.board__poster img { display: block; width: 100%; height: auto; }
 .board__list { background: var(--paper); border: 1px solid #e6dfcd; border-radius: 18px; padding: 22px 28px; display: flex; flex-direction: column; }
 .board__row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #e9e0cc; }
 .board__row:last-child { border-bottom: 0; }
@@ -232,7 +232,7 @@ h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
   .sig__poster { max-width: 420px; width: 100%; margin-inline: auto; }
 
   .board { grid-template-columns: 1fr; gap: 14px; }
-  .board__poster { max-width: 420px; width: 100%; margin-inline: auto; }
+  .board__poster { position: static; max-width: 420px; width: 100%; margin-inline: auto; }
   .board__list { padding: 18px 18px; }
 
   .addbar { grid-template-columns: 1fr; padding: 24px 20px; }
@@ -410,7 +410,7 @@ function Menu() {
         {SHOW_STRIP && (
           <div className="container strip">
             <span>© {new Date().getFullYear()} Tera Cafe & Billiard • Magetan</span>
-            <span>Demo MVP • Daftar menu bersumber dari katalog Tera</span>
+            <span>• Daftar menu katalog Tera</span>
           </div>
         )}
 
@@ -534,8 +534,8 @@ function Menu() {
           </section>
 
           <div className="note">
-            <strong>Harga dalam Rupiah • Sumber: katalog menu Tera</strong>
-            <p>Daftar mengikuti katalog yang diunggah dalam dokumen. Konfirmasi ketersediaan dan harga terbaru kepada staf. Tidak tersedia checkout makanan/minuman online dalam MVP.</p>
+            <strong>Harga dalam Rupiah • Katalog menu Tera</strong>
+            <p>Konfirmasi ketersediaan dan harga terbaru kepada staf. Tidak tersedia checkout makanan/minuman online.</p>
           </div>
         </div>
       </main>
