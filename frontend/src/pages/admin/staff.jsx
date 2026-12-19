@@ -254,9 +254,9 @@ function Staff() {
               type="button"
               className="anav__out"
               onClick={() => {
-                /* TODO: hapus token login staf, lalu arahkan ke halaman login */
-                window.location.href = "/";
-              }}
+  localStorage.removeItem("tera_admin");
+  window.location.href = "/login";
+}}
             >
               Keluar
             </button>

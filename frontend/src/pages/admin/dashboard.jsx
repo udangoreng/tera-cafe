@@ -482,9 +482,9 @@ function Dashboard() {
               type="button"
               className="anav__out"
               onClick={() => {
-                /* TODO: hapus token login admin, lalu arahkan ke halaman login admin */
-                window.location.href = "/";
-              }}
+  localStorage.removeItem("tera_admin");
+  window.location.href = "/login";
+}}
             >
               Keluar
             </button>
