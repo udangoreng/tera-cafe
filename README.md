@@ -219,11 +219,8 @@ Model machine learning disertakan dalam distribusi project dan juga disediakan m
 
 **Google Drive Model Repository:**
 
-[[INSERT GOOGLE DRIVE LINK HERE]
-](https://drive.google.com/drive/folders/1pqKv479Rp4H1lcSDnVX29t_Xc9y7A1F1?usp=sharing)
-Pastikan folder Google Drive telah diberikan akses **Viewer** kepada:
+[[GOOGLE DRIVE LINK HERE](https://drive.google.com/drive/folders/1pqKv479Rp4H1lcSDnVX29t_Xc9y7A1F1?usp=sharing)
 
-`capstone@student.devacademy.id`
 
 ## 🔒 Security
 
