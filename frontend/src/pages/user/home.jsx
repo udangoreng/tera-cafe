@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-
+import { sendChatMessage } from "../../services/chatApi";
 /* ============================================================
    BERANDA TERA — satu file (struktur + CSS + JS), seperti beranda.blade.php
    GAMBAR: simpan di  frontend/public/images/  lalu ganti nama di objek IMG.
@@ -371,41 +371,12 @@ const MARQUEE = [
   "Your next favorite place",
 ];
 
-/* ---------------- CHAT WIDGET (Asisten Tera) ----------------
-   Tombol melayang di pojok kanan bawah. Jawaban masih berbasis kata kunci (data contoh).
-   TODO: ganti fungsi jawab() dengan fetch ke API Express, contoh:
-   fetch("http://localhost:5000/api/asisten", { method: "POST", ... }) */
-const CW_GREETING = { from: "bot", text: "Halo! Saya bantu informasi Tera.\nMau lihat menu atau cek tarif billiard?" };
+/* ---------------- CHAT WIDGET (Asisten Tera) ---------------- */
+const CW_GREETING = {
+  from: "bot",
+  text: "Halo! Saya Asisten Tera. Ada yang bisa saya bantu seputar menu, tarif billiard, atau booking?",
+};
 const CW_QUICK = ["Berapa tarif Meja 02?", "Jam buka Tera?", "Cara booking meja?", "Info stempel gratis"];
-const MAPS_URL = "https://maps.google.com/?q=Tera+Cafe+Billiard+Magetan";
-
-function jawab(q) {
-  const t = q.toLowerCase();
-  const booking = { label: "Buka cek meja & booking", href: "/billiard" };
-
-  if (/\b(halo|hai|hi|hello|permisi)\b/.test(t)) return { text: "Halo! Tanya apa saja seputar menu, tarif billiard, booking, atau aturan di Tera." };
-
-  if (/tarif|biaya|harga meja|per jam|berapa.*(meja|jam)/.test(t)) {
-    const m = t.match(/meja\s*0?([123])/);
-    if (m && m[1] === "1") return { text: "Meja 01: siang Rp30.000/jam dan malam Rp35.000/jam. Batas tarif siang/malam dapat dikonfirmasi ke staf. Pembayaran di kasir.", action: booking };
-    if (m) return { text: `Meja 0${m[1]}: siang Rp20.000/jam dan malam Rp25.000/jam. Batas tarif siang/malam dapat dikonfirmasi ke staf. Pembayaran di kasir.\n\nUntuk reservasi, gunakan halaman booking.`, action: booking };
-    return { text: "Meja 01: siang Rp30.000 dan malam Rp35.000 per jam.\nMeja 02 & 03: siang Rp20.000 dan malam Rp25.000 per jam.\n\nPembayaran dilakukan di kasir.", action: booking };
-  }
-  if (/booking|reservasi|pesan meja|antre|antri|tunggu|penuh/.test(t))
-    return { text: "Pilih meja yang kosong lalu isi nama, tanggal, jam, dan durasi. Kalau semua meja penuh, kamu bisa masuk daftar tunggu. Toleransi saat giliran tiba maksimal 10 menit.", action: booking };
-  if (/stempel|gratis|promo|member|loyalty/.test(t))
-    return { text: "Main minimal 1 jam = 1 stempel. Kumpulkan 10 stempel untuk gratis main 1 jam." };
-  if (/menu|makan|minum|kopi|matcha|snack|teh|tea|nasi/.test(t))
-    return { text: "Ada kopi & espresso, signature drinks, tea, milk & matcha, makanan, dan snacks. Daftar lengkap dengan harga ada di halaman Menu.", action: { label: "Lihat halaman menu", href: "/menu" } };
-  if (/buka|tutup|jam operasional|operasional/.test(t))
-    return { text: "Tera buka setiap hari pukul 10.00–24.00 (data contoh, konfirmasi ke staf untuk jam khusus)." };
-  if (/lokasi|alamat|dimana|di mana|magetan|maps/.test(t))
-    return { text: "Tera Cafe & Billiard ada di Magetan, Jawa Timur. Buka setiap hari 10.00–24.00.", action: { label: "Lihat petunjuk arah", href: MAPS_URL, external: true } };
-  if (/kritik|saran|keluh|komplain|masukan|lapor/.test(t))
-    return { text: "Silakan tulis lewat formulir kritik & saran anonim. Masukanmu langsung dibaca owner, tanpa nama atau kontak.", action: { label: "Ke formulir saran", href: "/bantuan#saran" } };
-
-  return { text: "Maaf, aku hanya bisa membantu seputar Tera: menu, tarif, booking, dan aturan billiard. Ada hal lain tentang Tera yang mau ditanyakan?" };
-}
 
 function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -416,7 +387,7 @@ function ChatWidget() {
   const [typing, setTyping] = useState(false);
   const boxRef = useRef(null);
   const inputRef = useRef(null);
-  const timer = useRef(null);
+  const sessionId = useRef(`web-${Date.now()}`);
 
   /* balon ajakan muncul sebentar setelah halaman dibuka */
   useEffect(() => {
@@ -443,24 +414,46 @@ function ChatWidget() {
     if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight;
   }, [messages, typing, open]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
   function toggle() {
     setOpen((o) => !o);
     setTip(false);
     setUnread(false);
   }
 
-  function kirim(q) {
+  async function kirim(q) {
     const val = q.trim();
     if (!val || typing) return;
-    setMessages((m) => [...m, { from: "me", text: val }]);
+
+    setMessages((current) => [...current, { from: "me", text: val }]);
     setTeks("");
     setTyping(true);
-    timer.current = setTimeout(() => {
-      setMessages((m) => [...m, { from: "bot", ...jawab(val) }]);
+
+    try {
+      const data = await sendChatMessage({
+        pesan: val,
+        sessionId: sessionId.current,
+      });
+
+      setMessages((current) => [
+        ...current,
+        {
+          from: "bot",
+          text: data.jawaban,
+          action: data.aksi || null,
+        },
+      ]);
+      console.info("Sumber jawaban Asisten Tera:", data.sumber || "tidak diketahui");
+    } catch (error) {
+      setMessages((current) => [
+        ...current,
+        {
+          from: "bot",
+          text: error.message || "Maaf, Asisten Tera sedang mengalami kendala. Silakan coba lagi.",
+        },
+      ]);
+    } finally {
       setTyping(false);
-    }, 650);
+    }
   }
 
   return (
