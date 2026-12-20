@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 /* ============================================================
    BERANDA TERA — satu file (struktur + CSS + JS), seperti beranda.blade.php
    GAMBAR: simpan di  frontend/public/images/  lalu ganti nama di objek IMG.
+   Ada tombol chat "Asisten Tera" melayang di pojok kanan bawah (komponen ChatWidget).
    ============================================================ */
 
 /* ---------------- CSS ---------------- */
@@ -195,6 +196,68 @@ h3 { font-size: 1.5rem; }
   .btn, .table-card, .card__img img { transition: none; }
 }
 
+/* ---------- CHAT WIDGET (Asisten Tera) ---------- */
+.cw { position: fixed; right: 22px; bottom: 22px; z-index: 60; font-family: var(--sans); }
+.cw__fab { position: relative; width: 62px; height: 62px; border-radius: 50%; border: 0; background: var(--orange); color: #fff; cursor: pointer; display: grid; place-items: center; box-shadow: 0 12px 30px rgba(10,33,29,.35); transition: transform .2s, background .2s; }
+.cw__fab:hover { transform: translateY(-3px) scale(1.04); background: var(--orange-dark); }
+.cw__fab.is-open { background: var(--green); }
+.cw__fab svg { width: 28px; height: 28px; }
+.cw__fab.is-idle::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--orange); animation: cwping 2.6s ease-out infinite; }
+@keyframes cwping { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.55); opacity: 0; } }
+.cw__dot { position: absolute; top: 3px; right: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--aqua); border: 2px solid #fff; }
+.cw__tip { position: absolute; right: 76px; bottom: 14px; background: #fff; color: var(--green); font-size: .84rem; font-weight: 700; padding: 11px 16px; border-radius: 14px 14px 4px 14px; box-shadow: 0 10px 30px rgba(10,33,29,.22); white-space: nowrap; animation: cwpop .35s ease; }
+
+.cw__panel { position: absolute; right: 0; bottom: 78px; width: min(390px, calc(100vw - 24px)); height: min(600px, calc(100vh - 120px)); height: min(600px, calc(100dvh - 120px)); display: flex; flex-direction: column; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px rgba(10,33,29,.38); border: 1px solid rgba(16,48,42,.12); transform-origin: bottom right; animation: cwopen .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes cwopen { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes cwpop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.cw__head { flex: none; display: flex; align-items: center; gap: 12px; padding: 16px 16px 16px 18px; color: #fff; background: radial-gradient(260px 120px at 100% 0%, rgba(60,196,223,.22), transparent 70%), linear-gradient(135deg, #15403a, var(--green)); }
+.cw__avatar { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: 1.7rem; line-height: 1; padding-bottom: 4px; }
+.cw__avatar::after { content: ""; position: absolute; right: 0; bottom: 1px; width: 12px; height: 12px; border-radius: 50%; background: #4cd27a; border: 2px solid var(--green); }
+.cw__head h2 { font-family: var(--sans); font-size: 1.02rem; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
+.cw__head p { font-size: .76rem; color: #b9c9c1; margin-top: 2px; }
+.cw__close { margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: .95rem; cursor: pointer; transition: background .2s; }
+.cw__close:hover { background: var(--orange); }
+
+.cw__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--cream); scroll-behavior: smooth; }
+.cw__msg { max-width: 86%; border-radius: 16px; padding: 11px 15px; font-size: .88rem; line-height: 1.5; white-space: pre-line; animation: cwpop .25s ease; }
+.cw__msg--bot { align-self: flex-start; background: #fff; color: var(--ink); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(16,48,42,.1); }
+.cw__msg--me { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 4px; }
+.cw__action { display: block; margin-top: 10px; background: var(--mint); color: var(--green); font-weight: 700; font-size: .82rem; padding: 9px 12px; border-radius: 8px; white-space: normal; transition: background .2s; }
+.cw__action:hover { background: #d2dfcd; }
+.cw__typing { display: flex; gap: 5px; padding: 15px 17px; }
+.cw__typing i { width: 7px; height: 7px; border-radius: 50%; background: #9aa59f; animation: cwblink 1s infinite; }
+.cw__typing i:nth-child(2) { animation-delay: .15s; }
+.cw__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes cwblink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+
+.cw__foot { flex: none; background: #fff; border-top: 1px solid #eee5d3; padding: 10px 14px 12px; }
+.cw__chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.cw__chips::-webkit-scrollbar { display: none; }
+.cw__chips button { flex: none; background: transparent; border: 1.5px solid #d9ceb8; border-radius: 99px; padding: 6px 13px; font: inherit; font-size: .76rem; color: var(--green); cursor: pointer; transition: background .2s, border-color .2s; }
+.cw__chips button:hover:not(:disabled) { background: var(--mint); border-color: var(--green); }
+.cw__chips button:disabled { opacity: .5; cursor: not-allowed; }
+.cw__form { display: flex; gap: 8px; }
+.cw__form input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; color: var(--ink); background: var(--cream); border: 1.5px solid #e6dcc8; border-radius: 99px; padding: 11px 16px; }
+.cw__form input:focus { outline: none; border-color: var(--green); }
+.cw__send { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--orange); color: #fff; font-size: 1rem; cursor: pointer; transition: background .2s, transform .2s; }
+.cw__send:hover:not(:disabled) { background: var(--orange-dark); transform: scale(1.06); }
+.cw__send:disabled { opacity: .45; cursor: not-allowed; }
+.cw__hint { font-size: .7rem; color: var(--muted); margin-top: 8px; text-align: center; }
+
+@media (max-width: 720px) {
+  .cw { right: 14px; bottom: 14px; }
+  .cw__fab { width: 56px; height: 56px; }
+  .cw__tip { display: none; }
+  .cw__panel { position: fixed; left: 10px; right: 10px; bottom: 82px; width: auto; height: min(560px, calc(100vh - 110px)); height: min(560px, calc(100dvh - 110px)); border-radius: 20px; }
+  .cw__msg { max-width: 92%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw__fab.is-idle::before, .cw__typing i, .cw__panel, .cw__msg, .cw__tip { animation: none; }
+  .cw__body { scroll-behavior: auto; }
+  .cw__fab, .cw__send { transition: none; }
+}
+
 `;
 
 /* ---------------- NAVBAR ---------------- */
@@ -307,6 +370,175 @@ const MARQUEE = [
   "Coffee meets society",
   "Your next favorite place",
 ];
+
+/* ---------------- CHAT WIDGET (Asisten Tera) ----------------
+   Tombol melayang di pojok kanan bawah. Jawaban masih berbasis kata kunci (data contoh).
+   TODO: ganti fungsi jawab() dengan fetch ke API Express, contoh:
+   fetch("http://localhost:5000/api/asisten", { method: "POST", ... }) */
+const CW_GREETING = { from: "bot", text: "Halo! Saya bantu informasi Tera.\nMau lihat menu atau cek tarif billiard?" };
+const CW_QUICK = ["Berapa tarif Meja 02?", "Jam buka Tera?", "Cara booking meja?", "Info stempel gratis"];
+const MAPS_URL = "https://maps.google.com/?q=Tera+Cafe+Billiard+Magetan";
+
+function jawab(q) {
+  const t = q.toLowerCase();
+  const booking = { label: "Buka cek meja & booking", href: "/billiard" };
+
+  if (/\b(halo|hai|hi|hello|permisi)\b/.test(t)) return { text: "Halo! Tanya apa saja seputar menu, tarif billiard, booking, atau aturan di Tera." };
+
+  if (/tarif|biaya|harga meja|per jam|berapa.*(meja|jam)/.test(t)) {
+    const m = t.match(/meja\s*0?([123])/);
+    if (m && m[1] === "1") return { text: "Meja 01: siang Rp30.000/jam dan malam Rp35.000/jam. Batas tarif siang/malam dapat dikonfirmasi ke staf. Pembayaran di kasir.", action: booking };
+    if (m) return { text: `Meja 0${m[1]}: siang Rp20.000/jam dan malam Rp25.000/jam. Batas tarif siang/malam dapat dikonfirmasi ke staf. Pembayaran di kasir.\n\nUntuk reservasi, gunakan halaman booking.`, action: booking };
+    return { text: "Meja 01: siang Rp30.000 dan malam Rp35.000 per jam.\nMeja 02 & 03: siang Rp20.000 dan malam Rp25.000 per jam.\n\nPembayaran dilakukan di kasir.", action: booking };
+  }
+  if (/booking|reservasi|pesan meja|antre|antri|tunggu|penuh/.test(t))
+    return { text: "Pilih meja yang kosong lalu isi nama, tanggal, jam, dan durasi. Kalau semua meja penuh, kamu bisa masuk daftar tunggu. Toleransi saat giliran tiba maksimal 10 menit.", action: booking };
+  if (/stempel|gratis|promo|member|loyalty/.test(t))
+    return { text: "Main minimal 1 jam = 1 stempel. Kumpulkan 10 stempel untuk gratis main 1 jam." };
+  if (/menu|makan|minum|kopi|matcha|snack|teh|tea|nasi/.test(t))
+    return { text: "Ada kopi & espresso, signature drinks, tea, milk & matcha, makanan, dan snacks. Daftar lengkap dengan harga ada di halaman Menu.", action: { label: "Lihat halaman menu", href: "/menu" } };
+  if (/buka|tutup|jam operasional|operasional/.test(t))
+    return { text: "Tera buka setiap hari pukul 10.00–24.00 (data contoh, konfirmasi ke staf untuk jam khusus)." };
+  if (/lokasi|alamat|dimana|di mana|magetan|maps/.test(t))
+    return { text: "Tera Cafe & Billiard ada di Magetan, Jawa Timur. Buka setiap hari 10.00–24.00.", action: { label: "Lihat petunjuk arah", href: MAPS_URL, external: true } };
+  if (/kritik|saran|keluh|komplain|masukan|lapor/.test(t))
+    return { text: "Silakan tulis lewat formulir kritik & saran anonim. Masukanmu langsung dibaca owner, tanpa nama atau kontak.", action: { label: "Ke formulir saran", href: "/bantuan#saran" } };
+
+  return { text: "Maaf, aku hanya bisa membantu seputar Tera: menu, tarif, booking, dan aturan billiard. Ada hal lain tentang Tera yang mau ditanyakan?" };
+}
+
+function ChatWidget() {
+  const [open, setOpen] = useState(false);
+  const [tip, setTip] = useState(false);
+  const [unread, setUnread] = useState(true);
+  const [messages, setMessages] = useState([CW_GREETING]);
+  const [teks, setTeks] = useState("");
+  const [typing, setTyping] = useState(false);
+  const boxRef = useRef(null);
+  const inputRef = useRef(null);
+  const timer = useRef(null);
+
+  /* balon ajakan muncul sebentar setelah halaman dibuka */
+  useEffect(() => {
+    const a = setTimeout(() => setTip(true), 2500);
+    const b = setTimeout(() => setTip(false), 11000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+
+  /* tombol Esc menutup chat */
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  /* fokus ke kolom ketik (hanya di layar besar, supaya keyboard HP tidak langsung muncul) */
+  useEffect(() => {
+    if (open && inputRef.current && window.matchMedia("(min-width: 721px)").matches) inputRef.current.focus();
+  }, [open]);
+
+  /* selalu scroll ke pesan terbaru */
+  useEffect(() => {
+    if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight;
+  }, [messages, typing, open]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function toggle() {
+    setOpen((o) => !o);
+    setTip(false);
+    setUnread(false);
+  }
+
+  function kirim(q) {
+    const val = q.trim();
+    if (!val || typing) return;
+    setMessages((m) => [...m, { from: "me", text: val }]);
+    setTeks("");
+    setTyping(true);
+    timer.current = setTimeout(() => {
+      setMessages((m) => [...m, { from: "bot", ...jawab(val) }]);
+      setTyping(false);
+    }, 650);
+  }
+
+  return (
+    <div className="cw">
+      {open && (
+        <section className="cw__panel" role="dialog" aria-label="Asisten Tera">
+          <header className="cw__head">
+            <span className="cw__avatar" aria-hidden="true">t</span>
+            <div>
+              <h2>Asisten Tera</h2>
+              <p>Tanya menu, tarif, dan aturan billiard.</p>
+            </div>
+            <button type="button" className="cw__close" onClick={toggle} aria-label="Tutup chat">✕</button>
+          </header>
+
+          <div className="cw__body" ref={boxRef} aria-live="polite">
+            {messages.map((m, i) => (
+              <div key={i} className={`cw__msg cw__msg--${m.from}`}>
+                <p>{m.text}</p>
+                {m.action && (
+                  <a
+                    className="cw__action"
+                    href={m.action.href}
+                    {...(m.action.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                  >
+                    {m.action.label} ↗
+                  </a>
+                )}
+              </div>
+            ))}
+            {typing && (
+              <div className="cw__msg cw__msg--bot cw__typing" aria-label="Asisten sedang mengetik">
+                <i /><i /><i />
+              </div>
+            )}
+          </div>
+
+          <div className="cw__foot">
+            <div className="cw__chips">
+              {CW_QUICK.map((q) => (
+                <button key={q} type="button" onClick={() => kirim(q)} disabled={typing}>{q}</button>
+              ))}
+            </div>
+            <form className="cw__form" onSubmit={(e) => { e.preventDefault(); kirim(teks); }}>
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder="Tulis pertanyaan seputar Tera..."
+                value={teks}
+                onChange={(e) => setTeks(e.target.value)}
+                aria-label="Pertanyaan untuk asisten"
+              />
+              <button type="submit" className="cw__send" disabled={!teks.trim() || typing} aria-label="Kirim">➤</button>
+            </form>
+            <p className="cw__hint">Asisten dibatasi pada informasi Tera.</p>
+          </div>
+        </section>
+      )}
+
+      {!open && tip && <span className="cw__tip">Tanya Asisten Tera 👋</span>}
+
+      <button
+        type="button"
+        className={`cw__fab ${open ? "is-open" : "is-idle"}`}
+        onClick={toggle}
+        aria-label={open ? "Tutup chat Asisten Tera" : "Buka chat Asisten Tera"}
+        aria-expanded={open}
+      >
+        {open ? (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" strokeWidth="2.6" /></svg>
+        )}
+        {unread && !open && <i className="cw__dot" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
 
 function Home() {
   return (
@@ -525,6 +757,7 @@ function Home() {
       </section>
     </main>
     <Footer />
+    <ChatWidget />
     </>
   );
 }
