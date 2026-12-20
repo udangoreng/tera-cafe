@@ -20,7 +20,11 @@ module.exports = {
     key: process.env.AI_SERVICE_KEY || '',
     timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 8000,
   },
-  
+  telegram: {
+    token: process.env.TELEGRAM_BOT_TOKEN || '',
+    botSecret: process.env.TELEGRAM_BOT_SECRET || '',
+  },
+
   // Aturan bisnis dari wawancara owner (lihat Project Plan, bagian B & D)
   rules: {
     toleranceMin: 10,   // toleransi keterlambatan saat giliran tiba

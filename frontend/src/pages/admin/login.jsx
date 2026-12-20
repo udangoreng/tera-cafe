@@ -15,7 +15,7 @@ import { useNavigate } from "react-router-dom";
    ============================================================ */
 
 const DEMO = true;
-const API = "http://localhost:5000/api"; // sesuaikan dengan backend Express
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000/api/v1";
 const IMG = { photo: "/images/admin/login-photo.jpg" };
 
 /* ---------------- CSS ---------------- */

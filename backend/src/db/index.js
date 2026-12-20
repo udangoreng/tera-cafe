@@ -8,7 +8,8 @@ function getPool() {
     pool = new Pool({
       connectionString: config.databaseUrl,
       ssl: config.databaseSsl ? { rejectUnauthorized: false } : undefined,
-      max: 10,
+      // Serverless: satu koneksi per instance agar tidak menghabiskan batas koneksi Neon
+      max: Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 1 : 10),
     });
   }
   return pool;
