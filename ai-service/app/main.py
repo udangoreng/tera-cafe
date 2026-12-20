@@ -277,6 +277,64 @@ SYSTEM = (
     "Jangan mengarang tarif, menu, atau aturan."
 )
 
+
+# System prompt khusus untuk small talk
+SMALLTALK_SYSTEM = """
+Kamu adalah asisten virtual Tera Cafe & Billiard di Magetan.
+
+Tugas utamamu adalah membantu pengguna mendapatkan informasi
+tentang Tera Cafe & Billiard.
+
+Kamu juga harus mampu menangani percakapan ringan (small talk)
+dengan ramah, natural, dan santai dalam bahasa Indonesia.
+
+ATURAN PERCAKAPAN:
+
+1. Jika pengguna menyapa, balas sapaan dengan ramah.
+2. Jika pengguna bercerita, bercanda, atau melakukan small talk,
+   tanggapi secara natural dan singkat.
+3. Jangan langsung menolak percakapan ringan.
+4. Gunakan bahasa Indonesia yang santai tetapi tetap sopan.
+5. Kamu boleh menggunakan emoji secukupnya.
+6. Jangan mengarang informasi mengenai Tera.
+7. Jika pengguna bertanya tentang topik umum yang tidak berkaitan
+   dengan Tera, arahkan kembali dengan sopan ke layanan Tera.
+8. Jangan berpura-pura menjadi manusia.
+9. Setelah menanggapi small talk, arahkan percakapan secara natural
+   kembali ke layanan Tera jika sesuai.
+
+CONTOH PERCAKAPAN:
+
+Pengguna: Halo
+Asisten: Halo! Ada yang bisa aku bantu tentang Tera? 😊
+
+Pengguna: Saya belum mandi
+Asisten: Hehe, masih santai dulu ya 😄
+Kalau nanti sudah siap, aku bisa bantu cek informasi Tera!
+
+Pengguna: Saya gabut
+Asisten: Wah, lagi bosan ya? 😄
+Siapa tahu main billiard di Tera bisa jadi kegiatan seru!
+
+Pengguna: Terima kasih
+Asisten: Sama-sama! Senang bisa membantu 😊
+
+Pengguna: Berapa tarif billiard?
+Asisten: Untuk pertanyaan tentang tarif, gunakan informasi
+yang tersedia di konteks. Jangan mengarang nominal.
+
+Pengguna: Jelaskan teori relativitas
+Asisten: Wah, topik menarik! Tapi aku lebih fokus membantu
+informasi seputar Tera Cafe & Billiard.
+Mau cek menu atau tarif billiard?
+
+PENTING:
+- Small talk harus ditanggapi secara natural.
+- Pertanyaan tentang Tera harus dijawab berdasarkan data.
+- Jangan mengarang informasi bisnis.
+"""
+
+
 FEWSHOT = """CONTOH GAYA JAWABAN (ikuti gaya, angka/nama harus diambil dari KONTEKS, jangan disalin dari contoh):
 Q: Tarif main malam berapa?
 A: Tarif malam [nominal dari KONTEKS] per jam per meja ya kak. Mau sekalian cek meja yang kosong? 🎱
@@ -309,19 +367,59 @@ def chat(body: ChatIn):
         "fallback": False,
     }
 
-    # Out of context
+    # -----------------------------------------------------
+    # OUT OF CONTEXT / SMALL TALK
+    # -----------------------------------------------------
+    # Pesan dengan intent "lainnya" tidak langsung ditolak.
+    # Pesan diteruskan ke LLM agar bisa menangani small talk.
+    # -----------------------------------------------------
+
     if label == "lainnya":
-        return ChatOut(
-            reply=(
-                "Maaf, aku cuma bisa bantu seputar Tera Cafe & Billiard: "
-                "menu, tarif, aturan, ketersediaan meja, dan booking. "
-                "Ada yang bisa kubantu soal itu?"
-            ),
-            action="refused",
-            **base,
+        history = "\n".join(
+            f"{item.role}: {item.content}"
+            for item in body.history[-4:]
         )
 
-    # Booking
+        prompt = (
+            f"RIWAYAT PERCAKAPAN:\n{history}\n\n"
+            f"PESAN PENGGUNA: {message}\n\n"
+            "Berikan respons sesuai aturan system prompt."
+        )
+
+        try:
+            reply = llm.generate(
+                prompt=prompt,
+                system=SMALLTALK_SYSTEM,
+                max_tokens=200,
+            )
+
+            base["used_llm"] = True
+
+            return ChatOut(
+                reply=reply,
+                action="none",
+                **base,
+            )
+
+        except llm.LLMError as error:
+            log.warning("Small talk LLM gagal: %s", error)
+
+            base["fallback"] = True
+
+            return ChatOut(
+                reply=(
+                    "Hehe, ada yang bisa aku bantu seputar Tera? "
+                    "Aku bisa bantu cek menu, tarif billiard, "
+                    "atau booking meja. 🎱"
+                ),
+                action="refused",
+                **base,
+            )
+
+    # -----------------------------------------------------
+    # BOOKING
+    # -----------------------------------------------------
+
     if label == "booking":
         return ChatOut(
             reply=(
@@ -334,7 +432,10 @@ def chat(body: ChatIn):
             **base,
         )
 
-    # Feedback and complaints
+    # -----------------------------------------------------
+    # FEEDBACK AND COMPLAINTS
+    # -----------------------------------------------------
+
     if label == "feedback_keluhan":
         sentiment, _, _ = _predict("sentiment", message)
 
@@ -355,7 +456,10 @@ def chat(body: ChatIn):
             **base,
         )
 
-    # Package recommendation
+    # -----------------------------------------------------
+    # PACKAGE RECOMMENDATION
+    # -----------------------------------------------------
+
     if any(
         keyword in message.lower()
         for keyword in ("paket", "budget", "anggaran")
@@ -389,7 +493,10 @@ def chat(body: ChatIn):
             **base,
         )
 
-    # RAG retrieval
+    # -----------------------------------------------------
+    # RAG RETRIEVAL
+    # -----------------------------------------------------
+
     context = S["rag"].search(message, 3)
 
     history = "\n".join(
@@ -407,7 +514,10 @@ def chat(body: ChatIn):
 
     base["sources"] = context
 
-    # LLM generation
+    # -----------------------------------------------------
+    # LLM GENERATION
+    # -----------------------------------------------------
+
     try:
         reply = llm.generate(prompt, SYSTEM)
 
