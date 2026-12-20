@@ -1,3 +1,4 @@
+
 const express = require('express');
 const db = require('../db');
 const config = require('../config');
@@ -167,22 +168,45 @@ r.get('/scores/weekly', asyncH(async (_req, res) => {
 
 /* ---- Asisten chat (web & Telegram memakai endpoint yang sama) ---- */
 r.post('/chat', validate(S.chat), asyncH(async (req, res) => {
-  const { pesan, sessionId, channel } = req.body;
-  let out; let source = 'ai';
+  const { pesan, sessionId, channel, history = [] } = req.body;
+
+  let out;
+  let source = 'ai';
+
   try {
-    out = await ai.chat({ message: pesan, session_id: sessionId || null, channel });
-    if (!out || typeof out.reply !== 'string') throw new Error('respons AI tidak valid');
+    out = await ai.chat({
+      message: pesan,
+      session_id: sessionId || null,
+      channel,
+      history,
+    });
+
+    if (!out || typeof out.reply !== 'string') {
+      throw new Error('respons AI tidak valid');
+    }
   } catch {
-    out = await faq.answer(pesan); source = 'fallback';
+    out = await faq.answer(pesan);
+    source = 'fallback';
   }
+
   const intent = out.intent || 'lainnya';
+
   if (intent === 'feedback' && out.forwardFeedback !== false) {
     // feedback/keluhan lewat chat diteruskan ke owner secara anonim
     await storeFeedback('Lainnya', pesan.slice(0, 1000), channel).catch(() => {});
   }
-  await db.query('INSERT INTO chat_history (channel, session_id, message, intent, reply, source) VALUES ($1,$2,$3,$4,$5,$6)',
-    [channel, sessionId || null, pesan, intent, out.reply, source]);
-  ok(res, { jawaban: out.reply, intent, aksi: out.action || null, sumber: source });
+
+  await db.query(
+    'INSERT INTO chat_history (channel, session_id, message, intent, reply, source) VALUES ($1,$2,$3,$4,$5,$6)',
+    [channel, sessionId || null, pesan, intent, out.reply, source]
+  );
+
+  ok(res, {
+    jawaban: out.reply,
+    intent,
+    aksi: out.action || null,
+    sumber: source,
+  });
 }));
 
 /* ---- Tautan akun Telegram dengan kode antrean (dipanggil bot) ---- */

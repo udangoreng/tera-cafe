@@ -1,3 +1,4 @@
+
 const Joi = require('joi');
 const config = require('../config');
 const { wib, addDays } = require('../lib');
@@ -69,17 +70,46 @@ const schemas = {
       .messages({ 'number.base': 'Skor harus berupa angka.', 'number.max': 'Skor maksimal 9999.' }),
   }),
 
+  // Validasi pesan chatbot
   chat: Joi.object({
     pesan: Joi.string().trim().min(1).max(500).required().messages({
       'string.empty': 'Pesan tidak boleh kosong.',
       'string.max': 'Pesan terlalu panjang (maksimal 500 karakter).',
       'any.required': 'Pesan tidak boleh kosong.',
     }),
-    sessionId: Joi.string().trim().max(64).pattern(/^[\w-]+$/).allow(null, ''),
-    channel: Joi.string().valid('web', 'telegram').default('web'),
+
+    sessionId: Joi.string()
+      .trim()
+      .max(64)
+      .pattern(/^[\w-]+$/)
+      .allow(null, ''),
+
+    channel: Joi.string()
+      .valid('web', 'telegram')
+      .default('web'),
+
+    // Riwayat percakapan sebelumnya untuk konteks chatbot
+    history: Joi.array()
+      .items(
+        Joi.object({
+          role: Joi.string()
+            .valid('user', 'assistant')
+            .required(),
+
+          content: Joi.string()
+            .trim()
+            .min(1)
+            .max(500)
+            .required(),
+        })
+      )
+      .max(8)
+      .default([]),
   }),
 
-  tableRequest: Joi.object({ tipe: Joi.string().valid('panggil_staf', 'selesai_main').required() }),
+  tableRequest: Joi.object({
+    tipe: Joi.string().valid('panggil_staf', 'selesai_main').required(),
+  }),
 
   staffTableUpdate: Joi.object({
     status: Joi.string().valid('kosong', 'terpakai').required(),
