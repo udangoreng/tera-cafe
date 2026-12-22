@@ -151,6 +151,7 @@ h3 { font-size: 1.5rem; }
   .hgrid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
+  .nav__links a:last-child { border-bottom: 0; }
   .nav__burger { display: flex; }
   .nav__links { position: absolute; top: 72px; left: 0; right: 0; background: var(--green); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; display: none; border-bottom: 1px solid rgba(255,255,255,.1); }
   .nav__links.is-open { display: flex; }
@@ -199,9 +200,6 @@ function Navbar() {
               {l.label}
             </a>
           ))}
-          <a href="/billiard" className="btn btn--orange nav__cta" onClick={() => setOpen(false)}>
-            Cek meja
-          </a>
         </nav>
 
         <button

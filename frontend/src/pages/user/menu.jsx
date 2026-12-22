@@ -204,6 +204,7 @@ h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
   .sig { padding-left: 36px; gap: 24px; }
 }
 @media (max-width: 720px) {
+  .nav__links a:last-child { border-bottom: 0; }
   .nav__burger { display: flex; }
   .nav__cta--d { display: none; }
   .nav__cta--m { display: inline-flex; }
@@ -270,12 +271,7 @@ function Navbar() {
               {l.label}
             </a>
           ))}
-          <a href="/billiard" className="btn btn--orange nav__cta--m" onClick={() => setOpen(false)}>
-            Cek meja
-          </a>
         </nav>
-
-        <a href="/billiard" className="btn btn--orange nav__cta--d">Cek meja ↗</a>
 
         <button className="nav__burger" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span /><span /><span />

@@ -177,7 +177,6 @@ h3 { font-size: 1.5rem; }
   .nav__links { position: absolute; top: 72px; left: 0; right: 0; background: var(--green); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; display: none; border-bottom: 1px solid rgba(255,255,255,.1); }
   .nav__links.is-open { display: flex; }
   .nav__links a:not(.btn) { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
-  .nav__cta { margin-top: 14px; }
   .hero { padding: 40px 0 60px; }
   .section { padding: 60px 0; }
   .tables, .cards, .gallery { grid-template-columns: 1fr; }
@@ -246,6 +245,7 @@ h3 { font-size: 1.5rem; }
 .cw__hint { font-size: .7rem; color: var(--muted); margin-top: 8px; text-align: center; }
 
 @media (max-width: 720px) {
+  .nav__links a:last-child { border-bottom: 0; }
   .cw { right: 14px; bottom: 14px; }
   .cw__fab { width: 56px; height: 56px; }
   .cw__tip { display: none; }
@@ -285,9 +285,6 @@ function Navbar() {
               {l.label}
             </a>
           ))}
-          <a href="/billiard" className="btn btn--orange nav__cta" onClick={() => setOpen(false)}>
-            Cek meja
-          </a>
         </nav>
 
         <button
