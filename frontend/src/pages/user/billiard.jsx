@@ -2,10 +2,10 @@ import { useState } from "react";
 
 /* ============================================================
    HALAMAN BILLIARD TERA — satu file (struktur + CSS + JS)
-   Isi: cek meja & booking, plus daftar tunggu (tombol di bawah halaman).
-   Alamat: /billiard   |   daftar tunggu langsung: /billiard#antrean
+   Isi: cek status meja + booking lewat WhatsApp (tombol "Booking" di kartu meja menuju kartu WhatsApp).
+   Alamat: /billiard   |   tampilan daftar tunggu masih bisa dibuka lewat /billiard#antrean
    GAMBAR: simpan di  frontend/public/images/billiard/  (daftar nama ada di objek IMG)
-   Data meja masih contoh (lihat TODO untuk sambung ke Express).
+   Nomor WhatsApp diatur di konstanta WA_NUMBER. Data meja masih contoh (lihat TODO untuk sambung ke Express).
    ============================================================ */
 
 /* ---------------- CSS ---------------- */
@@ -258,6 +258,14 @@ form .hint:last-child { margin: 12px 0 0; }
 
 .nav__links a.is-active:not(.btn) { color: var(--orange); }
 
+/* kartu booking WhatsApp */
+.wabook { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; background: #fff; border: 1px solid #e6dcc8; border-top: 5px solid var(--orange); border-radius: 18px; padding: 28px 32px; scroll-margin-top: 110px; }
+.wabook h2 { font-size: clamp(1.8rem, 3.4vw, 2.3rem); color: var(--green); margin-bottom: 8px; }
+.wabook p { font-size: .88rem; color: var(--muted); }
+.wabook__num { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-weight: 700; color: var(--green) !important; }
+.wabook__pick { background: var(--orange); color: #fff; font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+.wabook .btn { flex: none; padding: 15px 28px; }
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 960px) {
   .bhero { padding: 44px 0 130px; }
@@ -292,6 +300,10 @@ form .hint:last-child { margin: 12px 0 0; }
   .stampgrid { grid-template-columns: repeat(5, 1fr); }
   .stamp--gift { font-size: .6rem; }
   .footer__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .wabook { padding: 22px 18px; }
+  .wabook .btn { width: 100%; }
 }
 @media (max-width: 520px) {
   .fgrid { grid-template-columns: 1fr; }
@@ -401,27 +413,23 @@ const TABLES = [
   { id: 3, nama: "Meja 03", status: "terpakai", siang: 20000, malam: 25000, info: "Sesi contoh selesai 15.30" },
 ];
 const STATUS_LABEL = { kosong: "Kosong", terpakai: "Terpakai" };
-const JAM_BUKA = 10;
-const JAM_TUTUP = 24;
-const MULAI_MALAM = 18; // mulai jam ini = tarif malam
+const WA_NUMBER = "6282236619600"; // 0822-361-9600 (format internasional, tanpa 0 di depan)
+const WA_DISPLAY = "0822-361-9600";
 
 const rp = (n) => "Rp" + n.toLocaleString("id-ID");
 const pad = (n) => String(n).padStart(2, "0");
-const jam = (h) => `${pad(h)}.00`;
 const todayISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 const tgl = (iso) =>
   new Date(iso + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-const kode = (prefix) => prefix + Math.floor(1000 + Math.random() * 9000);
 
-const JAM_OPTIONS = Array.from({ length: JAM_TUTUP - JAM_BUKA }, (_, i) => JAM_BUKA + i);
 const DURASI_OPTIONS = [1, 2, 3, 4];
 
 const LANGKAH = [
-  { no: "01", judul: "Pilih meja", teks: "Lihat meja yang kosong, lalu pilih yang kamu mau.", warna: "orange" },
-  { no: "02", judul: "Isi booking", teks: "Nama panggilan, tanggal, jam mulai, dan durasi bermain.", warna: "aqua" },
+  { no: "01", judul: "Pilih meja", teks: "Lihat meja yang kosong, lalu tekan tombol Booking.", warna: "orange" },
+  { no: "02", judul: "Chat WhatsApp", teks: "Tanyakan ketersediaan dan konfirmasi jadwal main ke tim Tera.", warna: "aqua" },
   { no: "03", judul: "Datang & main", teks: "Tunjukkan kode ke staf. Pembayaran dilakukan di kasir.", warna: "green" },
 ];
 
@@ -476,12 +484,8 @@ function Hero({ eyebrow, title, accent, sub, pill, tone, stamp }) {
 function Billiard() {
   const [view, setView] = useState(() => (window.location.hash === "#antrean" ? "waiting" : "booking"));
 
-  /* --- booking --- */
-  const firstFree = TABLES.find((t) => t.status === "kosong");
-  const [selectedId, setSelectedId] = useState(firstFree ? firstFree.id : null);
-  const [form, setForm] = useState({ nama: "", tanggal: todayISO(), mulai: 14, durasi: 1 });
-  const [error, setError] = useState("");
-  const [booked, setBooked] = useState(null);
+  /* --- meja yang dipilih (dipakai untuk isi pesan WhatsApp) --- */
+  const [selectedId, setSelectedId] = useState(null);
 
   /* --- waiting list --- */
   const [wForm, setWForm] = useState({ nama: "", pref: "any", durasi: 1 });
@@ -500,27 +504,17 @@ function Billiard() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* --- hitung ringkasan booking --- */
+  /* --- booking lewat WhatsApp --- */
   const table = TABLES.find((t) => t.id === selectedId);
-  const malam = form.mulai >= MULAI_MALAM;
-  const tarif = table ? (malam ? table.malam : table.siang) : 0;
-  const selesai = form.mulai + Number(form.durasi);
-  const lewatTutup = selesai > JAM_TUTUP;
-  const total = tarif * Number(form.durasi);
+  const pesanWA = table
+    ? `Halo Tera, saya ingin booking ${table.nama}. Apakah masih tersedia?`
+    : "Halo Tera, saya ingin booking meja billiard. Apakah masih tersedia?";
+  const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(pesanWA)}`;
 
-  function setF(key, val) {
-    setForm({ ...form, [key]: val });
-    setError("");
-  }
-
-  function submitBooking(e) {
-    e.preventDefault();
-    if (!form.nama.trim()) return setError("Isi nama panggilan dulu ya.");
-    if (lewatTutup) return setError(`Sesi melewati jam tutup (${jam(JAM_TUTUP % 24)}). Kurangi durasi atau pilih jam lebih awal.`);
-    /* TODO: kirim ke Express, contoh:
-       fetch("http://localhost:5000/api/booking", { method: "POST", headers: {"Content-Type":"application/json"},
-         body: JSON.stringify({ mejaId: selectedId, ...form }) }).then(r => r.json()).then(setBooked) */
-    setBooked({ kode: kode("B-"), nama: form.nama.trim() });
+  function bukaBooking(id) {
+    setSelectedId(id);
+    const el = document.getElementById("booking-wa");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function submitWaiting(e) {
@@ -592,9 +586,9 @@ function Billiard() {
                           <button
                             type="button"
                             className={`btn btn--block ${chosen ? "btn--orange" : "btn--dark"}`}
-                            onClick={() => { setSelectedId(t.id); setBooked(null); }}
+                            onClick={() => bukaBooking(t.id)}
                           >
-                            {chosen ? `Pilih ${t.nama} ✓` : `Pilih ${t.nama}`}
+                            Booking
                           </button>
                         ) : (
                           <button type="button" className="btn btn--soft btn--block" disabled>Sedang digunakan</button>
@@ -605,83 +599,26 @@ function Billiard() {
                 })}
               </div>
 
-              {/* form + ringkasan */}
-              {table ? (
-                <div className="bgrid">
-                  <section className="panel panel--form">
-                    <h2>Booking {table.nama}</h2>
-                    <ol className="steps">
-                      <li className="on">01 Pilih meja</li>
-                      <li className="on">02 Isi booking</li>
-                      <li className={booked ? "on" : ""}>03 Simpan kode</li>
-                    </ol>
-
-                    {booked ? (
-                      <div className="done">
-                        <p className="eyebrow eyebrow--dark">Booking berhasil</p>
-                        <div className="done__code">{booked.kode}</div>
-                        <p>
-                          Atas nama <strong>{booked.nama}</strong> · {table.nama} · {tgl(form.tanggal)} · {jam(form.mulai)}–{jam(selesai % 24)}
-                        </p>
-                        <p className="muted">Simpan kode ini dan tunjukkan ke staf saat tiba. Pembayaran dilakukan di kasir.</p>
-                        <button type="button" className="btn btn--soft" onClick={() => setBooked(null)}>Buat booking lain</button>
-                      </div>
-                    ) : (
-                      <form onSubmit={submitBooking} noValidate>
-                        <div className="fgrid">
-                          <label className="field">
-                            <span>Nama panggilan</span>
-                            <input type="text" placeholder="Pemain demo" value={form.nama} onChange={(e) => setF("nama", e.target.value)} />
-                          </label>
-                          <label className="field">
-                            <span>Tanggal kunjungan</span>
-                            <input type="date" min={todayISO()} value={form.tanggal} onChange={(e) => setF("tanggal", e.target.value)} />
-                          </label>
-                          <label className="field">
-                            <span>Jam mulai</span>
-                            <select value={form.mulai} onChange={(e) => setF("mulai", Number(e.target.value))}>
-                              {JAM_OPTIONS.map((h) => <option key={h} value={h}>{jam(h)}</option>)}
-                            </select>
-                          </label>
-                          <label className="field">
-                            <span>Durasi bermain</span>
-                            <select value={form.durasi} onChange={(e) => setF("durasi", Number(e.target.value))}>
-                              {DURASI_OPTIONS.map((d) => <option key={d} value={d}>{d} jam</option>)}
-                            </select>
-                          </label>
-                        </div>
-                        <p className="hint">Nama panggilan digunakan staf untuk memanggil giliranmu.</p>
-                        {error && <p className="error" role="alert">{error}</p>}
-                        <button type="submit" className="btn btn--dark btn--block">Buat booking ↗</button>
-                      </form>
-                    )}
-                  </section>
-
-                  <aside className="panel panel--mint">
-                    <Ball n="8" color="#14181a" size={46} className="ball--corner" />
-                    <h2>Ringkasan booking</h2>
-                    <p className="sum__top">
-                      <strong>{table.nama}</strong>
-                      <span className={`tag ${malam ? "tag--night" : "tag--day"}`}>Tarif {malam ? "malam" : "siang"}</span>
-                    </p>
-                    <p className="sum__date">
-                      {tgl(form.tanggal)} / {jam(form.mulai)}–{lewatTutup ? "…" : jam(selesai % 24)}
-                    </p>
-                    <hr />
-                    <p className="sum__label">Estimasi biaya</p>
-                    <p className="sum__total">{rp(total)}</p>
-                    <p className="sum__pay">Pembayaran dilakukan di kasir.</p>
-                    <p className="muted">
-                      Saat giliran tiba, toleransi maksimal 10 menit. Jika terlambat, staf dapat memberikan giliran kepada antrean berikutnya.
-                    </p>
-                  </aside>
+              {/* booking lewat WhatsApp */}
+              <section id="booking-wa" className="wabook rise">
+                <div className="wabook__text">
+                  <h2>Booking lewat WhatsApp</h2>
+                  <p>Hubungi tim Tera untuk menanyakan ketersediaan dan konfirmasi jadwal main.</p>
+                  <p className="wabook__num">
+                    {table ? <span className="wabook__pick">{table.nama} dipilih</span> : null}
+                    WhatsApp {WA_DISPLAY}
+                  </p>
                 </div>
-              ) : (
-                <div className="panel full-note">
-                  <h2>Semua meja sedang terpakai</h2>
-                  <p className="muted">Masuk daftar tunggu supaya giliranmu aman.</p>
-                </div>
-              )}
+                <a
+                  className="btn btn--dark"
+                  href={waLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Booking via WhatsApp ke ${WA_DISPLAY}`}
+                >
+                  Booking via WhatsApp ↗
+                </a>
+              </section>
 
               {/* cara main */}
               <div className="howto">
@@ -716,9 +653,6 @@ function Billiard() {
                 </div>
               </section>
 
-              <button type="button" className="textlink" onClick={() => go("waiting")}>
-                Semua meja penuh? Masuk daftar tunggu ↗
-              </button>
             </div>
           </>
         )}
