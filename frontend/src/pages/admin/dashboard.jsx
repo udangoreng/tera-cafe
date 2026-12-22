@@ -1,20 +1,40 @@
-import { useState, useEffect, useMemo, useRef, Fragment } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { NavLink, Link, useLocation } from "react-router-dom";
+import { useBookings, hariIni, namaMeja, NOW_DEMO } from "./booking";
 
 /* ============================================================
-   DASHBOARD ADMIN / OWNER TERA — satu file (struktur + CSS + JS)
-   Alamat: /admin  (atau /admin/dashboard)
-   Filter (periode, hari, meja, waktu) sudah berfungsi pada data contoh.
-   GAMBAR opsional: public/images/admin/dashboard-banner.jpg
-   Login admin belum dibuat: tombol "Keluar" masih TODO (lihat komentar).
+   DASHBOARD ADMIN TERA — satu file (kerangka + halaman Ringkasan)
+   Alamat: /dashboard  (dilindungi RequireAuth di App.js)
+
+   File ini berisi 2 bagian:
+   1) KERANGKA ADMIN  (AdminLayout): sidebar, header, Keluar, footer,
+      CSS bersama. Di-export supaya halaman Booking & Kelola menu
+      bisa memakainya:  import { AdminLayout, Icon } from "./dashboard";
+   2) HALAMAN RINGKASAN (Dashboard): isi halaman ini.
+
+   Menu sidebar diatur di array NAV. Kalau halaman Booking / Kelola menu
+   sudah ada, ubah  ready: false  menjadi  ready: true.
+   Semua angka masih DATA CONTOH. Nanti ganti dengan data dari API.
    ============================================================ */
 
-/* ---------------- CSS ---------------- */
-const css = `
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;700&display=swap");
+/* ############################################################
+   BAGIAN 1 — KERANGKA ADMIN (dipakai semua halaman admin)
+   ############################################################ */
+/* ---------------- Menu sidebar ---------------- */
+const NAV = [
+  { to: "/dashboard", icon: "grid", label: "Ringkasan", ready: true, end: true },
+  { to: "/dashboard/booking", icon: "calendar", label: "Booking", ready: true },
+  { to: "/dashboard/menu", icon: "book", label: "Kelola menu", ready: true },
+];
+
+/* ---------------- CSS bersama ---------------- */
+export const layoutCss = `
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;700&display=swap");
 
 :root {
   --green: #10302a;
   --green-deep: #0a211d;
+  --green-soft: #2c5246;
   --orange: #ee7a42;
   --orange-dark: #d9622b;
   --cream: #f4efe6;
@@ -22,709 +42,605 @@ const css = `
   --aqua: #3cc4df;
   --ink: #17221f;
   --muted: #5d6b66;
+  --line: #e6dcc8;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "DM Sans", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body { font-family: var(--sans); color: var(--ink); background: var(--green); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-img { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
+body { font-family: var(--sans); color: var(--ink); background: var(--cream); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
 ul { list-style: none; }
-:focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
 
-.container { width: min(1160px, 100% - 40px); margin-inline: auto; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes slidein { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
-h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; }
-h1 { font-size: clamp(2.8rem, 7vw, 5.2rem); color: #fff; }
-h1 em { color: var(--orange); font-weight: 500; }
-h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); }
-h3 { font-size: 1.5rem; }
+/* ---------- Kerangka ---------- */
+.adm { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 
-.eyebrow { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); font-weight: 700; margin-bottom: 14px; }
-.eyebrow--dark { color: var(--orange-dark); }
+/* ---------- Sidebar ---------- */
+.side { position: sticky; top: 0; height: 100vh; height: 100dvh; background: var(--green); color: #fff; display: flex; flex-direction: column; padding: 34px 14px 22px; z-index: 40; }
+.brand { padding: 0 12px; display: flex; flex-direction: column; }
+.brand b { font-family: var(--serif); font-weight: 500; font-size: 2.5rem; line-height: .9; color: var(--orange); letter-spacing: .01em; }
+.brand small { font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; color: #cfd9d3; margin-top: 8px; }
+.side__label { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: #8fa49b; margin: 34px 0 12px 2px; }
+.side__nav { display: grid; gap: 6px; }
+.nav-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 12px; padding: 13px 16px; color: #dfe9e3; font-size: .95rem; transition: background .2s, color .2s; }
+.nav-btn:hover { background: rgba(255,255,255,.07); }
+.nav-btn[aria-current="page"] { background: var(--green-soft); color: #fff; font-weight: 500; }
+.nav-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.nav-btn[aria-disabled="true"]:hover { background: transparent; }
+.nav-btn svg { width: 20px; height: 20px; flex: none; }
+.nav-btn { white-space: nowrap; }
+.nav-btn[aria-disabled="true"] { gap: 12px; padding-right: 12px; }
+.nav-soon { margin-left: auto; font-style: normal; font-size: .54rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; background: rgba(255,255,255,.12); padding: 3px 7px; border-radius: 99px; }
+.side__out { margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); }
+.side__out .nav-btn { font-weight: 700; color: #fff; }
+.side__out .nav-btn:hover { background: var(--orange); }
+.scrim { display: none; }
 
-/* ---------- Buttons & links ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-weight: 700; font-size: .92rem; border: 2px solid transparent; transition: transform .2s, background .2s, color .2s; cursor: pointer; }
-.btn:hover { transform: translateY(-2px); }
-.btn--orange { background: var(--orange); color: #fff; }
-.btn--orange:hover { background: var(--orange-dark); }
-.btn--ghost { border-color: rgba(255,255,255,.35); color: #fff; }
-.btn--ghost:hover { background: rgba(255,255,255,.1); }
-.btn--dark { background: var(--green); color: #fff; }
-.btn--dark:hover { background: var(--green-deep); }
-.btn--soft { background: #ece4d4; color: var(--green); }
-.btn--block { width: 100%; }
-.link { font-weight: 700; font-size: .92rem; color: var(--green); border-bottom: 2px solid var(--orange); padding-bottom: 2px; align-self: flex-end; }
-.link--light { color: #fff; align-self: auto; display: inline-block; margin-top: 8px; }
+/* ---------- Konten ---------- */
+.main { padding: 26px 26px 22px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.mbar { display: none; }
 
-/* ---------- ADMIN DASHBOARD ---------- */
-body { background: var(--cream); }
-h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.02em; }
-.muted { color: var(--muted); font-size: .88rem; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 currentColor; } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
-@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.eyebrow { font-size: .6rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.top h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1.08; color: var(--green); margin-top: 2px; letter-spacing: -.005em; }
+.top__date { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+.top__tools { display: flex; align-items: center; gap: 14px; }
 
-.ball { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 32%), var(--c); box-shadow: inset -6px -8px 14px rgba(0,0,0,.35), 0 14px 24px rgba(0,0,0,.28); animation: bob 6s ease-in-out infinite; }
-.ball b { width: 44%; height: 44%; border-radius: 50%; background: #fff; color: #111; display: grid; place-items: center; font-size: calc(var(--s) * .2); font-weight: 700; line-height: 1; }
+.search { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 0 18px; height: 50px; width: 210px; transition: border-color .2s, box-shadow .2s; }
+.search:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(16,48,42,.08); }
+.search svg { width: 17px; height: 17px; color: var(--muted); flex: none; }
+.search input { border: 0; outline: 0; background: transparent; width: 100%; min-width: 0; font-size: .86rem; }
+.search input::placeholder { color: #7b8782; }
 
-/* nav admin */
-.anav { position: sticky; top: 0; z-index: 50; background: rgba(16,48,42,.96); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.08); }
-.anav__in { display: flex; align-items: center; gap: 28px; height: 76px; }
-.anav__label { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #fff; }
-.anav__right { margin-left: auto; display: flex; align-items: center; gap: 22px; }
-.anav__site { font-size: .88rem; color: #dfe9e3; }
-.anav__site:hover { color: var(--orange); }
-.anav__out { font: inherit; font-weight: 700; font-size: .88rem; color: #fff; background: rgba(255,255,255,.1); border: 0; border-radius: 10px; padding: 12px 26px; cursor: pointer; transition: background .2s; }
-.anav__out:hover { background: var(--orange); }
+.me { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 5px 20px 5px 6px; }
+.me__av { width: 38px; height: 38px; border-radius: 50%; background: var(--mint); color: var(--green); display: grid; place-items: center; }
+.me__av svg { width: 18px; height: 18px; }
+.me b { display: block; font-size: .84rem; line-height: 1.2; }
+.me small { font-size: .72rem; color: var(--muted); }
 
-/* banner */
-.ahero { position: relative; overflow: hidden; background: radial-gradient(700px 360px at 90% 0%, rgba(60,196,223,.2), transparent 60%), radial-gradient(500px 300px at 0% 100%, rgba(238,122,66,.16), transparent 60%), var(--green); border-radius: 0 0 40px 40px; padding: 48px 0 130px; }
-.ahero__bg { position: absolute; inset: 0; }
-.ahero__bg img { width: 100%; height: 100%; object-fit: cover; opacity: .22; mix-blend-mode: luminosity; }
-.ahero__in { position: relative; z-index: 1; }
-.ahero__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
-.ahero h1 { color: #fff; font-size: clamp(2.4rem, 6vw, 4rem); margin-top: 4px; }
-.ahero__sub { color: #cbd8d1; margin-top: 12px; max-width: 48ch; }
-.demo-pill { background: #fbe4d3; color: #8d3d14; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 9px 18px; border-radius: 99px; }
-.ball--h1 { right: 8%; bottom: 36px; --r: -8deg; }
-.ball--h2 { right: 19%; bottom: 82px; animation-delay: -2.5s; }
-.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.chips li { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; backdrop-filter: blur(6px); }
-.chips span { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: #9fb5ab; }
-.chips b { color: #fff; font-size: 1rem; }
+.bell-wrap { position: relative; }
+.bell { position: relative; width: 50px; height: 50px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; color: var(--green); transition: border-color .2s; }
+.bell:hover, .bell[aria-expanded="true"] { border-color: var(--green); }
+.bell svg { width: 20px; height: 20px; }
+.bell i { position: absolute; top: 12px; right: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); border: 2px solid #fff; }
+.pop { position: absolute; right: 0; top: 60px; width: min(320px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 22px 50px rgba(16,48,42,.2); padding: 16px; z-index: 30; animation: slidein .2s ease; }
+.pop h2 { font-size: .95rem; margin-bottom: 8px; }
+.pop li { padding: 11px 0; border-top: 1px solid #efe8d8; font-size: .84rem; }
+.pop li:first-of-type { border-top: 0; }
+.pop li small { display: block; color: var(--muted); font-size: .74rem; }
 
-.abody { position: relative; z-index: 2; margin-top: -80px; padding-bottom: 40px; }
+/* ---------- Komponen bersama (dipakai semua halaman) ---------- */
+.card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; min-width: 0; animation: rise .5s both; }
+.card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.card h2 { font-size: 1.32rem; font-weight: 700; letter-spacing: -.015em; color: var(--green); line-height: 1.25; }
+.card__sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.card__note { font-size: .76rem; color: var(--muted); margin-top: 6px; }
+.tag { display: inline-block; background: #ece9dc; color: #34453f; font-size: .7rem; font-weight: 700; padding: 6px 14px; border-radius: 99px; white-space: nowrap; }
+.ico-box { width: 40px; height: 40px; border-radius: 12px; background: #eaefe5; color: var(--green); display: grid; place-items: center; flex: none; }
+.ico-box svg { width: 19px; height: 19px; }
 
-/* filter */
-.filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.fsel { background: #fff; border: 1px solid #e6dcc8; border-radius: 14px; padding: 12px 16px 8px; display: flex; flex-direction: column; box-shadow: 0 10px 26px rgba(16,48,42,.1); transition: border-color .2s; }
-.fsel:focus-within { border-color: var(--orange); }
-.fsel span { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--orange-dark); }
-.fsel select { appearance: none; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .95rem; color: var(--green); padding: 4px 22px 4px 0; width: 100%; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2310302a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 2px center; }
-.fsel select:focus { outline: none; }
+.pill { display: inline-block; font-size: .7rem; font-weight: 700; padding: 5px 13px; border-radius: 99px; white-space: nowrap; }
+.pill--terpakai, .pill--dipanggil { background: #fde0d0; color: #b04a17; }
+.pill--kosong, .pill--terjadwal { background: #d8f0dc; color: #1c6b36; }
+.pill--menunggu { background: #ece9dc; color: #4b5a54; }
 
-/* kpi */
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 18px; }
-.kpi { position: relative; background: #fff; border: 1px solid #e6dcc8; border-radius: 18px; padding: 22px; overflow: hidden; animation: rise .6s both; }
-.kpi:nth-child(2) { animation-delay: .07s; } .kpi:nth-child(3) { animation-delay: .14s; } .kpi:nth-child(4) { animation-delay: .21s; }
-.kpi::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--k, var(--green)); }
-.kpi .ico { width: 26px; height: 26px; color: var(--k, var(--green)); margin-bottom: 10px; }
-.kpi__label { font-size: .88rem; color: var(--muted); }
-.kpi__num { font-size: clamp(1.9rem, 3.4vw, 2.5rem); font-weight: 700; letter-spacing: -.03em; color: var(--green); line-height: 1.15; margin: 4px 0; font-variant-numeric: tabular-nums; }
-.kpi__sub { font-size: .8rem; color: var(--muted); margin-bottom: 10px; }
-.kpi--main { background: var(--green); border-color: var(--green); --k: var(--orange); }
-.kpi--main .kpi__label, .kpi--main .kpi__sub { color: #b9c9c1; }
-.kpi--main .kpi__num { color: #fff; }
-.kpi--aqua { --k: #1fa8c4; } .kpi--orange { --k: var(--orange); } .kpi--sand { --k: #c9a24a; }
-.trend { display: inline-block; font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
-.trend--good { background: #d8f0dc; color: #1c6b36; }
-.trend--bad { background: #fde0d0; color: #b04a17; }
-.trend--flat { background: #eee7d6; color: var(--muted); }
-
-/* kartu */
-.row { display: grid; gap: 20px; margin-top: 20px; }
-.row--2-1 { grid-template-columns: 2fr 1fr; }
-.card { position: relative; background: #fff; border: 1px solid #e6dcc8; border-radius: 20px; padding: 28px; overflow: hidden; }
-.row + .card, .card + .row { margin-top: 20px; }
-.card h2 { font-size: 1.5rem; color: var(--green); }
-.card__sub { font-size: .84rem; color: var(--muted); margin: 4px 0 22px; }
-.card__note { font-size: .74rem; color: var(--muted); margin-top: 18px; }
-.card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
-
-/* grafik jam */
-.chart { display: grid; grid-template-columns: 40px 1fr; gap: 8px; }
-.chart__y { display: flex; flex-direction: column; justify-content: space-between; height: 220px; font-size: .68rem; color: var(--muted); }
-.chart__plot { position: relative; padding-bottom: 28px; }
-.gl { position: absolute; left: 0; right: 0; height: 1px; background: #ebe3d2; }
-.gl--100 { top: 0; } .gl--50 { top: 110px; } .gl--0 { top: 220px; }
-.bars { position: relative; display: flex; gap: 8px; height: 220px; align-items: stretch; }
-.bar { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.bar__track { position: relative; height: 220px; }
-.bar__fill { position: absolute; left: 12%; right: 12%; bottom: 0; background: var(--green); border-radius: 8px 8px 2px 2px; transition: height .7s cubic-bezier(.2,.7,.2,1), background .2s; }
-.bar:hover .bar__fill { background: #1f5a4d; }
-.bar--peak .bar__fill, .bar--peak:hover .bar__fill { background: linear-gradient(to top, var(--orange-dark), var(--orange)); }
-.bar__v { position: absolute; left: 0; right: 0; text-align: center; font-size: .68rem; font-weight: 700; color: var(--green); transition: bottom .7s cubic-bezier(.2,.7,.2,1); }
-.bar em { margin-top: 10px; font-style: normal; font-size: .68rem; color: var(--muted); text-align: center; }
-
-/* per meja */
-.tlist { display: grid; gap: 20px; }
-.trow__head { display: flex; justify-content: space-between; font-size: .95rem; margin-bottom: 8px; color: var(--green); }
-.trow__track { height: 9px; border-radius: 99px; background: #ebe6d9; overflow: hidden; }
-.trow__track i { display: block; height: 100%; border-radius: 99px; background: var(--green); transition: width .7s cubic-bezier(.2,.7,.2,1); }
-.trow__track i.is-top { background: linear-gradient(90deg, var(--orange-dark), var(--orange)); }
-.trow.is-dim { opacity: .45; }
-.donut { display: flex; align-items: center; gap: 18px; margin-top: 26px; padding-top: 22px; border-top: 1px dashed #ddd2bb; }
-.donut__ring { flex: none; position: relative; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; transition: background .5s; }
-.donut__ring::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: #fff; }
-.donut__ring span { position: relative; font-weight: 700; font-size: .95rem; color: var(--green); }
-.donut ul { display: grid; gap: 6px; font-size: .78rem; color: var(--muted); }
-.donut li { display: flex; align-items: center; gap: 8px; }
-.donut li i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-
-/* heatmap */
-.legend { display: flex; align-items: center; gap: 5px; font-size: .72rem; color: var(--muted); }
-.legend i, .heat__c { display: block; border-radius: 5px; }
-.legend i { width: 20px; height: 14px; }
-.h0 { background: #eee8d9; } .h1 { background: #f9d9c3; } .h2 { background: #f4a373; } .h3 { background: #e0612a; }
-.heat__scroll { overflow-x: auto; margin-top: 18px; padding-bottom: 6px; }
-.heat { display: grid; gap: 4px; min-width: 560px; align-items: center; }
-.heat__h { font-size: .66rem; font-weight: 500; text-align: center; color: var(--muted); }
-.heat__d { font-size: .72rem; color: var(--muted); white-space: nowrap; }
-.heat__c { height: 24px; transition: transform .15s; }
-.heat__c:hover { transform: scale(1.18); position: relative; z-index: 1; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
-
-/* suara pelanggan */
-.sent { display: flex; gap: 4px; height: 12px; }
-.sent i { background: var(--green); border-radius: 99px 0 0 99px; transition: width .6s; }
-.sent i.neg { flex: 1; background: var(--orange); border-radius: 0 99px 99px 0; }
-.sent__labels { display: flex; justify-content: space-between; margin: 12px 0 16px; font-size: .9rem; color: var(--green); }
-.sent__labels .neg { color: #9a3d10; }
-.tema { font-size: .84rem; color: var(--muted); padding-bottom: 16px; }
-.tema b { color: var(--green); }
-.tabs { display: flex; gap: 8px; margin-bottom: 6px; }
-.tabs button { font: inherit; font-size: .8rem; font-weight: 700; padding: 7px 16px; border-radius: 99px; border: 1.5px solid #ddd2bb; background: transparent; color: var(--green); cursor: pointer; transition: all .2s; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.tabs button { font-size: .78rem; font-weight: 700; padding: 7px 16px; border-radius: 99px; border: 1.5px solid #ddd2bb; background: transparent; color: var(--green); transition: all .2s; }
 .tabs button:hover { border-color: var(--green); }
 .tabs button.on { background: var(--green); border-color: var(--green); color: #fff; }
-.quotes li { display: grid; grid-template-columns: 200px 1fr; gap: 20px; padding: 18px 0; border-top: 1px solid #ebe3d2; animation: rise .35s both; }
-.quotes li:first-child { margin-top: 10px; }
-.qtag { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.qtag--positif { color: var(--green); }
-.qtag--negatif { color: #9a3d10; }
-.quotes p { font-size: .94rem; }
 
-/* prediksi */
-.card--dark { background: linear-gradient(165deg, #15403a, var(--green) 60%, var(--green-deep)); border-color: var(--green); color: #fff; }
-.card--dark h2 { color: #fff; }
-.card--dark .card__sub { color: #aabbb3; }
-.ball--c1 { right: -10px; top: -10px; --r: 10deg; }
-.pred { display: flex; gap: 12px; align-items: flex-end; height: 190px; }
-.pred__col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
-.pred__col span { font-size: .75rem; color: #cfdad4; }
-.pred__col i { display: block; width: 100%; max-width: 44px; background: #8fa88a; border-radius: 6px; transition: height .6s; }
-.pred__col.is-peak i { background: linear-gradient(to top, var(--orange-dark), var(--orange)); box-shadow: 0 8px 20px rgba(238,122,66,.35); }
-.pred__col.is-peak span { color: var(--orange); font-weight: 700; }
-.pred__col em { font-style: normal; font-size: .72rem; color: #9fb5ab; margin-top: 4px; }
-.pred__top { font-weight: 700; margin-top: 22px; }
-.pred__note { font-size: .78rem; color: #aabbb3; margin-top: 10px; }
+.tbl { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .88rem; }
+.tbl th { text-align: left; font-size: .76rem; font-weight: 700; color: #34453f; padding: 8px 12px 12px 0; }
+.tbl td { padding: 14px 12px 14px 0; border-top: 1px solid #ebe5d6; }
+.tbl td:first-child { font-weight: 700; color: var(--green); }
+.tbl tr:last-child td { padding-bottom: 6px; }
+.empty { text-align: center; color: var(--muted); font-size: .88rem; padding: 26px 0 10px; }
 
-.adm__note { font-size: .84rem; color: var(--muted); margin-top: 22px; }
-.adm__note + .adm__note { margin-top: 10px; }
-.afoot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 34px; padding-top: 22px; border-top: 1px solid #ddd2bb; font-size: .76rem; color: var(--muted); }
-.afoot span:last-child { font-weight: 700; letter-spacing: .04em; font-size: .68rem; }
+.foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .74rem; color: var(--muted); margin-top: auto; padding-top: 4px; }
+.foot b { font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: #34453f; }
 
-/* ---------- RESPONSIVE ---------- */
-@media (max-width: 1000px) {
-  .kpis, .filters { grid-template-columns: repeat(2, 1fr); }
-  .row--2-1 { grid-template-columns: 1fr; }
-  .quotes li { grid-template-columns: 1fr; gap: 6px; }
-  .ball--h2 { display: none; }
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .adm { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; top: 0; left: 0; bottom: 0; width: min(280px, 84vw); transform: translateX(-102%); visibility: hidden; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s; }
+  .side.is-open { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s; box-shadow: 20px 0 50px rgba(0,0,0,.25); }
+  .scrim { display: block; position: fixed; inset: 0; background: rgba(10,33,29,.5); z-index: 35; animation: slidein .2s ease; }
+  .mbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30; margin: -26px -26px 0; padding: 12px 20px; background: var(--green); color: #fff; }
+  .mbar .brand { padding: 0; }
+  .mbar .brand b { font-size: 1.9rem; }
+  .mbar .brand small { margin-top: 5px; }
+  .burger { width: 46px; height: 46px; border-radius: 12px; border: 0; background: rgba(255,255,255,.1); display: grid; place-items: center; color: #fff; }
+  .burger svg { width: 22px; height: 22px; }
+  .top__tools { width: 100%; }
+  .search { flex: 1; width: auto; }
 }
-@media (max-width: 720px) {
-  .anav__in { gap: 14px; height: 68px; }
-  .anav__label { display: none; }
-  .anav__right { gap: 14px; }
-  .anav__out { padding: 10px 18px; }
-  .ahero { border-radius: 0 0 28px 28px; padding: 34px 0 110px; }
-  .ball--h1 { width: 60px; height: 60px; right: 4%; bottom: 40px; }
-  .abody { margin-top: -72px; }
-  .card { padding: 22px 16px; }
-  .chart { grid-template-columns: 32px 1fr; }
-  .bars { gap: 4px; }
-  .bar__v { font-size: .58rem; }
-  .bar em { font-size: .58rem; }
-  .bar:nth-child(even) em { visibility: hidden; }
-  .afoot { flex-direction: column; }
+
+@media (max-width: 760px) {
+  .main { padding: 22px 16px 20px; gap: 16px; }
+  .mbar { margin: -22px -16px 0; padding: 12px 16px; }
+  .card { padding: 20px 18px; border-radius: 20px; }
+  .me { padding: 5px; }
+  .me > div:last-child { display: none; }
+
+  .tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tbl, .tbl tbody { display: block; }
+  .tbl tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 0; border-top: 1px solid #ebe5d6; }
+  .tbl tr:first-child { border-top: 0; }
+  .tbl td { display: block; padding: 0; border: 0; font-size: .86rem; }
+  .tbl td:nth-child(1) { grid-column: 1; grid-row: 1; font-size: .96rem; }
+  .tbl td:nth-child(5) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .tbl td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .tbl td:nth-child(3), .tbl td:nth-child(4) { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
+  .tbl td:nth-child(3)::before { content: "Meja: "; }
+  .tbl td:nth-child(4)::before { content: "Durasi / jadwal: "; }
+  .tbl tr:last-child td:last-child { padding-bottom: 0; }
 }
-@media (max-width: 520px) {
-  .kpis, .filters { grid-template-columns: 1fr; }
-  .chips li { flex: 1 1 100%; }
-  .anav__site { display: none; }
+
+@media (max-width: 420px) {
+  .top h1 { font-size: 2rem; }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .ball, .kpi, .quotes li { animation: none; }
-  .bar__fill, .bar__v, .trow__track i, .pred__col i, .donut__ring, .sent i { transition: none; }
+  .card, .pop, .scrim { animation: none; }
+  .side, .nav-btn { transition: none; }
 }
-
 `;
 
-function hideBroken(e) {
-  e.currentTarget.style.visibility = "hidden";
-}
-
-/* ============================================================
-   GAMBAR (opsional): simpan di  frontend/public/images/admin/
-   dashboard-banner.jpg  -> foto suasana Tera di banner atas
-   Kalau belum ada, banner tampil gradien hijau.
-   ============================================================ */
-const IMG = { banner: "/images/admin/dashboard-banner.jpg" };
-
-/* ============================================================
-   DATA CONTOH (dibuat otomatis, bukan data asli)
-   Nanti ganti dengan data dari API Express, contoh:
-   fetch("http://localhost:5000/api/analitik?periode=7").then(r => r.json())
-   ============================================================ */
-const HOURS = Array.from({ length: 14 }, (_, i) => 10 + i); // 10.00 - 23.00
-const CURVE = [.30, .34, .42, .48, .52, .58, .62, .70, .78, .86, .92, .90, .82, .65];
-const TABLE_W = [1.06, .94, .8];
-const TABLE_NAMES = ["Meja 01", "Meja 02", "Meja 03"];
-const NDAYS = 56;
-
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function buildDays() {
-  const end = new Date();
-  end.setHours(0, 0, 0, 0);
-  end.setDate(end.getDate() - 1);
-  const out = [];
-  for (let i = NDAYS - 1; i >= 0; i--) {
-    const d = new Date(end);
-    d.setDate(end.getDate() - i);
-    const dow = d.getDay();
-    const boost = dow === 0 || dow === 5 || dow === 6 ? 1.12 : 1;
-    const r = rng(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
-    const grid = TABLE_W.map((w) => HOURS.map((_, hi) => (r() < Math.min(0.97, CURVE[hi] * w * boost) ? 1 : 0)));
-    const late = TABLE_W.map(() => HOURS.map(() => r() < 0.12));
-    out.push({ date: d, dow, weekend: dow === 0 || dow === 6, grid, late });
-  }
-  return out;
-}
-const ALL_DAYS = buildDays();
-
-const FILTER_HARI = [["all", "Semua hari"], ["weekday", "Hari kerja (Sen–Jum)"], ["weekend", "Akhir pekan (Sab–Min)"]];
-const FILTER_WAKTU = [["all", "10.00–24.00"], ["siang", "Siang 10.00–18.00"], ["malam", "Malam 18.00–24.00"]];
-
-function analyze(days, f) {
-  const hrs = HOURS.map((_, i) => i).filter((i) => f.waktu === "all" || (f.waktu === "siang" ? HOURS[i] < 18 : HOURS[i] >= 18));
-  const tIdx = f.meja === 0 ? [0, 1, 2] : [f.meja - 1];
-  const use = days.filter((d) => f.hari === "all" || (f.hari === "weekend" ? d.weekend : !d.weekend));
-  let used = 0, sessions = 0, late = 0, siang = 0, malam = 0;
-  const hourSum = hrs.map(() => 0);
-  const perTable = [0, 0, 0];
-  use.forEach((d) => {
-    [0, 1, 2].forEach((t) => {
-      let prev = 0;
-      hrs.forEach((hi, k) => {
-        const v = d.grid[t][hi];
-        if (v) perTable[t] += 1;
-        if (tIdx.includes(t) && v) {
-          used += 1;
-          hourSum[k] += 1;
-          if (HOURS[hi] < 18) siang += 1; else malam += 1;
-          if (!prev) { sessions += 1; if (d.late[t][hi]) late += 1; }
-        }
-        prev = v;
-      });
-    });
-  });
-  const avail = use.length * tIdx.length * hrs.length;
-  return {
-    days: use, hrs, tIdx, used, sessions, late, avail, siang, malam, perTable,
-    perTableCap: use.length * hrs.length,
-    rate: avail ? (used / avail) * 100 : 0,
-    avgMin: sessions ? (used * 60) / sessions : 0,
-    latePct: sessions ? (late / sessions) * 100 : 0,
-    hourly: hrs.map((_, k) => (use.length ? (hourSum[k] / (use.length * tIdx.length)) * 100 : 0)),
-  };
-}
-
-const SUARA = {
-  positif: 24,
-  negatif: 6,
-  tema: [["Pelayanan", 12], ["Menu", 10], ["Fasilitas", 8]],
-  kutipan: [
-    { tipe: "positif", tema: "Menu", teks: "Minumannya enak, pilihan menunya banyak." },
-    { tipe: "negatif", tema: "Pelayanan", teks: "Informasi antrean perlu lebih mudah dipantau." },
-    { tipe: "positif", tema: "Fasilitas", teks: "Tempatnya nyaman untuk kumpul bersama." },
-    { tipe: "positif", tema: "Pelayanan", teks: "Stafnya ramah dan cepat memanggil giliran." },
-    { tipe: "negatif", tema: "Fasilitas", teks: "Di jam ramai, tempat duduk terasa kurang." },
-    { tipe: "positif", tema: "Menu", teks: "Snack-nya cocok dimakan sambil main." },
-  ],
+/* ---------------- Ikon (juga dipakai halaman lain) ---------------- */
+const ICONS = {
+  grid: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>,
+  calendar: <><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10.5h16M9 3.5v4M15 3.5v4" /></>,
+  book: <><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 8.5h6M9 12h6M9 15.5h3.5" /></>,
+  out: <><path d="M9 4.5H6.5A2 2 0 0 0 4.5 6.5v11a2 2 0 0 0 2 2H9" /><path d="M14 8l4 4-4 4M18 12H9.5" /></>,
+  search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></>,
+  user: <><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4" /></>,
+  bell: <><path d="M6 17.5V11a6 6 0 1 1 12 0v6.5l1.5 1.5h-15L6 17.5z" /><path d="M10 21h4" /></>,
+  table: <><rect x="3.5" y="6" width="17" height="12" rx="2.5" /><circle cx="12" cy="12" r="2.4" /></>,
+  list: <><path d="M9 7h10M9 12h10M9 17h10" /><circle cx="5" cy="7" r=".9" /><circle cx="5" cy="12" r=".9" /><circle cx="5" cy="17" r=".9" /></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 };
-
-/* ---------------- HELPER ---------------- */
-const pad = (n) => String(n).padStart(2, "0");
-const jam = (h) => `${pad(h)}.00`;
-const fmt = (n, d = 0) => n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
-const tglPendek = (d) => d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
-function rangeLabel(days) {
-  if (!days.length) return "-";
-  const a = days[0].date, b = days[days.length - 1].date;
-  const m = (d) => d.toLocaleDateString("id-ID", { month: "short" });
-  return a.getMonth() === b.getMonth()
-    ? `${a.getDate()}–${b.getDate()} ${m(b)} ${b.getFullYear()}`
-    : `${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)} ${b.getFullYear()}`;
+export function Icon({ name }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  );
 }
 
-/* angka yang menghitung naik/turun dengan halus */
-function useCount(target, dur = 700) {
-  const [v, setV] = useState(target);
-  const last = useRef(target);
+/* ---------------- KERANGKA ---------------- */
+export function AdminLayout({ judul, q = "", setQ, placeholder = "Cari kode atau meja", notif = [], children }) {
+  const [drawer, setDrawer] = useState(false);
+  const [open, setOpen] = useState(false);
+  const bellRef = useRef(null);
+  const { pathname } = useLocation();
+
+  const tanggal = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+  function keluar() {
+    localStorage.removeItem("tera_admin");
+    window.location.href = "/login";
+  }
+
+  /* pindah halaman: tutup menu geser + notifikasi, kembali ke atas */
   useEffect(() => {
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const from = last.current;
-    if (reduce || from === target) { setV(target); last.current = target; return undefined; }
-    let raf;
-    const t0 = performance.now();
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
-      const val = from + (target - from) * (1 - Math.pow(1 - k, 3));
-      last.current = val;
-      setV(val);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, dur]);
-  return v;
-}
-function Num({ value, d = 0, suffix = "" }) {
-  const v = useCount(value);
-  return <>{fmt(v, d)}{suffix}</>;
-}
+    setDrawer(false);
+    setOpen(false);
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
-function Icon({ name }) {
-  const P = {
-    sesi: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
-    waktu: <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>,
-    gauge: <><path d="M4 17a8 8 0 1 1 16 0" /><path d="M12 17l4-6" /></>,
-    late: <><circle cx="12" cy="13" r="7" /><path d="M12 9v4M9 3h6" /></>,
-  };
-  return <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[name]}</svg>;
-}
+  /* Esc menutup; klik di luar menutup notifikasi */
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") { setDrawer(false); setOpen(false); } };
+    const onDown = (e) => { if (bellRef.current && !bellRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
+  }, []);
 
-function Trend({ cur, prev, mode = "pct", goodUp = true }) {
-  if (!prev) return null;
-  const diff = mode === "pct" ? ((cur - prev) / prev) * 100 : cur - prev;
-  if (!isFinite(diff) || Math.abs(diff) < 0.05) return <span className="trend trend--flat">• stabil</span>;
-  const up = diff > 0;
-  const good = up === goodUp;
-  return (
-    <span className={`trend ${good ? "trend--good" : "trend--bad"}`}>
-      {up ? "▲" : "▼"} {fmt(Math.abs(diff), mode === "pct" ? 0 : 1)}{mode === "pct" ? "%" : " poin"}
-    </span>
-  );
-}
-
-function Ball({ n, color, size = 56, className = "" }) {
-  return (
-    <span className={`ball ${className}`} style={{ "--c": color, "--s": `${size}px` }} aria-hidden="true"><b>{n}</b></span>
-  );
-}
-
-/* ---------------- HALAMAN DASHBOARD ---------------- */
-function Dashboard() {
-  const [periode, setPeriode] = useState(7);
-  const [hari, setHari] = useState("all");
-  const [meja, setMeja] = useState(0);
-  const [waktu, setWaktu] = useState("all");
-  const [tab, setTab] = useState("semua");
-
-  const f = { hari, meja, waktu };
-  const curDays = ALL_DAYS.slice(-periode);
-  const prevDays = ALL_DAYS.slice(-periode * 2, -periode);
-  const A = useMemo(() => analyze(curDays, f), [periode, hari, meja, waktu]); // eslint-disable-line
-  const B = useMemo(() => analyze(prevDays, f), [periode, hari, meja, waktu]); // eslint-disable-line
-
-  /* ringkasan */
-  const peakIdx = A.hourly.length ? A.hourly.indexOf(Math.max(...A.hourly)) : -1;
-  const peakHour = peakIdx >= 0 ? HOURS[A.hrs[peakIdx]] : null;
-  const favT = A.perTable.indexOf(Math.max(...A.perTable));
-  const maxTable = Math.max(...A.perTable, 1);
-
-  /* heatmap: maksimal 14 hari terakhir */
-  const heatDays = A.days.slice(-14);
-  const heat = heatDays.map((d) => ({
-    d,
-    cells: A.hrs.map((hi) => A.tIdx.reduce((s, t) => s + d.grid[t][hi], 0)),
-  }));
-
-  /* prediksi besok: rata-rata hari yang sama di data */
-  const besok = new Date();
-  besok.setDate(besok.getDate() + 1);
-  const sama = ALL_DAYS.filter((d) => d.dow === besok.getDay());
-  const prediksi = [18, 19, 20, 21, 22].map((h) => {
-    const hi = HOURS.indexOf(h);
-    const avg = sama.reduce((s, d) => s + d.grid[0][hi] + d.grid[1][hi] + d.grid[2][hi], 0) / (sama.length || 1);
-    return { h, n: Math.min(3, Math.round(avg)) };
-  });
-  const maxN = Math.max(...prediksi.map((p) => p.n));
-  const ramai = prediksi.filter((p) => p.n === maxN);
-  const ramaiLabel = ramai.length > 1 ? `${jam(ramai[0].h)}–${jam(ramai[ramai.length - 1].h)}` : jam(ramai[0].h);
-
-  const sP = A.siang + A.malam ? (A.siang / (A.siang + A.malam)) * 100 : 50;
-  const kutipan = SUARA.kutipan.filter((k) => tab === "semua" || k.tipe === tab);
-  const totalSuara = SUARA.positif + SUARA.negatif;
-  const pPos = (SUARA.positif / totalSuara) * 100;
+  /* kunci scroll halaman saat menu geser terbuka di HP */
+  useEffect(() => {
+    document.body.style.overflow = drawer ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [drawer]);
 
   return (
     <>
-      <style>{css}</style>
+      <style>{layoutCss}</style>
+      <div className="adm">
+        {/* ===== SIDEBAR ===== */}
+        <aside className={`side ${drawer ? "is-open" : ""}`} aria-label="Menu admin">
+          <Link to="/dashboard" className="brand"><b>tera</b><small>Cafe &amp; Billiard</small></Link>
+          <p className="side__label">Operasional</p>
+          <nav className="side__nav">
+            {NAV.map((n) =>
+              n.ready ? (
+                <NavLink key={n.to} to={n.to} end={n.end} className="nav-btn">
+                  <Icon name={n.icon} />{n.label}
+                </NavLink>
+              ) : (
+                <span key={n.to} className="nav-btn" role="link" aria-disabled="true" title="Halaman ini segera hadir">
+                  <Icon name={n.icon} />{n.label}<em className="nav-soon">Segera</em>
+                </span>
+              )
+            )}
+          </nav>
+          <div className="side__out">
+            <button type="button" className="nav-btn" onClick={keluar}><Icon name="out" />Keluar</button>
+          </div>
+        </aside>
+        {drawer && <div className="scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
 
-      {/* ===== NAV ADMIN ===== */}
-      <header className="anav">
-        <div className="container anav__in">
-          <a href="/admin" className="logo">tera<small>Cafe & Billiard</small></a>
-          <span className="anav__label">Analitik / Owner</span>
-          <div className="anav__right">
-            <a href="/" className="anav__site">Lihat website ↗</a>
-            <button
-              type="button"
-              className="anav__out"
-              onClick={() => {
-  localStorage.removeItem("tera_admin");
-  window.location.href = "/login";
-}}
-            >
-              Keluar
+        {/* ===== KONTEN ===== */}
+        <main className="main">
+          <div className="mbar">
+            <Link to="/dashboard" className="brand"><b>tera</b><small>Cafe &amp; Billiard</small></Link>
+            <button type="button" className="burger" onClick={() => setDrawer(true)} aria-label="Buka menu" aria-expanded={drawer}>
+              <Icon name="menu" />
             </button>
           </div>
-        </div>
-      </header>
 
-      <main className="adm">
-        {/* ===== BANNER ===== */}
-        <section className="ahero">
-          <div className="ahero__bg"><img src={IMG.banner} alt="" onError={hideBroken} /></div>
-          <Ball n="8" color="#14181a" size={84} className="ball--h1" />
-          <Ball n="5" color="#ee7a42" size={54} className="ball--h2" />
-          <div className="container ahero__in">
-            <div className="ahero__top">
-              <div>
-                <p className="eyebrow">Ringkasan bisnis</p>
-                <h1>Kenali ritme Tera.</h1>
-                <p className="ahero__sub">Pantau jam ramai, pemakaian meja, dan suara pelanggan dalam satu layar.</p>
-              </div>
-              <span className="demo-pill">Ilustrasi • bukan data aktual</span>
+          <header className="top">
+            <div>
+              <p className="eyebrow">Area admin</p>
+              <h1>{judul}</h1>
+              <p className="top__date">{tanggal} · 14.00 WIB</p>
             </div>
-            <ul className="chips">
-              <li><span>Jam tersibuk</span><b>{peakHour !== null ? `${jam(peakHour)} (${fmt(Math.max(...A.hourly))}%)` : "-"}</b></li>
-              <li><span>Meja terfavorit</span><b>{A.used ? `${TABLE_NAMES[favT]} (${A.perTable[favT]} jam)` : "-"}</b></li>
-              <li><span>Prediksi ramai besok</span><b>{ramaiLabel}</b></li>
-            </ul>
+            <div className="top__tools">
+              {setQ && (
+                <label className="search">
+                  <Icon name="search" />
+                  <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+                </label>
+              )}
+              <div className="me">
+                <span className="me__av"><Icon name="user" /></span>
+                <div><b>Admin</b><small>Tim Tera</small></div>
+              </div>
+              <div className="bell-wrap" ref={bellRef}>
+                <button type="button" className="bell" aria-label="Notifikasi" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+                  <Icon name="bell" />{notif.length > 0 && <i />}
+                </button>
+                {open && (
+                  <section className="pop" role="dialog" aria-label="Notifikasi">
+                    <h2>Notifikasi</h2>
+                    {notif.length === 0 ? (
+                      <p className="card__sub">Belum ada notifikasi.</p>
+                    ) : (
+                      <ul>{notif.map((n, i) => <li key={i}>{n.judul}{n.sub && <small>{n.sub}</small>}</li>)}</ul>
+                    )}
+                  </section>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {children}
+
+          <footer className="foot">
+            <span>© {new Date().getFullYear()} Tera Cafe &amp; Billiard · Magetan</span>
+            <b>Data contoh · Bukan operasional langsung</b>
+          </footer>
+        </main>
+      </div>
+    </>
+  );
+}
+
+/* ############################################################
+   BAGIAN 2 — HALAMAN RINGKASAN
+   ############################################################ */
+/* ---------------- CSS khusus Ringkasan ---------------- */
+const css = `
+/* ---------- KPI ---------- */
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.kpi { padding: 22px 24px; }
+.kpi:nth-child(2) { animation-delay: .06s; } .kpi:nth-child(3) { animation-delay: .12s; }
+.kpi__top { display: flex; align-items: center; gap: 14px; }
+.kpi__top b { font-size: 1rem; color: var(--green); }
+.kpi__row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.kpi__num { font-size: 2.5rem; font-weight: 700; letter-spacing: -.03em; color: var(--green); line-height: 1.05; font-variant-numeric: tabular-nums; }
+
+/* ---------- Grafik + status ---------- */
+.grid2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; }
+.chart { position: relative; margin-top: 8px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+.dot { cursor: pointer; transition: r .15s; }
+.hit { fill: transparent; cursor: pointer; outline: none; }
+.hit:focus-visible { stroke: var(--aqua); stroke-width: 3; }
+.tip { position: absolute; background: var(--green); color: #fff; font-size: .74rem; font-weight: 700; padding: 6px 11px; border-radius: 9px; white-space: nowrap; pointer-events: none; transform: translate(-50%, -100%); box-shadow: 0 8px 18px rgba(16,48,42,.3); }
+.tip--end { transform: translate(-100%, -100%); }
+
+.tlist { display: grid; gap: 10px; margin-top: 16px; }
+.trow { display: flex; align-items: center; gap: 12px; background: #f1efe4; border-radius: 14px; padding: 11px 14px 11px 11px; }
+.trow .ico-box { background: #fff; width: 38px; height: 38px; border-radius: 10px; }
+.trow div:nth-child(2) { flex: 1; min-width: 0; }
+.trow b { display: block; font-size: .92rem; color: var(--green); line-height: 1.25; }
+.trow small { display: block; font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.called { margin-top: 12px; background: #fbe4d3; border-radius: 14px; padding: 14px 16px; }
+.called span { font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #8d5030; }
+.called b { display: block; font-size: 1.08rem; color: var(--green); margin-top: 3px; }
+.called small { font-size: .76rem; color: #6f5a4c; }
+
+@media (max-width: 1180px) {
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .tlist { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .called { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kpi { padding: 18px 20px; }
+  .kpi__num { font-size: 2.2rem; }
+  .tlist { grid-template-columns: minmax(0, 1fr); }
+}
+`;
+
+/* ============================================================
+   DATA CONTOH (bukan data asli). Nanti ganti dengan data dari API.
+   ============================================================ */
+const JAM_DATA = [[10, 36], [12, 48], [14, 54], [16, 62], [18, 78], [20, 92], [22, 88], [23, 72]];
+
+const MEJA = [
+  { id: 1, nama: "Meja 01", status: "terpakai", info: "Sesi 13.00–15.00" },
+  { id: 2, nama: "Meja 02", status: "kosong", info: "Siap konfirmasi A001" },
+  { id: 3, nama: "Meja 03", status: "terpakai", info: "Sesi 14.00–15.30" },
+];
+
+const ANTREAN = [
+  { kode: "A001", nama: "Pemain demo 01", meja: "Meja 02", durasi: "1 jam", status: "dipanggil", batas: "14.10" },
+  { kode: "A002", nama: "Pemain demo 02", meja: "Bebas", durasi: "1 jam", status: "menunggu" },
+  { kode: "A003", nama: "Pemain demo 03", meja: "Bebas", durasi: "1 jam", status: "menunggu" },
+  { kode: "B014", nama: "Booking demo", meja: "Meja 01", durasi: "15.00–16.00", status: "terjadwal", mulai: "15.00" },
+];
+
+const STATUS_LABEL = { terpakai: "Terpakai", kosong: "Kosong", dipanggil: "Dipanggil", menunggu: "Menunggu", terjadwal: "Terjadwal" };
+const pad = (n) => String(n).padStart(2, "0");
+const jam = (h) => `${pad(h)}.00`;
+
+function rentang7Hari() {
+  const b = new Date();
+  const a = new Date(b);
+  a.setDate(b.getDate() - 6);
+  const bln = (d) => d.toLocaleDateString("id-ID", { month: "short" });
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()}–${b.getDate()} ${bln(b)} ${b.getFullYear()}`
+    : `${a.getDate()} ${bln(a)} – ${b.getDate()} ${bln(b)} ${b.getFullYear()}`;
+}
+
+/* ---------------- Grafik garis halus ---------------- */
+/* Interpolasi monoton (tidak "melambung" melewati data) -> kurva Bezier */
+function smooth(p) {
+  const n = p.length;
+  const dx = [], s = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1].x - p[i].x; s[i] = (p[i + 1].y - p[i].y) / dx[i]; }
+  const t = [s[0]];
+  for (let i = 1; i < n - 1; i++) t[i] = s[i - 1] * s[i] <= 0 ? 0 : (s[i - 1] + s[i]) / 2;
+  t[n - 1] = s[n - 2];
+  for (let i = 0; i < n - 1; i++) {
+    if (s[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+    const a = t[i] / s[i], b = t[i + 1] / s[i], h = Math.hypot(a, b);
+    if (h > 3) { t[i] = (3 * a / h) * s[i]; t[i + 1] = (3 * b / h) * s[i]; }
+  }
+  let d = `M ${p[0].x} ${p[0].y}`;
+  for (let i = 0; i < n - 1; i++) {
+    const k = dx[i] / 3;
+    d += ` C ${p[i].x + k} ${p[i].y + t[i] * k}, ${p[i + 1].x - k} ${p[i + 1].y - t[i + 1] * k}, ${p[i + 1].x} ${p[i + 1].y}`;
+  }
+  return d;
+}
+
+function useWidth() {
+  const ref = useRef(null);
+  const [w, setW] = useState(640);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const set = () => setW(Math.max(240, Math.round(el.getBoundingClientRect().width)));
+    set();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(set);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", set);
+    return () => window.removeEventListener("resize", set);
+  }, []);
+  return [ref, w];
+}
+
+function HourChart({ data }) {
+  const [ref, w] = useWidth();
+  const [hi, setHi] = useState(null);
+  const H = 250, L = 42, R = 16, T = 16, B = 34;
+  const pw = w - L - R, ph = H - T - B;
+  const x0 = data[0][0], x1 = data[data.length - 1][0];
+  const X = (h) => L + ((h - x0) / (x1 - x0)) * pw;
+  const Y = (v) => T + (1 - v / 100) * ph;
+  const pts = data.map(([h, v]) => ({ x: X(h), y: Y(v), h, v }));
+  const line = smooth(pts);
+  const area = `${line} L ${pts[pts.length - 1].x} ${T + ph} L ${pts[0].x} ${T + ph} Z`;
+  const peak = data.reduce((b, d, i) => (d[1] > data[b][1] ? i : b), 0);
+  const labelPts = w < 460 ? pts.filter((_, i) => i % 2 === 0) : pts;
+  const act = hi !== null ? pts[hi] : null;
+
+  return (
+    <>
+      <div className="chart" ref={ref}>
+        <svg width={w} height={H} role="group" aria-label="Grafik pemakaian meja menurut jam">
+          <defs>
+            <linearGradient id="tAreaG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3d7a68" stopOpacity=".28" />
+              <stop offset="100%" stopColor="#3d7a68" stopOpacity=".02" />
+            </linearGradient>
+          </defs>
+          {[0, 25, 50, 75, 100].map((v) => (
+            <g key={v}>
+              <line x1={L} x2={w - R} y1={Y(v)} y2={Y(v)} stroke="#d9d3c0" strokeDasharray="3 5" />
+              <text x={L - 10} y={Y(v) + 4} textAnchor="end">{v}%</text>
+            </g>
+          ))}
+          <path d={area} fill="url(#tAreaG)" />
+          <path d={line} fill="none" stroke="#10302a" strokeWidth="2.6" strokeLinecap="round" />
+          {pts.map((p, i) => (
+            <g key={p.h}>
+              <circle className="dot" cx={p.x} cy={p.y} r={i === peak || i === hi ? 5.5 : 4} fill={i === peak ? "#10302a" : "#fff"} stroke="#10302a" strokeWidth="2" />
+              <circle
+                className="hit" cx={p.x} cy={p.y} r="16" tabIndex={0}
+                aria-label={`Pukul ${jam(p.h)}, keterisian ${p.v} persen`}
+                onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)}
+                onFocus={() => setHi(i)} onBlur={() => setHi(null)}
+                onClick={() => setHi(i === hi ? null : i)}
+              />
+            </g>
+          ))}
+          {labelPts.map((p) => (
+            <text key={p.h} x={p.x} y={H - 10} textAnchor="middle">{jam(p.h)}</text>
+          ))}
+        </svg>
+        {act && (
+          <span className={`tip ${act.x > w - 70 ? "tip--end" : ""}`} style={{ left: act.x, top: act.y - 12 }}>
+            {jam(act.h)} · {act.v}%
+          </span>
+        )}
+      </div>
+      <p className="card__note">Puncak periode contoh: {data[peak][1]}% pada pukul {jam(data[peak][0])}.</p>
+    </>
+  );
+}
+
+/* ---------------- Tabel antrean & booking ---------------- */
+function QueueTable({ rows }) {
+  if (!rows.length) return <p className="empty">Tidak ada data yang cocok.</p>;
+  return (
+    <table className="tbl">
+      <thead>
+        <tr><th>Kode</th><th>Nama panggilan</th><th>Meja</th><th>Durasi / jadwal</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.kode}>
+            <td>{r.link ? <Link to={r.link} style={{ textDecoration: "underline" }}>{r.kode}</Link> : r.kode}</td>
+            <td>{r.nama}</td>
+            <td>{r.meja}</td>
+            <td>{r.durasi}</td>
+            <td><span className={`pill pill--${r.status}`}>{STATUS_LABEL[r.status]}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/* ---------------- HALAMAN RINGKASAN ---------------- */
+function Dashboard() {
+  const [q, setQ] = useState("");
+  const rentang = useMemo(rentang7Hari, []);
+  const bookings = useBookings();
+
+  const terpakai = MEJA.filter((m) => m.status === "terpakai").length;
+  const dipanggil = ANTREAN.filter((a) => a.status === "dipanggil");
+  const menunggu = ANTREAN.filter((a) => a.status === "menunggu");
+  const antrean = dipanggil.length + menunggu.length;
+  const giliran = dipanggil[0];
+
+  /* data booking dari halaman Booking */
+  const booking = bookings
+    .filter((b) => b.tanggal === hariIni() && b.status === "terjadwal")
+    .sort((a, b) => a.mulai - b.mulai);
+  const berikut = booking.find((b) => b.mulai >= NOW_DEMO);
+  const barisBooking = booking.map((b) => ({
+    kode: b.kode, nama: b.nama, meja: namaMeja(b.meja),
+    durasi: `${jam(b.mulai)}–${jam(b.selesai)}`,
+    status: "terjadwal", link: `/dashboard/booking/${b.kode}`,
+  }));
+
+  const query = q.trim().toLowerCase();
+  const rows = [...ANTREAN.filter((a) => a.status !== "terjadwal"), ...barisBooking]
+    .filter((r) => !query || [r.kode, r.nama, r.meja].some((x) => x.toLowerCase().includes(query)));
+
+  const notif = [];
+  if (giliran) notif.push({ judul: `${giliran.kode} dipanggil ke ${giliran.meja}`, sub: `Batas hadir pukul ${giliran.batas} WIB` });
+  if (berikut) notif.push({ judul: `Booking ${berikut.kode} pukul ${jam(berikut.mulai)}`, sub: `${namaMeja(berikut.meja)} · ${berikut.nama}` });
+  notif.push({ judul: `${menunggu.length} pemain menunggu giliran`, sub: "Data contoh" });
+
+  return (
+    <AdminLayout judul="Selamat datang, tim Tera." q={q} setQ={setQ} placeholder="Cari kode atau meja" notif={notif}>
+      <style>{css}</style>
+
+      <section className="kpis" aria-label="Ringkasan hari ini">
+        <article className="card kpi">
+          <div className="kpi__top"><span className="ico-box"><Icon name="table" /></span><b>Meja terpakai</b></div>
+          <div className="kpi__row">
+            <p className="kpi__num">{terpakai} / {MEJA.length}</p>
+            <span className="tag">{MEJA.length - terpakai} meja tersedia</span>
           </div>
+        </article>
+        <article className="card kpi">
+          <div className="kpi__top"><span className="ico-box"><Icon name="list" /></span><b>Antrean aktif</b></div>
+          <div className="kpi__row">
+            <p className="kpi__num">{antrean}</p>
+            <span className="tag">{dipanggil.length} dipanggil · {menunggu.length} menunggu</span>
+          </div>
+        </article>
+        <article className="card kpi">
+          <div className="kpi__top"><span className="ico-box"><Icon name="calendar" /></span><b>Booking terjadwal</b></div>
+          <div className="kpi__row">
+            <p className="kpi__num">{booking.length}</p>
+            <span className="tag">{berikut ? `Berikutnya pukul ${jam(berikut.mulai)}` : "Belum ada"}</span>
+          </div>
+        </article>
+      </section>
+
+      <div className="grid2">
+        <section className="card">
+          <div className="card__head">
+            <div>
+              <h2>Pemakaian menurut jam</h2>
+              <p className="card__sub">Rata-rata keterisian meja</p>
+            </div>
+            <span className="tag">{rentang}</span>
+          </div>
+          <HourChart data={JAM_DATA} />
         </section>
 
-        <div className="container abody">
-          {/* ===== FILTER ===== */}
-          <div className="filters">
-            <label className="fsel">
-              <span>Periode</span>
-              <select value={periode} onChange={(e) => setPeriode(Number(e.target.value))}>
-                {[7, 14, 28].map((n) => (
-                  <option key={n} value={n}>{n} hari • {rangeLabel(ALL_DAYS.slice(-n))}</option>
-                ))}
-              </select>
-            </label>
-            <label className="fsel">
-              <span>Hari</span>
-              <select value={hari} onChange={(e) => setHari(e.target.value)}>
-                {FILTER_HARI.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-            </label>
-            <label className="fsel">
-              <span>Meja</span>
-              <select value={meja} onChange={(e) => setMeja(Number(e.target.value))}>
-                <option value={0}>Semua meja</option>
-                {TABLE_NAMES.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
-              </select>
-            </label>
-            <label className="fsel">
-              <span>Waktu</span>
-              <select value={waktu} onChange={(e) => setWaktu(e.target.value)}>
-                {FILTER_WAKTU.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-            </label>
+        <section className="card">
+          <div className="card__head">
+            <h2>Status meja</h2>
+            <span className="tag">14.00 WIB</span>
           </div>
-
-          {/* ===== KPI ===== */}
-          <div className="kpis">
-            <article className="kpi kpi--main">
-              <Icon name="sesi" />
-              <p className="kpi__label">Total sesi</p>
-              <p className="kpi__num"><Num value={A.sessions} /></p>
-              <p className="kpi__sub"><Num value={A.used} /> jam pemakaian</p>
-              <Trend cur={A.sessions} prev={B.sessions} />
-            </article>
-            <article className="kpi kpi--aqua">
-              <Icon name="waktu" />
-              <p className="kpi__label">Rata-rata bermain</p>
-              <p className="kpi__num"><Num value={A.avgMin} suffix=" menit" /></p>
-              <p className="kpi__sub">{A.used} jam ÷ {A.sessions} sesi</p>
-              <Trend cur={A.avgMin} prev={B.avgMin} />
-            </article>
-            <article className="kpi kpi--orange">
-              <Icon name="gauge" />
-              <p className="kpi__label">Tingkat pemakaian</p>
-              <p className="kpi__num"><Num value={A.rate} d={1} suffix="%" /></p>
-              <p className="kpi__sub">{A.used} dari {A.avail} jam tersedia</p>
-              <Trend cur={A.rate} prev={B.rate} mode="pt" />
-            </article>
-            <article className="kpi kpi--sand">
-              <Icon name="late" />
-              <p className="kpi__label">Terlambat &gt;10 menit</p>
-              <p className="kpi__num"><Num value={A.latePct} d={1} suffix="%" /></p>
-              <p className="kpi__sub">{A.late} dari {A.sessions} giliran</p>
-              <Trend cur={A.latePct} prev={B.latePct} mode="pt" goodUp={false} />
-            </article>
-          </div>
-
-          {/* ===== JAM + MEJA ===== */}
-          <div className="row row--2-1">
-            <section className="card">
-              <h2>Pemakaian menurut jam</h2>
-              <p className="card__sub">Rata-rata keterisian meja • {periode} hari terakhir</p>
-              <div className="chart">
-                <div className="chart__y"><span>100%</span><span>50%</span><span>0%</span></div>
-                <div className="chart__plot">
-                  <i className="gl gl--100" /><i className="gl gl--50" /><i className="gl gl--0" />
-                  <div className="bars">
-                    {A.hourly.map((v, k) => (
-                      <div key={HOURS[A.hrs[k]]} className={`bar ${k === peakIdx ? "bar--peak" : ""}`} title={`${jam(HOURS[A.hrs[k]])} • ${fmt(v)}%`}>
-                        <div className="bar__track">
-                          <span className="bar__v" style={{ bottom: `calc(${v}% + 6px)` }}>{fmt(v)}%</span>
-                          <i className="bar__fill" style={{ height: `${v}%` }} />
-                        </div>
-                        <em>{jam(HOURS[A.hrs[k]])}</em>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          <div className="tlist">
+            {MEJA.map((m) => (
+              <div className="trow" key={m.id}>
+                <span className="ico-box"><Icon name="table" /></span>
+                <div><b>{m.nama}</b><small>{m.info}</small></div>
+                <span className={`pill pill--${m.status}`}>{STATUS_LABEL[m.status]}</span>
               </div>
-              <p className="card__note">Data ilustratif untuk mengevaluasi tata letak, bukan hasil analisis operasional.</p>
-            </section>
-
-            <section className="card">
-              <h2>Pemakaian per meja</h2>
-              <p className="card__sub">Total {A.perTable.reduce((a, b) => a + b, 0)} jam • {rangeLabel(A.days)}</p>
-              <div className="tlist">
-                {TABLE_NAMES.map((n, i) => (
-                  <div key={n} className={`trow ${meja && meja - 1 !== i ? "is-dim" : ""}`}>
-                    <div className="trow__head"><b>{n}</b><span>{A.perTable[i]} jam</span></div>
-                    <div className="trow__track"><i className={i === favT ? "is-top" : ""} style={{ width: `${(A.perTable[i] / maxTable) * 100}%` }} /></div>
-                  </div>
-                ))}
-              </div>
-              <div className="donut">
-                <div className="donut__ring" style={{ background: `conic-gradient(var(--orange) 0 ${sP}%, var(--green) ${sP}% 100%)` }}>
-                  <span>{fmt(sP)}%</span>
-                </div>
-                <ul>
-                  <li><i style={{ background: "var(--orange)" }} />Siang (10.00–18.00) • {A.siang} jam</li>
-                  <li><i style={{ background: "var(--green)" }} />Malam (18.00–24.00) • {A.malam} jam</li>
-                </ul>
-              </div>
-            </section>
-          </div>
-
-          {/* ===== HEATMAP ===== */}
-          <section className="card">
-            <div className="card__head">
-              <div>
-                <h2>Peta kepadatan</h2>
-                <p className="card__sub">Berapa meja terpakai tiap jam • {heat.length} hari terakhir</p>
-              </div>
-              <div className="legend" aria-hidden="true">
-                <span>Sepi</span><i className="h0" /><i className="h1" /><i className="h2" /><i className="h3" /><span>Penuh</span>
-              </div>
-            </div>
-            {heat.length === 0 ? (
-              <p className="muted">Tidak ada data untuk filter ini.</p>
-            ) : (
-              <div className="heat__scroll">
-                <div className="heat" style={{ gridTemplateColumns: `64px repeat(${A.hrs.length}, minmax(26px, 1fr))` }}>
-                  <span />
-                  {A.hrs.map((hi) => <b key={hi} className="heat__h">{pad(HOURS[hi])}</b>)}
-                  {heat.map((row) => (
-                    <Fragment key={row.d.date.toISOString()}>
-                      <span className="heat__d">{row.d.date.toLocaleDateString("id-ID", { weekday: "short" })} {row.d.date.getDate()}</span>
-                      {row.cells.map((c, i) => (
-                        <i
-                          key={i}
-                          className={`heat__c h${Math.round((c / A.tIdx.length) * 3)}`}
-                          title={`${tglPendek(row.d.date)} • ${jam(HOURS[A.hrs[i]])} • ${c}/${A.tIdx.length} meja terpakai`}
-                        />
-                      ))}
-                    </Fragment>
-                  ))}
-                </div>
+            ))}
+            {giliran && (
+              <div className="called">
+                <span>Giliran dipanggil</span>
+                <b>{giliran.kode} · {giliran.meja}</b>
+                <small>Batas hadir pukul {giliran.batas} WIB</small>
               </div>
             )}
-          </section>
-
-          {/* ===== SUARA + PREDIKSI ===== */}
-          <div className="row row--2-1">
-            <section className="card">
-              <h2>Suara pelanggan</h2>
-              <p className="card__sub">{totalSuara} masukan anonim • contoh hasil pengelompokan</p>
-              <div className="sent" role="img" aria-label={`${SUARA.positif} positif, ${SUARA.negatif} negatif`}>
-                <i style={{ width: `${pPos}%` }} /><i className="neg" />
-              </div>
-              <div className="sent__labels">
-                <b>{SUARA.positif} positif ({fmt(pPos)}%)</b>
-                <b className="neg">{SUARA.negatif} negatif ({fmt(100 - pPos)}%)</b>
-              </div>
-              <p className="tema">
-                Tema:{" "}
-                {SUARA.tema.map(([t, n], i) => (
-                  <span key={t}>{t} <b>{n}</b>{i < SUARA.tema.length - 1 ? "  /  " : ""}</span>
-                ))}
-              </p>
-
-              <div className="tabs" role="tablist">
-                {[["semua", "Semua"], ["positif", "Positif"], ["negatif", "Negatif"]].map(([v, l]) => (
-                  <button key={v} type="button" role="tab" aria-selected={tab === v} className={tab === v ? "on" : ""} onClick={() => setTab(v)}>{l}</button>
-                ))}
-              </div>
-              <ul className="quotes">
-                {kutipan.map((k) => (
-                  <li key={k.teks}>
-                    <span className={`qtag qtag--${k.tipe}`}>{k.tipe} / {k.tema}</span>
-                    <p>“{k.teks}”</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="card__note">Seluruh kutipan adalah contoh buatan untuk demo.</p>
-            </section>
-
-            <section className="card card--dark">
-              <Ball n="3" color="#3cc4df" size={46} className="ball--c1" />
-              <h2>Perkiraan jam ramai</h2>
-              <p className="card__sub">{tglPendek(besok)} • ilustrasi prediksi per jam</p>
-              <div className="pred">
-                {prediksi.map((p) => (
-                  <div key={p.h} className={`pred__col ${p.n === maxN ? "is-peak" : ""}`}>
-                    <span>{p.n}/3</span>
-                    <i style={{ height: `${Math.max(8, (p.n / 3) * 100)}%` }} />
-                    <em>{jam(p.h)}</em>
-                  </div>
-                ))}
-              </div>
-              <p className="pred__top">Contoh potensi ramai: {ramaiLabel}</p>
-              <p className="pred__note">Belum terhubung model prediksi.<br />Bukan acuan penjadwalan operasional.</p>
-            </section>
           </div>
+        </section>
+      </div>
 
-          <p className="adm__note">Catatan demo: angka dibuat untuk memperagakan dashboard. Kapasitas contoh 3 meja × 14 jam × 7 hari = 294 jam.</p>
-          <p className="adm__note">Data historis, aturan tarif siang/malam, dan validasi akhir use case masih perlu dikonfirmasi bersama PIC.</p>
-
-          <footer className="afoot">
-            <span>© {new Date().getFullYear()} Tera Cafe & Billiard • Magetan</span>
-            <span>DEMO MVP • DATA CONTOH • BUKAN OPERASIONAL LANGSUNG</span>
-          </footer>
+      <section className="card">
+        <div className="card__head">
+          <h2>Antrean &amp; booking terbaru</h2>
+          <span className="tag">{antrean} antrean · {booking.length} booking</span>
         </div>
-      </main>
-    </>
+        <QueueTable rows={rows} />
+      </section>
+    </AdminLayout>
   );
 }
 

@@ -7,10 +7,12 @@ import Billiard from "./pages/user/billiard";
 import Bantuan from "./pages/user/bantuan";
 
 /* halaman admin */
+import RequireAuth from "./pages/admin/RequireAuth";
 import Login from "./pages/admin/login";
 import Dashboard from "./pages/admin/dashboard";
+import Booking, { BookingBaru, BookingDetail } from "./pages/admin/booking";
 import Staff from "./pages/admin/staff";
-import RequireAuth from "./pages/admin/RequireAuth";
+import KelolaMenu from "./pages/admin/kelolamenu";
 
 function App() {
   return (
@@ -22,25 +24,17 @@ function App() {
         <Route path="/billiard" element={<Billiard />} />
         <Route path="/bantuan" element={<Bantuan />} />
 
-        {/* ----- admin ----- */}
+        {/* ----- login ----- */}
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
-        <Route
-          path="/dashboard"
-          element={
-            <RequireAuth>
-              <Dashboard />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/staff"
-          element={
-            <RequireAuth>
-              <Staff />
-            </RequireAuth>
-          }
-        />
+
+        {/* ----- admin ----- */}
+        <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+        <Route path="/dashboard/booking" element={<RequireAuth><Booking /></RequireAuth>} />
+        <Route path="/dashboard/booking/baru" element={<RequireAuth><BookingBaru /></RequireAuth>} />
+        <Route path="/dashboard/booking/:kode" element={<RequireAuth><BookingDetail /></RequireAuth>} />
+        <Route path="/staff" element={<RequireAuth><Staff /></RequireAuth>} />
+        <Route path="/dashboard/menu" element={<RequireAuth><KelolaMenu /></RequireAuth>} />
       </Routes>
     </BrowserRouter>
   );
