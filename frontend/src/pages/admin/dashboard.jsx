@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import {
-  auth, getStaffOverview, getAnalytics, getDsSummary, getForecast, getWeeklySummary,
-  createPromoDraft,
+  auth, getStaffOverview, getAnalytics, getDsSummary,
 } from "../../services/api";
 import { KartuSaran } from "./kritiksaran";
 
@@ -351,9 +350,9 @@ export function AdminLayout({ judul, q = "", setQ, placeholder = "Cari kode atau
 /* ---------------- CSS khusus Ringkasan ---------------- */
 const css = `
 /* ---------- KPI ---------- */
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .kpi { padding: 22px 24px; }
-.kpi:nth-child(2) { animation-delay: .06s; } .kpi:nth-child(3) { animation-delay: .12s; }
+.kpi:nth-child(2) { animation-delay: .06s; }
 .kpi__top { display: flex; align-items: center; gap: 14px; }
 .kpi__top b { font-size: 1rem; color: var(--green); }
 .kpi__row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -606,15 +605,6 @@ function Dashboard() {
   const [an, setAn] = useState(null);
   const [ds, setDs] = useState(null);
   const [anErr, setAnErr] = useState("");
-  const [fc, setFc] = useState(null);
-  const [fcErr, setFcErr] = useState("");
-  const [ws, setWs] = useState(null);
-  const [wsErr, setWsErr] = useState("");
-  const [promo, setPromo] = useState("");
-  const [promoBusy, setPromoBusy] = useState(false);
-  const [promoErr, setPromoErr] = useState("");
-  const [copied, setCopied] = useState(false);
-
   /* status meja, antrean, booking: diperbarui tiap 10 detik */
   const muatOverview = useCallback(async () => {
     try { setOv(await getStaffOverview()); setOvErr(""); } catch (e) { setOvErr(e.message); }
@@ -648,20 +638,6 @@ function Dashboard() {
     return () => { batal = true; };
   }, [fHari, fMeja]);
 
-  /* prediksi, ringkasan mingguan, feedback: sekali saat halaman dibuka */
-  useEffect(() => {
-    getForecast().then((d) => { setFc(d); setFcErr(""); }).catch((e) => setFcErr(e.message));
-    getWeeklySummary().then((d) => { setWs(d); setWsErr(""); }).catch((e) => setWsErr(e.message));
-  }, []);
-
-  async function buatPromo() {
-    setPromoBusy(true); setPromoErr(""); setCopied(false);
-    try { const r = await createPromoDraft(); setPromo(r.caption); } catch (e) { setPromoErr(e.message); } finally { setPromoBusy(false); }
-  }
-  async function salin() {
-    try { await navigator.clipboard.writeText(promo); setCopied(true); } catch { setPromoErr("Salin otomatis tidak didukung browser ini. Blok teksnya lalu salin manual."); }
-  }
-
   /* --- turunan dari overview --- */
   const meja = (ov && ov.meja) || [];
   const antreanAll = (ov && ov.antrean) || [];
@@ -690,7 +666,6 @@ function Dashboard() {
 
   const ind = indikator(an, ds);
   const dataJam = ind ? keRelatif(ind.jamData) : [];
-  const sentimen = an && an.sentimen;
 
   return (
     <AdminLayout judul="Selamat datang, tim Tera." q={q} setQ={setQ} placeholder="Cari kode atau meja" notif={notif}>
@@ -705,13 +680,6 @@ function Dashboard() {
           <div className="kpi__row">
             <p className="kpi__num">{ov ? `${terpakai} / ${meja.length}` : "…"}</p>
             <span className="tag">{ov ? `${meja.length - terpakai} meja tersedia` : "Memuat"}</span>
-          </div>
-        </article>
-        <article className="card kpi">
-          <div className="kpi__top"><span className="ico-box"><Icon name="list" /></span><b>Antrean aktif</b></div>
-          <div className="kpi__row">
-            <p className="kpi__num">{ov ? dipanggil.length + menunggu.length : "…"}</p>
-            <span className="tag">{dipanggil.length} dipanggil · {menunggu.length} menunggu</span>
           </div>
         </article>
         <article className="card kpi">
@@ -781,49 +749,6 @@ function Dashboard() {
         </section>
       </div>
 
-      <div className="grid2">
-        <section className="card">
-          <div className="card__head">
-            <div><h2>Prediksi keramaian</h2><p className="card__sub">Model Data Science, 7 hari ke depan</p></div>
-            <span className="tag">Data simulasi</span>
-          </div>
-          {fcErr && <p className="derr" role="alert">{fcErr}</p>}
-          {!fc && !fcErr && <p className="empty">Memuat prediksi…</p>}
-          {fc && (
-            <>
-              <p className="dnote">Model terpilih: <b>{fc.model_terpilih}</b>. Jam paling sepi yang diprediksi:</p>
-              <div className="chips">{(fc.slot_sepi || []).map((s) => <span className="chip" key={s}>{s}</span>)}</div>
-              {(fc.keterbatasan || []).length > 0 && <p className="dnote">Keterbatasan: {fc.keterbatasan[0]}</p>}
-            </>
-          )}
-          <div className="dflt" style={{ marginTop: 18 }}>
-            <button type="button" className="dbtn" onClick={buatPromo} disabled={promoBusy}>{promoBusy ? "Menyusun draf…" : "Buat draf caption promo"}</button>
-            {promo && <button type="button" className="dbtn dbtn--ghost" onClick={salin}>{copied ? "Tersalin ✓" : "Salin"}</button>}
-          </div>
-          {promoErr && <p className="derr" role="alert">{promoErr}</p>}
-          {promo && <textarea className="dtext" value={promo} onChange={(e) => { setPromo(e.target.value); setCopied(false); }} aria-label="Draf caption promo, bisa diubah" />}
-        </section>
-
-        <section className="card">
-          <div className="card__head">
-            <div><h2>Ringkasan mingguan</h2><p className="card__sub">Dari angka dasbor dan sentimen feedback</p></div>
-            {ws && <span className="tag">{ws.mingguMulai}</span>}
-          </div>
-          {wsErr && <p className="derr" role="alert">{wsErr}</p>}
-          {!ws && !wsErr && <p className="empty">Memuat ringkasan…</p>}
-          {ws && <p className="dnote" style={{ color: "var(--ink)" }}>{ws.adaData ? ws.ringkasan : "Belum ada data untuk minggu ini."}</p>}
-
-          <h2 style={{ marginTop: 22, fontSize: "1.05rem" }}>Sentimen kritik &amp; saran</h2>
-          {sentimen ? (
-            <div className="chips">
-              <span className="chip">{sentimen.positif} positif</span>
-              <span className="chip" style={{ background: "#fde0d0", color: "#b04a17" }}>{sentimen.negatif} negatif</span>
-              {sentimen.belumDianalisis > 0 && <span className="chip" style={{ background: "#ece9dc", color: "#4b5a54" }}>{sentimen.belumDianalisis} belum dianalisis</span>}
-            </div>
-          ) : <p className="dnote">Memuat…</p>}
-        </section>
-      </div>
-
       <KartuSaran />
 
       <section className="card">
@@ -838,4 +763,3 @@ function Dashboard() {
 }
 
 export default Dashboard;
-
