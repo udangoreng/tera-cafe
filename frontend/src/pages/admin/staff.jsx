@@ -1,11 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import {
+  auth,
+  getStaffOverview,
+  setTableStatus,
+  seatQueue,
+  skipQueue,
+  handleRequest,
+  completeBooking,
+} from "../../services/api";
 
 /* ============================================================
    PANEL STAF / OPERASIONAL TERA — satu file (struktur + CSS + JS)
    Alamat: /staff
-   Tombol sudah berfungsi pada data contoh (mulai/akhiri sesi,
-   panggil giliran, konfirmasi hadir, lewati, perbarui status).
-   Login staf belum dibuat: tombol "Keluar" masih TODO.
+   Terhubung ke back-end Express (JWT staf/owner):
+   GET  /staff/overview            meja, antrean, booking, permintaan QR
+   PATCH /staff/tables/:id         mulai / akhiri sesi
+   POST /staff/queue/:id/seat|skip konfirmasi hadir / lewati giliran
+   POST /staff/requests/:id/handle tandai permintaan QR selesai
+   POST /staff/bookings/:id/complete
+   Data diperbarui otomatis tiap 8 detik dan setelah setiap aksi.
    ============================================================ */
 
 /* ---------------- CSS ---------------- */
@@ -145,99 +158,108 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.02em;
 @media (prefers-reduced-motion: reduce) {
   .tcard, .spin { animation: none; }
 }
+
+/* integrasi API */
+.notice { margin-top: 18px; padding: 12px 16px; border-radius: 10px; font-size: .88rem; font-weight: 500; }
+.notice--ok { background: var(--mint); color: var(--green); }
+.notice--err { background: #fbe4d8; color: #8a3a12; }
+.est { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: .78rem; color: var(--muted); }
+.est select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #ddd2bb; background: #fff; color: var(--green); }
+.mini { font: inherit; font-size: .74rem; font-weight: 700; padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--green); background: transparent; color: var(--green); cursor: pointer; }
+.mini:disabled { opacity: .5; cursor: not-allowed; }
+.reqs { margin-top: 24px; }
+.reqs ul { list-style: none; margin-top: 14px; display: grid; gap: 10px; }
+.reqs li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; background: #f4efe6; border-radius: 10px; color: var(--green); font-size: .9rem; }
+.reqs li b { font-weight: 700; }
 `;
-
-/* ============================================================
-   DATA CONTOH (bukan data asli)
-   Nanti ganti dengan data dari API Express, contoh:
-   fetch("http://localhost:5000/api/meja").then(r => r.json())
-   Jam skenario dibuat tetap 14.00 supaya contoh stabil.
-   ============================================================ */
-const NOW = 14 * 60; // menit sejak 00.00
-const TOLERANSI = 10 * 60; // detik
-
-const TABLES0 = [
-  { id: 1, status: "used", start: 13 * 60, end: 15 * 60, rate: 30000 },
-  { id: 2, status: "free", rate: 20000 },
-  { id: 3, status: "used", start: 14 * 60, end: 14 * 60 + 90, rate: 20000 },
-];
-
-const QUEUE0 = [
-  { kode: "A001", nama: "Pemain demo 01", meja: 2, durasi: 1, status: "Dipanggil", tipe: "antrean" },
-  { kode: "A002", nama: "Pemain demo 02", meja: null, durasi: 1, status: "Menunggu", tipe: "antrean" },
-  { kode: "A003", nama: "Pemain demo 03", meja: null, durasi: 1, status: "Menunggu", tipe: "antrean" },
-  { kode: "B014", nama: "Booking demo", meja: 1, mulai: 15 * 60, selesai: 16 * 60, status: "Terjadwal", tipe: "booking" },
-];
 
 /* ---------------- HELPER ---------------- */
 const pad = (n) => String(n).padStart(2, "0");
 const hm = (m) => `${pad(Math.floor(m / 60))}.${pad(m % 60)}`;
-const rp = (n) => "Rp" + n.toLocaleString("id-ID");
+const hmDate = (d) => `${pad(d.getHours())}.${pad(d.getMinutes())}`;
+const rp = (n) => "Rp" + Number(n).toLocaleString("id-ID");
 const mmss = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
-const shiftOf = (m) => (m < 18 * 60 ? "siang" : "malam");
+const REFRESH_MS = 8000;
 
 /* ---------------- HALAMAN STAF ---------------- */
 function Staff() {
-  const [tables, setTables] = useState(TABLES0);
-  const [queue, setQueue] = useState(QUEUE0);
+  const [data, setData] = useState(null);
+  const [loadErr, setLoadErr] = useState("");
+  const [notice, setNotice] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState("semua");
-  const [secs, setSecs] = useState(TOLERANSI);
   const [spinning, setSpinning] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  const [estMenit, setEstMenit] = useState(60);
 
-  const called = queue.find((q) => q.status === "Dipanggil");
-  const waiting = queue.find((q) => q.status === "Menunggu");
-  const freeTable = tables.find((t) => t.status === "free");
-  const calledKode = called ? called.kode : null;
+  const load = useCallback(async () => {
+    try {
+      setData(await getStaffOverview());
+      setLoadErr("");
+    } catch (e) {
+      // 401 ditangani interceptor (kembali ke login); selain itu tampilkan pesan, data lama tetap terlihat
+      setLoadErr(e.message);
+    }
+  }, []);
 
-  /* hitung mundur toleransi sejak giliran dipanggil */
   useEffect(() => {
-    if (!calledKode) return undefined;
-    setSecs(TOLERANSI);
-    const id = setInterval(() => setSecs((s) => (s > 0 ? s - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [calledKode]);
+    load();
+    const poll = setInterval(load, REFRESH_MS);
+    const tick = setInterval(() => setNow(new Date()), 1000);
+    return () => { clearInterval(poll); clearInterval(tick); };
+  }, [load]);
 
-  /* ----- aksi ----- */
-  const startSession = (q) => {
-    const id = q.meja || (freeTable && freeTable.id);
-    if (!id) return;
-    setTables((ts) =>
-      ts.map((t) => (t.id === id ? { ...t, status: "used", start: NOW, end: NOW + q.durasi * 60 } : t))
-    );
-    setQueue((qs) => qs.filter((x) => x.kode !== q.kode));
-  };
+  /* jalankan aksi: tampilkan proses, hasil, dan muat ulang data */
+  async function act(fn, okText) {
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await fn();
+      setNotice({ type: "ok", text: okText });
+      await load();
+    } catch (e) {
+      setNotice({ type: "err", text: e.message });
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
 
-  const endSession = (id) =>
-    setTables((ts) => ts.map((t) => (t.id === id ? { id: t.id, status: "free", rate: t.rate } : t)));
-
-  const callNext = () => {
-    if (!waiting || called) return;
-    const target = tables.find((t) => t.status === "free");
-    if (!target) return;
-    setQueue((qs) => qs.map((x) => (x.kode === waiting.kode ? { ...x, status: "Dipanggil", meja: target.id } : x)));
-  };
-
-  const skip = () => {
-    if (!called) return;
-    setQueue((qs) => {
-      const rest = qs.filter((x) => x.kode !== called.kode);
-      const idx = rest.map((x) => x.tipe).lastIndexOf("antrean");
-      const moved = { ...called, status: "Menunggu", meja: null };
-      rest.splice(idx + 1, 0, moved);
-      return rest;
-    });
-  };
-
-  const refresh = () => {
+  const refresh = async () => {
     setSpinning(true);
-    setTimeout(() => setSpinning(false), 700);
+    await load();
+    setTimeout(() => setSpinning(false), 500);
   };
 
-  /* ----- turunan tampilan ----- */
-  const nAntrean = queue.filter((q) => q.tipe === "antrean").length;
-  const nBooking = queue.filter((q) => q.tipe === "booking").length;
-  const rows = queue.filter((q) => tab === "semua" || q.tipe === tab);
-  const tglHari = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  /* ----- turunan data ----- */
+  const tables = data ? data.meja : [];
+  const antrean = data ? data.antrean : [];
+  const bookings = data ? data.booking : [];
+  const requests = data ? data.permintaan : [];
+  const called = antrean.find((q) => q.status === "dipanggil") || null;
+  const waiting = antrean.find((q) => q.status === "menunggu") || null;
+  const shift = now.getHours() < 18 ? "siang" : "malam";
+
+  const secs = called ? Math.max(0, Math.ceil((new Date(called.batasDatang).getTime() - now.getTime()) / 1000)) : 0;
+  const batas = called ? new Date(called.batasDatang) : null;
+
+  const rows = [
+    ...antrean.map((q) => ({
+      key: `q${q.id}`, id: q.id, kode: q.kode, nama: q.nama, tipe: "antrean",
+      meja: q.mejaId || null, durasi: q.durasi,
+      status: q.status === "dipanggil" ? "Dipanggil" : "Menunggu",
+    })),
+    ...bookings.map((b) => ({
+      key: `b${b.id}`, id: b.id, kode: b.kode, nama: b.nama, tipe: "booking",
+      meja: b.mejaId, mulai: b.mulai * 60, selesai: b.selesai * 60, status: "Terjadwal",
+    })),
+  ];
+  const nAntrean = antrean.length;
+  const nBooking = bookings.length;
+  const shown = rows.filter((q) => tab === "semua" || q.tipe === tab);
+  const tglHari = now.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const anyFree = tables.some((t) => t.status === "kosong");
 
   return (
     <>
@@ -249,15 +271,9 @@ function Staff() {
           <a href="/staff" className="logo">tera<small>Cafe & Billiard</small></a>
           <span className="anav__label">Operasional / Staf</span>
           <div className="anav__right">
+            {auth.getUser() && auth.getUser().role === "owner" && <a href="/dashboard" className="anav__site">Dasbor owner ↗</a>}
             <a href="/" className="anav__site">Lihat website ↗</a>
-            <button
-              type="button"
-              className="anav__out"
-              onClick={() => {
-  localStorage.removeItem("tera_admin");
-  window.location.href = "/login";
-}}
-            >
+            <button type="button" className="anav__out" onClick={() => auth.logout()}>
               Keluar
             </button>
           </div>
@@ -272,7 +288,7 @@ function Staff() {
               <p className="eyebrow">Operasional hari ini</p>
               <h1>Kelola meja &amp; giliran</h1>
               <p className="stf__sub">
-                {tglHari} • {hm(NOW)} WIB<i>/</i>Skenario operasional • data contoh
+                {tglHari} • {hmDate(now)} WIB<i>/</i>{data ? "Data langsung dari server" : "Memuat data…"}
               </p>
             </div>
             <button type="button" className="btn btn--dark" onClick={refresh}>
@@ -280,51 +296,71 @@ function Staff() {
             </button>
           </div>
 
+          {loadErr && <p className="notice notice--err" role="alert">{loadErr} {data ? "Menampilkan data terakhir." : ""}</p>}
+          {notice && <p className={`notice notice--${notice.type}`} role="status">{notice.text}</p>}
+
           {/* ===== KARTU MEJA ===== */}
+          {!data && !loadErr && <p className="card__note">Memuat status meja…</p>}
           <div className="tables">
             {tables.map((t) => {
-              const used = t.status === "used";
-              const forCalled = !used && called && called.meja === t.id;
+              const used = t.status === "terpakai";
+              const held = t.status === "antrean";
+              const forCalled = held && called && called.mejaId === t.id;
+              const rate = shift === "siang" ? t.siang : t.malam;
+              const finish = t.estimasiSelesai ? new Date(t.estimasiSelesai) : null;
+              const sisa = finish ? Math.max(0, Math.round((finish.getTime() - now.getTime()) / 60000)) : null;
               return (
                 <article key={t.id} className="tcard">
                   <div className="tcard__head">
                     <h2>Meja {pad(t.id)}</h2>
-                    <span className={`pill ${used ? "pill--used" : "pill--free"}`}>{used ? "Terpakai" : "Kosong"}</span>
+                    <span className={`pill ${used ? "pill--used" : held ? "pill--used" : "pill--free"}`}>
+                      {used ? "Terpakai" : held ? "Ditahan" : "Kosong"}
+                    </span>
                   </div>
 
                   {used ? (
                     <>
-                      <h3>Sesi {hm(t.start)}–{hm(t.end)}</h3>
+                      <h3>{finish ? `Selesai sekitar ${hmDate(finish)}` : "Sedang digunakan"}</h3>
                       <div className="tcard__body">
-                        <p>Sisa sesi: {Math.max(0, t.end - NOW)} menit</p>
-                        <p>{rp(t.rate)} / jam • {shiftOf(NOW)}</p>
+                        <p>{sisa !== null ? `Sisa sesi: ${sisa} menit` : "Estimasi selesai belum diisi"}</p>
+                        <p>{rp(rate)} / jam • {shift}</p>
                       </div>
-                      <button type="button" className="btn btn--soft btn--block" onClick={() => endSession(t.id)}>
+                      <button type="button" className="btn btn--soft btn--block" disabled={busy}
+                        onClick={() => act(() => setTableStatus(t.id, "kosong"), `Meja ${pad(t.id)} dikosongkan.`)}>
                         Akhiri sesi &amp; kosongkan
                       </button>
                     </>
-                  ) : (
+                  ) : held ? (
                     <>
-                      <h3>{forCalled ? `Siap konfirmasi ${called.kode}` : "Siap digunakan"}</h3>
+                      <h3>{forCalled ? `Menunggu ${called.kode} hadir` : "Ditahan untuk antrean"}</h3>
                       <div className="tcard__body">
-                        <p>{forCalled ? `Giliran dipanggil pukul ${hm(NOW)}` : "Belum ada giliran di meja ini"}</p>
-                        <p>{rp(t.rate)} / jam • {shiftOf(NOW)}</p>
+                        <p>{forCalled ? `Atas nama ${called.nama}` : "Meja sedang dipegang untuk antrean"}</p>
+                        <p>{rp(rate)} / jam • {shift}</p>
                       </div>
-                      {forCalled ? (
-                        <button type="button" className="btn btn--dark btn--block" onClick={() => startSession(called)}>
+                      {forCalled && (
+                        <button type="button" className="btn btn--dark btn--block" disabled={busy}
+                          onClick={() => act(() => seatQueue(called.id), `Sesi ${called.kode} dimulai di Meja ${pad(t.id)}.`)}>
                           Mulai sesi {called.kode}
                         </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="btn btn--soft btn--block"
-                          disabled={!waiting || !!called}
-                          onClick={callNext}
-                          style={!waiting || called ? { opacity: 0.55 } : undefined}
-                        >
-                          {waiting && !called ? `Panggil ${waiting.kode}` : "Belum ada antrean"}
-                        </button>
                       )}
+                    </>
+                  ) : (
+                    <>
+                      <h3>Siap digunakan</h3>
+                      <div className="tcard__body">
+                        <p>Belum ada giliran di meja ini</p>
+                        <p>{rp(rate)} / jam • {shift}</p>
+                      </div>
+                      <label className="est">
+                        Estimasi lama main
+                        <select value={estMenit} onChange={(e) => setEstMenit(Number(e.target.value))}>
+                          {[30, 60, 90, 120, 180, 240].map((m) => <option key={m} value={m}>{m} menit</option>)}
+                        </select>
+                      </label>
+                      <button type="button" className="btn btn--soft btn--block" disabled={busy}
+                        onClick={() => act(() => setTableStatus(t.id, "terpakai", estMenit), `Meja ${pad(t.id)} ditandai terpakai.`)}>
+                        Mulai sesi (langsung main)
+                      </button>
                     </>
                   )}
                 </article>
@@ -332,13 +368,35 @@ function Staff() {
             })}
           </div>
 
+          {/* ===== PERMINTAAN DARI QR MEJA ===== */}
+          <section className="card reqs">
+            <h2>Permintaan dari meja (QR)</h2>
+            {requests.length === 0 ? (
+              <p className="card__note">Belum ada permintaan baru.</p>
+            ) : (
+              <ul>
+                {requests.map((r) => (
+                  <li key={r.id}>
+                    <span>
+                      <b>{r.meja}</b> • {r.tipe === "panggil_staf" ? "Memanggil staf" : "Selesai main"} • {hmDate(new Date(r.dibuat))}
+                    </span>
+                    <button type="button" className="mini" disabled={busy}
+                      onClick={() => act(() => handleRequest(r.id), "Permintaan ditandai selesai ditangani.")}>
+                      Tandai ditangani
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           {/* ===== ANTREAN + GILIRAN DIPANGGIL ===== */}
           <div className="row">
             <section className="card">
               <h2>Antrean &amp; booking</h2>
               <div className="tabs" role="tablist">
                 {[
-                  ["semua", `Semua (${queue.length})`],
+                  ["semua", `Semua (${rows.length})`],
                   ["antrean", `Antrean (${nAntrean})`],
                   ["booking", `Booking (${nBooking})`],
                 ].map(([v, l]) => (
@@ -351,29 +409,42 @@ function Staff() {
               <div className="tscroll">
                 <table className="qt">
                   <thead>
-                    <tr><th>Kode</th><th>Nama panggilan</th><th>Meja / durasi</th><th>Status</th></tr>
+                    <tr><th>Kode</th><th>Nama panggilan</th><th>Meja / durasi</th><th>Status</th><th>Aksi</th></tr>
                   </thead>
                   <tbody>
-                    {rows.length === 0 ? (
-                      <tr><td colSpan={4} className="empty">Belum ada data.</td></tr>
+                    {shown.length === 0 ? (
+                      <tr><td colSpan={5} className="empty">Belum ada data.</td></tr>
                     ) : (
-                      rows.map((q) => (
-                        <tr key={q.kode}>
+                      shown.map((q) => (
+                        <tr key={q.key}>
                           <td>{q.kode}</td>
                           <td>{q.nama}</td>
                           <td>
                             {q.tipe === "booking"
                               ? `${pad(q.meja)} / ${hm(q.mulai)}–${hm(q.selesai)}`
-                              : `${q.meja ? pad(q.meja) : "Bebas"} / ${q.durasi} jam`}
+                              : `${q.meja ? pad(q.meja) : "Bebas"} / ${q.durasi ? `${q.durasi} jam` : "-"}`}
                           </td>
                           <td className={q.status === "Dipanggil" ? "st-called" : ""}>{q.status}</td>
+                          <td>
+                            {q.tipe === "booking" ? (
+                              <button type="button" className="mini" disabled={busy}
+                                onClick={() => act(() => completeBooking(q.id), `Booking ${q.kode} ditandai selesai.`)}>
+                                Selesai
+                              </button>
+                            ) : (
+                              <button type="button" className="mini" disabled={busy}
+                                onClick={() => act(() => skipQueue(q.id), `${q.kode} dilewati.`)}>
+                                Lewati
+                              </button>
+                            )}
+                          </td>
                         </tr>
                       ))
                     )}
                   </tbody>
                 </table>
               </div>
-              <p className="card__note">Nama panggilan dan kode pada tampilan ini adalah data dummy.</p>
+              <p className="card__note">Antrean dan booking tampil dari database. Nama panggilan tidak memuat data pribadi.</p>
             </section>
 
             <aside className="call">
@@ -381,14 +452,16 @@ function Staff() {
               {called ? (
                 <>
                   <p className="call__code">{called.kode}</p>
-                  <p className="call__who">Meja {pad(called.meja)} • {called.nama}</p>
-                  <p className="call__meta">Dipanggil {hm(NOW)} • Batas hadir {hm(NOW + 10)}</p>
+                  <p className="call__who">Meja {pad(called.mejaId)} • {called.nama}</p>
+                  <p className="call__meta">Batas hadir {batas ? hmDate(batas) : "-"} WIB</p>
                   <p className={`call__timer ${secs === 0 ? "is-zero" : ""}`}>{mmss(secs)}</p>
-                  <p className="call__hint">Toleransi sejak giliran dipanggil</p>
-                  <button type="button" className="btn btn--dark btn--block" onClick={() => startSession(called)}>
+                  <p className="call__hint">Toleransi 10 menit sejak giliran dipanggil</p>
+                  <button type="button" className="btn btn--dark btn--block" disabled={busy}
+                    onClick={() => act(() => seatQueue(called.id), `Sesi ${called.kode} dimulai.`)}>
                     Konfirmasi hadir &amp; mulai sesi
                   </button>
-                  <button type="button" className="btn btn--off btn--block" disabled={secs > 0} onClick={skip}>
+                  <button type="button" className="btn btn--off btn--block" disabled={busy || secs > 0}
+                    onClick={() => act(() => skipQueue(called.id), `${called.kode} dilewati; antrean berikutnya dipanggil.`)}>
                     {secs > 0 ? "Lewati • setelah 10 menit" : "Lewati giliran"}
                   </button>
                 </>
@@ -397,30 +470,21 @@ function Staff() {
                   <p className="call__code">—</p>
                   <p className="call__none">
                     {waiting
-                      ? "Belum ada giliran yang dipanggil."
+                      ? anyFree ? "Antrean akan dipanggil otomatis saat meja kosong." : "Semua meja terpakai. Antrean dipanggil otomatis saat sesi diakhiri."
                       : "Antrean kosong. Tidak ada giliran yang perlu dipanggil."}
                   </p>
-                  <button
-                    type="button"
-                    className="btn btn--dark btn--block"
-                    disabled={!waiting || !freeTable}
-                    onClick={callNext}
-                    style={!waiting || !freeTable ? { opacity: 0.5 } : undefined}
-                  >
-                    {waiting ? (freeTable ? `Panggil ${waiting.kode}` : "Semua meja terpakai") : "Panggil giliran berikutnya"}
-                  </button>
                 </>
               )}
             </aside>
           </div>
 
           <p className="stf__note">
-            Perubahan status meja dilakukan staf. Booking berikutnya dan antrean perlu dicek sebelum memulai sesi.
+            Saat sesi diakhiri, antrean pertama otomatis dipanggil dan meja ditahan selama 10 menit. Jika tidak hadir, giliran berpindah ke antrean berikutnya.
           </p>
 
           <footer className="afoot">
             <span>© {new Date().getFullYear()} Tera Cafe &amp; Billiard • Magetan</span>
-            <span>DEMO MVP • DATA CONTOH • BUKAN OPERASIONAL LANGSUNG</span>
+            <span>PROTOTIPE MVP</span>
           </footer>
         </div>
       </main>

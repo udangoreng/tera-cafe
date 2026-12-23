@@ -118,11 +118,20 @@ const schemas = {
   }),
 
   menuUpdate: Joi.object({
+    name: Joi.string().trim().min(2).max(60).messages({ 'string.min': 'Nama menu minimal 2 huruf.', 'string.max': 'Nama menu maksimal 60 karakter.', 'string.empty': 'Isi nama menu.' }),
     price: Joi.number().integer().min(0).max(1000000),
     available: Joi.boolean(),
     // path foto di front-end (/images/menu/...) atau URL https
     image: Joi.string().trim().max(300).pattern(/^(\/images\/menu\/[\w.\-]+|https:\/\/\S+)$/),
-  }).or('price', 'available', 'image'),
+  }).or('name', 'price', 'available', 'image'),
+
+  menuCreate: Joi.object({
+    category: Joi.string().trim().min(1).max(40).required(),
+    subcategory: Joi.string().trim().min(1).max(60).required(),
+    name: Joi.string().trim().min(2).max(60).required().messages({ 'string.min': 'Nama menu minimal 2 huruf.', 'string.empty': 'Isi nama menu.', 'any.required': 'Isi nama menu.' }),
+    price: Joi.number().integer().min(1).max(1000000).required().messages({ 'any.required': 'Isi harga menu.', 'number.min': 'Isi harga menu.', 'number.base': 'Harga harus berupa angka.' }),
+    available: Joi.boolean().default(true),
+  }),
 
   telegramLink: Joi.object({
     kode: Joi.string().trim().uppercase().pattern(/^A\d{3,}$/).required(),
@@ -138,10 +147,26 @@ const schemas = {
     sampai: ymd,
   }),
 
+  dsQuery: Joi.object({
+    hari: Joi.array().items(Joi.string().valid('Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu')).single(),
+    meja: Joi.array().items(id).single(),
+    jam_min: Joi.number().integer().min(0).max(23),
+    jam_max: Joi.number().integer().min(0).max(23),
+  }),
+
   weekQuery: Joi.object({ minggu: ymd }),
   idParam: Joi.object({ id: id.required() }),
   codeParam: Joi.object({ code: Joi.string().trim().uppercase().max(12).pattern(/^[A-Z0-9-]+$/).required() }),
   dateQuery: Joi.object({ tanggal: ymd }),
 };
+
+// Booking dari halaman admin: nama pemesan bebas (mis. "Raka · via WhatsApp"), 2-60 karakter
+const staffName = Joi.string().trim().min(2).max(60).required().messages({
+  'string.empty': 'Isi nama pemesan (minimal 2 huruf).', 'string.min': 'Isi nama pemesan (minimal 2 huruf).',
+  'string.max': 'Nama pemesan maksimal 60 karakter.', 'any.required': 'Isi nama pemesan (minimal 2 huruf).',
+});
+schemas.staffBooking = schemas.booking.keys({ nama: staffName });
+schemas.bookingReschedule = schemas.booking.fork('nama', (f) => f.optional()).fork(['mejaId', 'tanggal', 'mulai', 'durasi'], (f) => f.required());
+schemas.bookingRange = Joi.object({ dari: ymd, sampai: ymd });
 
 module.exports = schemas;

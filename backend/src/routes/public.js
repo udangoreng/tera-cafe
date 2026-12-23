@@ -65,51 +65,17 @@ r.get('/menu', asyncH(async (_req, res) => {
 }));
 
 /* ---- Booking ---- */
-r.post('/bookings', validate(S.booking), asyncH(async (req, res) => {
-  const { mejaId, nama, tanggal, mulai, durasi } = req.body;
-  const { closeHour, nightStartHour } = config.rules;
-  const out = await withLock(async () => {
-    const t = await db.one('SELECT * FROM billiard_tables WHERE id=$1', [mejaId]);
-    if (!t) throw new AppError(404, 'Meja tidak ditemukan.', 'TABLE_NOT_FOUND');
-    const end = mulai + durasi;
-    if (end > closeHour) throw new AppError(400, `Sesi melewati jam tutup (${closeHour % 24}.00). Kurangi durasi atau pilih jam lebih awal.`, 'PAST_CLOSING');
-    const now = wib();
-    if (tanggal === now.date && mulai < now.hour) throw new AppError(400, 'Jam mulai sudah lewat.', 'PAST_TIME');
-    if (tanggal === now.date && t.status !== 'kosong' && mulai <= now.hour) {
-      throw new AppError(409, `${t.name} sedang tidak kosong. Pilih meja lain atau jam berikutnya.`, 'TABLE_UNAVAILABLE');
-    }
-    const clash = (await db.query(`SELECT * FROM bookings WHERE table_id=$1 AND play_date=$2 AND status='aktif'`, [mejaId, tanggal]))
-      .some((b) => mulai < b.start_hour + b.duration && b.start_hour < end);
-    if (clash) throw new AppError(409, `${t.name} sudah dibooking pada jam tersebut.`, 'BOOKING_CONFLICT');
-    const rate = mulai >= nightStartHour ? t.rate_night : t.rate_day;
-    let code;
-    for (let i = 0; i < 10; i += 1) {
-      code = 'B-' + Math.floor(1000 + Math.random() * 9000);
-      if (!(await db.one('SELECT id FROM bookings WHERE code=$1', [code]))) break;
-    }
-    await db.query(
-      'INSERT INTO bookings (code, table_id, nickname, play_date, start_hour, duration, total) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-      [code, mejaId, nama, tanggal, mulai, durasi, rate * durasi]);
-    return { kode: code, nama, meja: t.name, mejaId, tanggal, mulai, selesai: end, durasi, total: rate * durasi, status: 'aktif' };
-  });
-  ok(res, out, 201);
-}));
+r.post('/bookings', validate(S.booking), asyncH(async (req, res) => ok(res, await core.createBooking(req.body), 201)));
 
-const bookingView = (b, name) => ({ kode: b.code, nama: b.nickname, meja: name, mejaId: b.table_id, tanggal: b.play_date, mulai: b.start_hour, selesai: b.start_hour + b.duration, durasi: b.duration, total: b.total, status: b.status });
 
 r.get('/bookings/:code', validate(S.codeParam, 'params'), asyncH(async (req, res) => {
   const b = await db.one('SELECT * FROM bookings WHERE code=$1', [req.params.code]);
   if (!b) throw new AppError(404, 'Kode booking tidak ditemukan.', 'BOOKING_NOT_FOUND');
   const t = await db.one('SELECT name FROM billiard_tables WHERE id=$1', [b.table_id]);
-  ok(res, bookingView(b, t.name));
+  ok(res, core.bookingView(b, t.name));
 }));
 
-r.delete('/bookings/:code', validate(S.codeParam, 'params'), asyncH(async (req, res) => {
-  const b = await db.one(`SELECT * FROM bookings WHERE code=$1 AND status='aktif'`, [req.params.code]);
-  if (!b) throw new AppError(404, 'Booking aktif dengan kode ini tidak ditemukan.', 'BOOKING_NOT_FOUND');
-  await db.query(`UPDATE bookings SET status='dibatalkan' WHERE id=$1`, [b.id]);
-  ok(res, { kode: b.code, status: 'dibatalkan' });
-}));
+r.delete('/bookings/:code', validate(S.codeParam, 'params'), asyncH(async (req, res) => ok(res, await core.cancelBooking(req.params.code))));
 
 /* ---- Waiting list ---- */
 r.post('/queue', validate(S.queueJoin), asyncH(async (req, res) => ok(res, await core.joinQueue(req.body), 201)));
@@ -139,7 +105,7 @@ async function storeFeedback(topic, message, source) {
   let sentiment = null; let score = null;
   try {
     const a = await ai.predictSentiment(message);
-    if (['positif', 'negatif'].includes(a.sentiment)) { sentiment = a.sentiment; score = Number(a.score) || null; }
+    if (['positif', 'negatif'].includes(a.sentiment)) { sentiment = a.sentiment; score = Number(a.confidence ?? a.score) || null; }
   } catch { /* layanan AI mati: feedback tetap tersimpan, sentimen menyusul */ }
   const [row] = await db.query(
     'INSERT INTO feedback (topic, message, source, sentiment, sentiment_score) VALUES ($1,$2,$3,$4,$5) RETURNING id',
@@ -189,9 +155,18 @@ r.post('/chat', validate(S.chat), asyncH(async (req, res) => {
     source = 'fallback';
   }
 
+  // FastAPI memberi aksi berupa kata (none/booking/forward_owner/refused/package); FAQ cadangan memberi objek.
+  // Front-end menerima satu bentuk: { label, href } atau null.
+  const ACTIONS = {
+    booking: { label: 'Buka cek meja & booking', href: '/billiard' },
+    package: { label: 'Buka cek meja & booking', href: '/billiard' },
+    forward_owner: { label: 'Kirim kritik & saran', href: '/bantuan' },
+  };
+  const action = typeof out.action === 'string' ? (ACTIONS[out.action] || null) : (out.action || null);
   const intent = out.intent || 'lainnya';
+  const isFeedback = ['feedback', 'feedback_keluhan'].includes(intent) || out.action === 'forward_owner';
 
-  if (intent === 'feedback' && out.forwardFeedback !== false) {
+  if (isFeedback && out.forwardFeedback !== false) {
     // feedback/keluhan lewat chat diteruskan ke owner secara anonim
     await storeFeedback('Lainnya', pesan.slice(0, 1000), channel).catch(() => {});
   }
@@ -204,7 +179,7 @@ r.post('/chat', validate(S.chat), asyncH(async (req, res) => {
   ok(res, {
     jawaban: out.reply,
     intent,
-    aksi: out.action || null,
+    aksi: action,
     sumber: source,
   });
 }));

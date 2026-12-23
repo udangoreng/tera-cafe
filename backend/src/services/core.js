@@ -227,7 +227,80 @@ function setTableStatus(tableId, status, estimasiMenit) {
   });
 }
 
+/* ---------------- Booking (dipakai halaman customer & admin) ---------------- */
+const bookingView = (b, name) => ({
+  id: b.id, kode: b.code, nama: b.nickname, meja: name, mejaId: b.table_id, tanggal: b.play_date,
+  mulai: b.start_hour, selesai: b.start_hour + b.duration, durasi: b.duration, total: b.total, status: b.status,
+});
+
+// Validasi slot (jam tutup, jam lewat, meja sedang dipakai, bentrok). excludeId = booking yang sedang dijadwal ulang.
+async function checkSlot(t, { tanggal, mulai, durasi }, excludeId = null) {
+  const { closeHour } = config.rules;
+  const end = mulai + durasi;
+  if (end > closeHour) throw new AppError(400, `Sesi melewati jam tutup (${closeHour % 24}.00). Kurangi durasi atau pilih jam lebih awal.`, 'PAST_CLOSING');
+  const now = wib();
+  if (tanggal === now.date && mulai < now.hour) throw new AppError(400, 'Jam mulai sudah lewat.', 'PAST_TIME');
+  if (tanggal === now.date && t.status !== 'kosong' && mulai <= now.hour) {
+    throw new AppError(409, `${t.name} sedang tidak kosong. Pilih meja lain atau jam berikutnya.`, 'TABLE_UNAVAILABLE');
+  }
+  const clash = (await db.query(`SELECT * FROM bookings WHERE table_id=$1 AND play_date=$2 AND status='aktif'`, [t.id, tanggal]))
+    .some((b) => b.id !== excludeId && mulai < b.start_hour + b.duration && b.start_hour < end);
+  if (clash) throw new AppError(409, `${t.name} sudah dibooking pada jam tersebut.`, 'BOOKING_CONFLICT');
+  return end;
+}
+
+const rateFor = (t, mulai) => (mulai >= config.rules.nightStartHour ? t.rate_night : t.rate_day);
+
+function createBooking({ mejaId, nama, tanggal, mulai, durasi }) {
+  return withLock(async () => {
+    const t = await db.one('SELECT * FROM billiard_tables WHERE id=$1', [mejaId]);
+    if (!t) throw new AppError(404, 'Meja tidak ditemukan.', 'TABLE_NOT_FOUND');
+    const end = await checkSlot(t, { tanggal, mulai, durasi });
+    const total = rateFor(t, mulai) * durasi;
+    let code;
+    for (let i = 0; i < 10; i += 1) {
+      code = 'B-' + Math.floor(1000 + Math.random() * 9000);
+      if (!(await db.one('SELECT id FROM bookings WHERE code=$1', [code]))) break;
+    }
+    await db.query(
+      'INSERT INTO bookings (code, table_id, nickname, play_date, start_hour, duration, total) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+      [code, mejaId, nama, tanggal, mulai, durasi, total]);
+    return { kode: code, nama, meja: t.name, mejaId, tanggal, mulai, selesai: end, durasi, total, status: 'aktif' };
+  });
+}
+
+function rescheduleBooking(code, { mejaId, tanggal, mulai, durasi }) {
+  return withLock(async () => {
+    const b = await db.one(`SELECT * FROM bookings WHERE code=$1`, [code]);
+    if (!b) throw new AppError(404, 'Booking tidak ditemukan.', 'BOOKING_NOT_FOUND');
+    if (b.status !== 'aktif') throw new AppError(409, 'Booking yang sudah dibatalkan atau selesai tidak bisa diubah.', 'INVALID_STATE');
+    const t = await db.one('SELECT * FROM billiard_tables WHERE id=$1', [mejaId]);
+    if (!t) throw new AppError(404, 'Meja tidak ditemukan.', 'TABLE_NOT_FOUND');
+    await checkSlot(t, { tanggal, mulai, durasi }, b.id);
+    await db.query('UPDATE bookings SET table_id=$1, play_date=$2, start_hour=$3, duration=$4, total=$5 WHERE id=$6',
+      [mejaId, tanggal, mulai, durasi, rateFor(t, mulai) * durasi, b.id]);
+    return bookingView(await db.one('SELECT * FROM bookings WHERE id=$1', [b.id]), t.name);
+  });
+}
+
+async function listBookings({ dari, sampai }) {
+  const [rows, tables] = await Promise.all([
+    db.query('SELECT * FROM bookings WHERE play_date >= $1 AND play_date <= $2 ORDER BY play_date, start_hour', [dari, sampai]),
+    db.query('SELECT id, name FROM billiard_tables'),
+  ]);
+  const names = Object.fromEntries(tables.map((t) => [t.id, t.name]));
+  return rows.map((b) => bookingView(b, names[b.table_id]));
+}
+
+async function cancelBooking(code) {
+  const b = await db.one(`SELECT * FROM bookings WHERE code=$1 AND status='aktif'`, [code]);
+  if (!b) throw new AppError(404, 'Booking aktif dengan kode ini tidak ditemukan.', 'BOOKING_NOT_FOUND');
+  await db.query(`UPDATE bookings SET status='dibatalkan' WHERE id=$1`, [b.id]);
+  return { kode: b.code, status: 'dibatalkan' };
+}
+
 module.exports = {
+  bookingView, createBooking, rescheduleBooking, listBookings, cancelBooking,
   tableView, listTables, emitTables, avgPlayMinutes, callNext, expireOverdue,
   computeQueueState, entryStatus, joinQueue, leaveQueue, seatEntry, skipEntry, setTableStatus,
 };

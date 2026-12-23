@@ -1,6 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams, useLocation, useSearchParams } from "react-router-dom";
 import { AdminLayout } from "./dashboard";
+import { getAdminBookings, getTables, createAdminBooking, rescheduleAdminBooking, cancelAdminBooking } from "../../services/api";
 
 /* ============================================================
    BOOKING ADMIN TERA — 3 halaman dalam satu file
@@ -9,9 +10,9 @@ import { AdminLayout } from "./dashboard";
      /dashboard/booking/:kode    → Detail booking             [BookingDetail]
    Sidebar, header, footer dipakai dari AdminLayout (dashboard.jsx).
 
-   Data masih CONTOH dan disimpan sementara di localStorage browser
-   (reset otomatis tiap hari). Nanti ganti fungsi di bagian "DATA"
-   dengan fetch ke API backend.
+   Data dari back-end Express (GET/POST/PATCH/DELETE /staff/bookings).
+   Bagian "DATA" di bawah menyimpan salinan jadwal di memori, dimuat
+   ulang tiap 15 detik dan setelah setiap perubahan.
 
    Aturan jam (ubah di sini bila perlu):
    - Buka 10.00 – 24.00, slot per 1 jam
@@ -22,10 +23,10 @@ import { AdminLayout } from "./dashboard";
 const BUKA = 10;
 const TUTUP = 24;
 const MAX_JAM = 3;
-const NOW_DEMO = 14; // jam "sekarang" untuk demo (sama dengan "14.00 WIB" di header)
 
 /* ---------------- CSS khusus halaman Booking ---------------- */
 const css = `
+.pill--selesai { background: #ece9dc; color: #4b5a54; }
 .bk-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pillctl { height: 44px; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 0 16px; font-weight: 700; font-size: .84rem; color: var(--green); }
 select.pillctl { appearance: none; padding-right: 34px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2310302a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
@@ -146,8 +147,9 @@ const Gaya = () => <style>{css}</style>;
 const pad = (n) => String(n).padStart(2, "0");
 const jam = (h) => `${pad(Math.floor(h))}.${h % 1 ? "30" : "00"}`;
 const rentangJam = (b) => `${jam(b.mulai)}–${jam(b.selesai)}`;
-const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const hariIni = () => ymd(new Date());
+const WIB = "Asia/Jakarta";
+const hariIni = () => new Intl.DateTimeFormat("en-CA", { timeZone: WIB }).format(new Date());
+const jamSekarang = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: WIB, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
 const dariYmd = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const tglPanjang = (s) => dariYmd(s).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const tglSingkat = (s) => dariYmd(s).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
@@ -155,58 +157,79 @@ const tglMini = (s) => dariYmd(s).toLocaleDateString("id-ID", { day: "numeric", 
 const validYmd = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(dariYmd(s).getTime());
 const namaMeja = (n) => `Meja ${pad(n)}`;
 const DAFTAR_MEJA = [1, 2, 3];
-const LABEL = { terjadwal: "Terjadwal", dibatalkan: "Dibatalkan" };
+const LABEL = { terjadwal: "Terjadwal", dibatalkan: "Dibatalkan", selesai: "Selesai" };
 const rentang = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
 
 /* ============================================================
-   DATA CONTOH  (ganti dengan fetch ke API backend nanti)
+   DATA (dari API back-end)
    ============================================================ */
-/* Sesi yang sedang berjalan hari ini (dari data meja) */
-const SESI = [
-  { meja: 1, mulai: 13, selesai: 15 },
-  { meja: 3, mulai: 14, selesai: 15.5 },
-];
+const STATUS_UI = { aktif: "terjadwal", dibatalkan: "dibatalkan", selesai: "selesai" };
+const dariApi = (b) => ({ kode: b.kode, nama: b.nama, meja: b.mejaId, tanggal: b.tanggal, mulai: b.mulai, selesai: b.selesai, status: STATUS_UI[b.status] || b.status });
 
-const KEY = `tera_booking_demo_${hariIni()}`; // ganti hari = data contoh kembali ke awal
-const seed = () => [{ kode: "B014", nama: "Booking demo", meja: 1, tanggal: hariIni(), mulai: 15, selesai: 16, status: "terjadwal" }];
-
-function muat() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) return arr;
-    }
-  } catch { /* localStorage tidak tersedia: pakai memori saja */ }
-  return seed();
-}
-let store = muat();
+let store = [];
+let SESI = []; // sesi yang sedang berjalan hari ini (dari status meja)
+let state = { loaded: false, error: "" };
 const pendengar = new Set();
-function simpanStore(next) {
-  store = next;
-  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* abaikan */ }
-  pendengar.forEach((f) => f());
+const sebar = () => pendengar.forEach((f) => f());
+
+/* Sesi berjalan: meja terpakai/ditahan, dari jam sekarang sampai perkiraan selesai (atau 1 jam bila belum diisi staf) */
+function sesiDariMeja(tables) {
+  const now = jamSekarang();
+  return tables.filter((t) => t.status !== "kosong").map((t) => {
+    let selesai = now + 1;
+    if (t.estimasiSelesai) {
+      const d = new Date(t.estimasiSelesai);
+      const hm = new Intl.DateTimeFormat("en-GB", { timeZone: WIB, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d).split(":").map(Number);
+      const h = hm[0] + (hm[1] >= 30 ? 0.5 : 0) + (hm[1] > 0 && hm[1] < 30 ? 0.5 : 0);
+      if (h > now) selesai = Math.min(h, 24);
+    }
+    return { meja: t.id, mulai: now, selesai };
+  });
 }
+
+export async function muatBookings() {
+  try {
+    const [rows, tables] = await Promise.all([getAdminBookings(), getTables()]);
+    store = rows.map(dariApi);
+    SESI = sesiDariMeja(tables);
+    state = { loaded: true, error: "" };
+  } catch (e) {
+    state = { ...state, error: e.message };
+  }
+  sebar();
+}
+
 function useBookings() {
   const [, paksa] = useState(0);
   useEffect(() => {
     const f = () => paksa((n) => n + 1);
     pendengar.add(f);
-    return () => { pendengar.delete(f); };
+    muatBookings();
+    const id = setInterval(muatBookings, 15000);
+    return () => { pendengar.delete(f); clearInterval(id); };
   }, []);
   return store;
 }
-const tambahBooking = (b) => simpanStore([...store, b]);
-const ubahBooking = (kode, patch) => simpanStore(store.map((b) => (b.kode === kode ? { ...b, ...patch } : b)));
-function kodeBerikut(list) {
-  const maks = list.reduce((m, b) => Math.max(m, Number(String(b.kode).replace(/\D/g, "")) || 0), 0);
-  return `B${String(maks + 1).padStart(3, "0")}`;
+
+/* Perubahan dikirim ke server; error (bentrok, jam lewat, dll) dilempar ke komponen */
+async function tambahBooking(b) {
+  const r = await createAdminBooking({ mejaId: b.meja, nama: b.nama, tanggal: b.tanggal, mulai: b.mulai, durasi: b.selesai - b.mulai });
+  await muatBookings();
+  return r;
+}
+async function ubahJadwal(kode, b) {
+  await rescheduleAdminBooking(kode, { mejaId: b.meja, tanggal: b.tanggal, mulai: b.mulai, durasi: b.selesai - b.mulai });
+  await muatBookings();
+}
+async function batalkanBooking(kode) {
+  await cancelAdminBooking(kode);
+  await muatBookings();
 }
 
 /* Status satu slot jam: kosong | booking | dipakai | lewat */
 function statusJam(h, { meja, tanggal, kecuali }) {
   if (tanggal === hariIni()) {
-    if (h < NOW_DEMO) return "lewat";
+    if (h < jamSekarang()) return "lewat";
     if (SESI.some((s) => s.meja === meja && h < s.selesai && h + 1 > s.mulai)) return "dipakai";
   }
   const bentrok = store.some((b) => b.status === "terjadwal" && b.kode !== kecuali && b.meja === meja && b.tanggal === tanggal && h < b.selesai && h + 1 > b.mulai);
@@ -286,7 +309,7 @@ function JamPicker({ value, onChange, meja, tanggal, kecuali }) {
 function notifBooking(list) {
   const now = hariIni();
   const next = list
-    .filter((b) => b.status === "terjadwal" && (b.tanggal > now || (b.tanggal === now && b.mulai >= NOW_DEMO)))
+    .filter((b) => b.status === "terjadwal" && (b.tanggal > now || (b.tanggal === now && b.mulai >= jamSekarang())))
     .sort((a, b) => (a.tanggal + pad(a.mulai)).localeCompare(b.tanggal + pad(b.mulai)))[0];
   return next ? [{ judul: `Booking ${next.kode} pukul ${jam(next.mulai)}`, sub: `${namaMeja(next.meja)} · ${next.nama}` }] : [];
 }
@@ -319,7 +342,7 @@ export default function Booking() {
 
   const now = hariIni();
   const berikut = bookings
-    .filter((b) => b.status === "terjadwal" && (b.tanggal > now || (b.tanggal === now && b.mulai >= NOW_DEMO)))
+    .filter((b) => b.status === "terjadwal" && (b.tanggal > now || (b.tanggal === now && b.mulai >= jamSekarang())))
     .sort((a, b) => (a.tanggal + pad(a.mulai)).localeCompare(b.tanggal + pad(b.mulai)))[0];
   const mejaAktif = [...new Set(aktif.map((b) => b.meja))].sort().map(namaMeja).join(", ");
 
@@ -338,6 +361,8 @@ export default function Booking() {
     <AdminLayout judul="Booking" sub="Lihat jadwal reservasi dan kelola konfirmasi booking." q={q} setQ={setQ} placeholder="Cari kode booking" notif={notifBooking(bookings)}>
       <Gaya />
       {flash && <p className="flash" role="status">{flash}</p>}
+      {state.error && <p className="alert" role="alert">Jadwal belum bisa dimuat: {state.error}</p>}
+      {!state.loaded && !state.error && <p className="empty">Memuat jadwal booking…</p>}
 
       <section className="bk-kpis" aria-label="Ringkasan booking">
         <article className="card bk-kpi">
@@ -368,6 +393,7 @@ export default function Booking() {
             <select className="pillctl" value={st} onChange={(e) => setSt(e.target.value)} aria-label="Filter status">
               <option value="semua">Semua status</option>
               <option value="terjadwal">Terjadwal</option>
+              <option value="selesai">Selesai</option>
               <option value="dibatalkan">Dibatalkan</option>
             </select>
             <Link to="/dashboard/booking/baru" className="bbtn bbtn--primary">+ Tambah booking</Link>
@@ -436,16 +462,23 @@ export function BookingBaru() {
   const [tgl, setTgl] = useState(hariIni());
   const [pilih, setPilih] = useState(null);
   const [err, setErr] = useState("");
-  const kode = kodeBerikut(bookings);
+  const [saving, setSaving] = useState(false);
 
-  function simpan(e) {
+  async function simpan(e) {
     e.preventDefault();
+    if (saving) return undefined;
     const n = nama.trim().slice(0, 60);
     if (n.length < 2) return setErr("Isi nama pemesan (minimal 2 huruf).");
     const msg = cekJadwal({ meja, tanggal: tgl, pilih });
     if (msg) return setErr(msg);
-    tambahBooking({ kode, nama: n, meja, tanggal: tgl, mulai: pilih.mulai, selesai: pilih.selesai, status: "terjadwal" });
-    return nav("/dashboard/booking", { state: { flash: `Booking ${kode} tersimpan untuk ${namaMeja(meja)}, ${rentangJam(pilih)}.`, tanggal: tgl } });
+    setSaving(true);
+    try {
+      const r = await tambahBooking({ nama: n, meja, tanggal: tgl, mulai: pilih.mulai, selesai: pilih.selesai });
+      return nav("/dashboard/booking", { state: { flash: `Booking ${r.kode} tersimpan untuk ${namaMeja(meja)}, ${rentangJam(pilih)}.`, tanggal: tgl } });
+    } catch (e2) {
+      setSaving(false);
+      return setErr(e2.message);
+    }
   }
 
   return (
@@ -462,7 +495,7 @@ export function BookingBaru() {
           <p className="card__datehead">{tglPanjang(hariIni())} · WIB</p>
 
           <div className="fgrid">
-            <div className="fld"><label htmlFor="b-kode">Kode booking</label><input id="b-kode" value={kode} readOnly /></div>
+            <div className="fld"><label htmlFor="b-kode">Kode booking</label><input id="b-kode" value="Dibuat otomatis saat disimpan" readOnly /></div>
             <div className="fld">
               <label htmlFor="b-nama">Nama pemesan</label>
               <input id="b-nama" value={nama} maxLength={60} placeholder="Raka · via WhatsApp" onChange={(e) => { setNama(e.target.value); setErr(""); }} autoComplete="off" />
@@ -485,16 +518,16 @@ export function BookingBaru() {
 
           {err && <p className="alert" role="alert" style={{ marginTop: 18 }}>{err}</p>}
           <div className="acts">
-            <span className="acts__note">Simulasi menggunakan data contoh.</span>
+            <span className="acts__note">{saving ? "Menyimpan…" : "Tersimpan di database Tera."}</span>
             <Link to="/dashboard/booking" className="bbtn">Batal</Link>
-            <button type="submit" className="bbtn bbtn--primary">Simpan booking</button>
+            <button type="submit" className="bbtn bbtn--primary" disabled={saving}>{saving ? "Menyimpan…" : "Simpan booking"}</button>
           </div>
         </form>
 
         <aside className="side-info">
           <small>Cek ketersediaan</small>
           <h3>Satu meja, satu sesi</h3>
-          <p>Jam yang sedang dipakai atau sudah dibooking tidak bisa dipilih. Contoh: {namaMeja(1)} terpakai sampai pukul 15.00, jadi slot sebelum itu terkunci.</p>
+          <p>Jam yang sedang dipakai atau sudah dibooking tidak bisa dipilih. Slot yang sedang berjalan hari ini ikut terkunci.</p>
         </aside>
       </div>
     </AdminLayout>
@@ -509,7 +542,8 @@ export function BookingDetail() {
   const bookings = useBookings();
   const nav = useNavigate();
   const { kode } = useParams();
-  const b = bookings.find((x) => x.kode === kode);
+  const b = bookings.find((x) => x.kode === String(kode).toUpperCase());
+  const [saving, setSaving] = useState(false);
 
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState(false);
@@ -529,26 +563,42 @@ export function BookingDetail() {
       <AdminLayout judul="Detail booking" sub="Booking tidak ditemukan." {...layoutProps}>
         <Gaya />
         <Link to="/dashboard/booking" className="bbtn back">‹ Jadwal booking</Link>
-        <section className="card"><p className="empty">Booking dengan kode “{kode}” tidak ada. Mungkin sudah tidak tersedia pada data contoh hari ini.</p></section>
+        <section className="card"><p className="empty">{state.error ? `Belum bisa memuat data: ${state.error}` : !state.loaded ? "Memuat booking…" : `Booking dengan kode “${kode}” tidak ditemukan.`}</p></section>
       </AdminLayout>
     );
   }
 
-  const batal = b.status === "dibatalkan";
+  const batal = b.status !== "terjadwal";
 
   function mulaiUbah() {
     setMeja(b.meja); setTgl(b.tanggal); setPilih({ mulai: b.mulai, selesai: b.selesai }); setErr(""); setKonfirm(false); setEdit(true);
   }
-  function simpanUbah() {
+  async function simpanUbah() {
     const msg = cekJadwal({ meja, tanggal: tgl, pilih, kecuali: b.kode });
     if (msg) return setErr(msg);
-    ubahBooking(b.kode, { meja, tanggal: tgl, mulai: pilih.mulai, selesai: pilih.selesai });
-    setEdit(false);
-    return setErr("");
+    setSaving(true);
+    try {
+      await ubahJadwal(b.kode, { meja, tanggal: tgl, mulai: pilih.mulai, selesai: pilih.selesai });
+      setEdit(false);
+      return setErr("");
+    } catch (e) {
+      return setErr(e.message);
+    } finally {
+      setSaving(false);
+    }
   }
-  function batalkan() {
-    ubahBooking(b.kode, { status: "dibatalkan" });
-    setKonfirm(false);
+  async function batalkan() {
+    setSaving(true);
+    try {
+      await batalkanBooking(b.kode);
+      setKonfirm(false);
+      setErr("");
+    } catch (e) {
+      setKonfirm(false);
+      setErr(e.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -595,17 +645,17 @@ export function BookingDetail() {
             <div className="confirm" role="alertdialog" aria-label="Konfirmasi pembatalan">
               <p>Batalkan booking <b>{b.kode}</b>? Slot {rentangJam(b)} di {namaMeja(b.meja)} akan dibuka kembali.</p>
               <div className="acts">
-                <button type="button" className="bbtn bbtn--primary" onClick={batalkan}>Ya, batalkan</button>
+                <button type="button" className="bbtn bbtn--primary" onClick={batalkan} disabled={saving}>Ya, batalkan</button>
                 <button type="button" className="bbtn" onClick={() => setKonfirm(false)}>Tidak</button>
               </div>
             </div>
           )}
 
           <div className="acts">
-            {batal && <span className="acts__note">Booking ini sudah dibatalkan dan tidak bisa diubah.</span>}
+            {batal && <span className="acts__note">Booking ini sudah {LABEL[b.status].toLowerCase()} dan tidak bisa diubah.</span>}
             {edit ? (
               <>
-                <button type="button" className="bbtn bbtn--primary" onClick={simpanUbah}>Simpan perubahan</button>
+                <button type="button" className="bbtn bbtn--primary" onClick={simpanUbah} disabled={saving}>{saving ? "Menyimpan…" : "Simpan perubahan"}</button>
                 <button type="button" className="bbtn" onClick={() => { setEdit(false); setErr(""); }}>Batal ubah</button>
               </>
             ) : (
@@ -626,4 +676,4 @@ export function BookingDetail() {
     </AdminLayout>
   );
 }
-export { useBookings, hariIni, namaMeja, NOW_DEMO };
+export { useBookings, hariIni, namaMeja };

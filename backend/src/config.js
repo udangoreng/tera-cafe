@@ -17,7 +17,7 @@ module.exports = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   ai: {
     url: (process.env.AI_SERVICE_URL || '').replace(/\/$/, ''),
-    key: process.env.AI_SERVICE_KEY || '',
+    key: process.env.AI_SERVICE_KEY || process.env.SERVICE_API_KEY || '',
     timeoutMs: Number(process.env.AI_TIMEOUT_MS) || 8000,
   },
   telegram: {

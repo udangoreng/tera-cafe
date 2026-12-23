@@ -1,6 +1,9 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { useBookings, hariIni, namaMeja, NOW_DEMO } from "./booking";
+import {
+  auth, getStaffOverview, getAnalytics, getDsSummary, getForecast, getWeeklySummary,
+  getStaffFeedback, createPromoDraft,
+} from "../../services/api";
 
 /* ============================================================
    DASHBOARD ADMIN TERA — satu file (kerangka + halaman Ringkasan)
@@ -14,7 +17,9 @@ import { useBookings, hariIni, namaMeja, NOW_DEMO } from "./booking";
 
    Menu sidebar diatur di array NAV. Kalau halaman Booking / Kelola menu
    sudah ada, ubah  ready: false  menjadi  ready: true.
-   Semua angka masih DATA CONTOH. Nanti ganti dengan data dari API.
+   Semua angka diambil dari back-end Express (/staff/overview, /owner/*).
+   Bila database belum punya riwayat sesi, indikator memakai data simulasi
+   dari layanan Data Science dan diberi label "Data simulasi".
    ============================================================ */
 
 /* ############################################################
@@ -22,10 +27,12 @@ import { useBookings, hariIni, namaMeja, NOW_DEMO } from "./booking";
    ############################################################ */
 /* ---------------- Menu sidebar ---------------- */
 const NAV = [
-  { to: "/dashboard", icon: "grid", label: "Ringkasan", ready: true, end: true },
+  { to: "/dashboard", icon: "grid", label: "Ringkasan", ready: true, end: true, owner: true },
+  { to: "/staff", icon: "table", label: "Operasional", ready: true },
   { to: "/dashboard/booking", icon: "calendar", label: "Booking", ready: true },
-  { to: "/dashboard/menu", icon: "book", label: "Kelola menu", ready: true },
+  { to: "/dashboard/menu", icon: "book", label: "Kelola menu", ready: true, owner: true },
 ];
+const jamWib = () => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).replace(":", ".");
 
 /* ---------------- CSS bersama ---------------- */
 export const layoutCss = `
@@ -221,10 +228,16 @@ export function AdminLayout({ judul, q = "", setQ, placeholder = "Cari kode atau
   const { pathname } = useLocation();
 
   const tanggal = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const isOwner = (auth.getUser() || {}).role === "owner";
+  const nav = NAV.filter((n) => !n.owner || isOwner);
+  const [clock, setClock] = useState(jamWib);
+  useEffect(() => {
+    const id = setInterval(() => setClock(jamWib()), 30000);
+    return () => clearInterval(id);
+  }, []);
 
   function keluar() {
-    localStorage.removeItem("tera_admin");
-    window.location.href = "/login";
+    auth.logout();
   }
 
   /* pindah halaman: tutup menu geser + notifikasi, kembali ke atas */
@@ -255,10 +268,10 @@ export function AdminLayout({ judul, q = "", setQ, placeholder = "Cari kode atau
       <div className="adm">
         {/* ===== SIDEBAR ===== */}
         <aside className={`side ${drawer ? "is-open" : ""}`} aria-label="Menu admin">
-          <Link to="/dashboard" className="brand"><b>tera</b><small>Cafe &amp; Billiard</small></Link>
+          <Link to={isOwner ? "/dashboard" : "/staff"} className="brand"><b>tera</b><small>Cafe &amp; Billiard</small></Link>
           <p className="side__label">Operasional</p>
           <nav className="side__nav">
-            {NAV.map((n) =>
+            {nav.map((n) =>
               n.ready ? (
                 <NavLink key={n.to} to={n.to} end={n.end} className="nav-btn">
                   <Icon name={n.icon} />{n.label}
@@ -279,7 +292,7 @@ export function AdminLayout({ judul, q = "", setQ, placeholder = "Cari kode atau
         {/* ===== KONTEN ===== */}
         <main className="main">
           <div className="mbar">
-            <Link to="/dashboard" className="brand"><b>tera</b><small>Cafe &amp; Billiard</small></Link>
+            <Link to={isOwner ? "/dashboard" : "/staff"} className="brand"><b>tera</b><small>Cafe &amp; Billiard</small></Link>
             <button type="button" className="burger" onClick={() => setDrawer(true)} aria-label="Buka menu" aria-expanded={drawer}>
               <Icon name="menu" />
             </button>
@@ -289,7 +302,7 @@ export function AdminLayout({ judul, q = "", setQ, placeholder = "Cari kode atau
             <div>
               <p className="eyebrow">Area admin</p>
               <h1>{judul}</h1>
-              <p className="top__date">{tanggal} · 14.00 WIB</p>
+              <p className="top__date">{tanggal} · {clock} WIB</p>
             </div>
             <div className="top__tools">
               {setQ && (
@@ -382,36 +395,16 @@ const css = `
 `;
 
 /* ============================================================
-   DATA CONTOH (bukan data asli). Nanti ganti dengan data dari API.
+   KONSTANTA & HELPER
    ============================================================ */
-const JAM_DATA = [[10, 36], [12, 48], [14, 54], [16, 62], [18, 78], [20, 92], [22, 88], [23, 72]];
-
-const MEJA = [
-  { id: 1, nama: "Meja 01", status: "terpakai", info: "Sesi 13.00–15.00" },
-  { id: 2, nama: "Meja 02", status: "kosong", info: "Siap konfirmasi A001" },
-  { id: 3, nama: "Meja 03", status: "terpakai", info: "Sesi 14.00–15.30" },
-];
-
-const ANTREAN = [
-  { kode: "A001", nama: "Pemain demo 01", meja: "Meja 02", durasi: "1 jam", status: "dipanggil", batas: "14.10" },
-  { kode: "A002", nama: "Pemain demo 02", meja: "Bebas", durasi: "1 jam", status: "menunggu" },
-  { kode: "A003", nama: "Pemain demo 03", meja: "Bebas", durasi: "1 jam", status: "menunggu" },
-  { kode: "B014", nama: "Booking demo", meja: "Meja 01", durasi: "15.00–16.00", status: "terjadwal", mulai: "15.00" },
-];
-
-const STATUS_LABEL = { terpakai: "Terpakai", kosong: "Kosong", dipanggil: "Dipanggil", menunggu: "Menunggu", terjadwal: "Terjadwal" };
+const BUKA = 10;
+const TUTUP = 24;
+const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"]; // indeks = weekday back-end (0 = Minggu)
+const STATUS_LABEL = { terpakai: "Terpakai", kosong: "Kosong", antrean: "Ditahan", dipanggil: "Dipanggil", menunggu: "Menunggu", terjadwal: "Terjadwal" };
 const pad = (n) => String(n).padStart(2, "0");
-const jam = (h) => `${pad(h)}.00`;
-
-function rentang7Hari() {
-  const b = new Date();
-  const a = new Date(b);
-  a.setDate(b.getDate() - 6);
-  const bln = (d) => d.toLocaleDateString("id-ID", { month: "short" });
-  return a.getMonth() === b.getMonth()
-    ? `${a.getDate()}–${b.getDate()} ${bln(b)} ${b.getFullYear()}`
-    : `${a.getDate()} ${bln(a)} – ${b.getDate()} ${bln(b)} ${b.getFullYear()}`;
-}
+const jam = (h) => `${pad(Math.floor(h))}.${h % 1 ? "30" : "00"}`;
+const namaMeja = (n) => `Meja ${pad(n)}`;
+const wibHHMM = (iso) => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)).replace(":", ".");
 
 /* ---------------- Grafik garis halus ---------------- */
 /* Interpolasi monoton (tidak "melambung" melewati data) -> kurva Bezier */
@@ -509,7 +502,7 @@ function HourChart({ data }) {
           </span>
         )}
       </div>
-      <p className="card__note">Puncak periode contoh: {data[peak][1]}% pada pukul {jam(data[peak][0])}.</p>
+      <p className="card__note">Puncak pada pukul {jam(data[peak][0])} (jam paling ramai = 100%).</p>
     </>
   );
 }
@@ -537,61 +530,196 @@ function QueueTable({ rows }) {
   );
 }
 
+/* ---------------- CSS tambahan halaman Ringkasan ---------------- */
+const extraCss = `
+.insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.ins { background: var(--cream); border-radius: 14px; padding: 14px 16px; }
+.ins small { display: block; color: var(--muted); font-size: .76rem; margin-bottom: 4px; }
+.ins b { color: var(--green); font-size: 1.05rem; }
+.dflt { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dsel { height: 40px; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 0 14px; font-weight: 700; font-size: .82rem; color: var(--green); }
+.dbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 20px; border-radius: 99px; border: 1px solid var(--green-soft); background: var(--green-soft); color: #fff; font-weight: 700; font-size: .84rem; cursor: pointer; }
+.dbtn:hover:not(:disabled) { background: var(--green); }
+.dbtn:disabled { opacity: .55; cursor: not-allowed; }
+.dbtn--ghost { background: #fff; color: var(--green); border-color: var(--line); }
+.dnote { color: var(--muted); font-size: .84rem; margin-top: 10px; }
+.derr { background: #fbe8e2; color: #963c34; border-radius: 12px; padding: 10px 14px; font-size: .86rem; margin-top: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { background: #d8f0dc; color: #1c6b36; border-radius: 99px; padding: 6px 14px; font-size: .8rem; font-weight: 700; }
+.dtext { width: 100%; min-height: 130px; margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; font: inherit; font-size: .9rem; color: var(--ink); background: #fff; resize: vertical; }
+.fbl { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.fbl li { border-top: 1px solid #e3dccb; padding-top: 10px; font-size: .88rem; }
+.fbl small { display: block; color: var(--muted); margin-top: 2px; }
+.pill--positif { background: #d8f0dc; color: #1c6b36; }
+.pill--negatif { background: #fde0d0; color: #b04a17; }
+.pill--belum { background: #ece9dc; color: #4b5a54; }
+`;
+
+const KPI_LABEL = { jamRamai: "Jam paling ramai", jamSepi: "Jam paling sepi", hariRamai: "Hari paling ramai", mejaTerbanyak: "Meja paling sering dipakai", durasi: "Rata-rata lama bermain", terlambat: "Giliran terlambat" };
+
+/* Samakan bentuk indikator dari database (analytics) atau layanan DS (kpis simulasi) */
+function indikator(an, ds) {
+  if (an && an.totalSesi > 0) {
+    const j = (h) => (h === null ? "–" : jam(h));
+    return {
+      sumber: "database",
+      total: an.totalSesi,
+      item: {
+        jamRamai: j(an.jamRamai), jamSepi: j(an.jamSepi),
+        hariRamai: an.hariRamai === null ? "–" : HARI[an.hariRamai],
+        mejaTerbanyak: an.mejaTerpopuler ? namaMeja(an.mejaTerpopuler) : "–",
+        durasi: an.rataRataDurasiMenit === null ? "–" : `${an.rataRataDurasiMenit} menit`,
+        terlambat: an.persenGiliranTerlambat === null ? "–" : `${an.persenGiliranTerlambat}%`,
+      },
+      jamData: an.sesiPerJam.map((v, h) => [h, v]).filter(([h]) => h >= BUKA && h < TUTUP),
+    };
+  }
+  const k = ds && ds.kpis;
+  if (k) {
+    return {
+      sumber: "simulasi",
+      total: k.total_sesi,
+      item: {
+        jamRamai: k.jam_ramai, jamSepi: k.jam_sepi, hariRamai: k.hari_ramai, mejaTerbanyak: k.meja_terbanyak,
+        durasi: `${k.rata_durasi_menit} menit`, terlambat: `${k.persen_terlambat}%`,
+      },
+      jamData: Object.entries(k.per_jam).map(([h, v]) => [parseInt(h, 10), v]).filter(([h]) => h >= BUKA && h < TUTUP).sort((a, b) => a[0] - b[0]),
+    };
+  }
+  return null;
+}
+
+/* Skala grafik 0–100% terhadap jam paling ramai */
+function keRelatif(data) {
+  const max = Math.max(...data.map((d) => d[1]));
+  return max > 0 ? data.map(([h, v]) => [h, Math.round((v / max) * 100)]) : [];
+}
+
 /* ---------------- HALAMAN RINGKASAN ---------------- */
 function Dashboard() {
   const [q, setQ] = useState("");
-  const rentang = useMemo(rentang7Hari, []);
-  const bookings = useBookings();
+  const [fHari, setFHari] = useState("semua");
+  const [fMeja, setFMeja] = useState("semua");
 
-  const terpakai = MEJA.filter((m) => m.status === "terpakai").length;
-  const dipanggil = ANTREAN.filter((a) => a.status === "dipanggil");
-  const menunggu = ANTREAN.filter((a) => a.status === "menunggu");
-  const antrean = dipanggil.length + menunggu.length;
+  const [ov, setOv] = useState(null);
+  const [ovErr, setOvErr] = useState("");
+  const [an, setAn] = useState(null);
+  const [ds, setDs] = useState(null);
+  const [anErr, setAnErr] = useState("");
+  const [fc, setFc] = useState(null);
+  const [fcErr, setFcErr] = useState("");
+  const [ws, setWs] = useState(null);
+  const [wsErr, setWsErr] = useState("");
+  const [fbs, setFbs] = useState([]);
+  const [promo, setPromo] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [promoErr, setPromoErr] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  /* status meja, antrean, booking: diperbarui tiap 10 detik */
+  const muatOverview = useCallback(async () => {
+    try { setOv(await getStaffOverview()); setOvErr(""); } catch (e) { setOvErr(e.message); }
+  }, []);
+  useEffect(() => {
+    muatOverview();
+    const id = setInterval(muatOverview, 10000);
+    return () => clearInterval(id);
+  }, [muatOverview]);
+
+  /* indikator + grafik: ikut filter hari & meja */
+  useEffect(() => {
+    let batal = false;
+    (async () => {
+      try {
+        const params = {};
+        if (fHari !== "semua") params.hari = Number(fHari);
+        if (fMeja !== "semua") params.meja = Number(fMeja);
+        const a = await getAnalytics(params);
+        if (batal) return;
+        setAn(a);
+        setAnErr("");
+        if (!a.totalSesi) {
+          const dsParams = {};
+          if (fHari !== "semua") dsParams.hari = HARI[Number(fHari)] === "Minggu" ? "Minggu" : HARI[Number(fHari)];
+          if (fMeja !== "semua") dsParams.meja = Number(fMeja);
+          try { const d = await getDsSummary(dsParams); if (!batal) setDs(d); } catch { if (!batal) setDs(null); }
+        } else setDs(null);
+      } catch (e) { if (!batal) setAnErr(e.message); }
+    })();
+    return () => { batal = true; };
+  }, [fHari, fMeja]);
+
+  /* prediksi, ringkasan mingguan, feedback: sekali saat halaman dibuka */
+  useEffect(() => {
+    getForecast().then((d) => { setFc(d); setFcErr(""); }).catch((e) => setFcErr(e.message));
+    getWeeklySummary().then((d) => { setWs(d); setWsErr(""); }).catch((e) => setWsErr(e.message));
+    getStaffFeedback().then((d) => setFbs(d.slice(0, 5))).catch(() => setFbs([]));
+  }, []);
+
+  async function buatPromo() {
+    setPromoBusy(true); setPromoErr(""); setCopied(false);
+    try { const r = await createPromoDraft(); setPromo(r.caption); } catch (e) { setPromoErr(e.message); } finally { setPromoBusy(false); }
+  }
+  async function salin() {
+    try { await navigator.clipboard.writeText(promo); setCopied(true); } catch { setPromoErr("Salin otomatis tidak didukung browser ini. Blok teksnya lalu salin manual."); }
+  }
+
+  /* --- turunan dari overview --- */
+  const meja = (ov && ov.meja) || [];
+  const antreanAll = (ov && ov.antrean) || [];
+  const dipanggil = antreanAll.filter((a) => a.status === "dipanggil");
+  const menunggu = antreanAll.filter((a) => a.status === "menunggu");
+  const booking = (ov && ov.booking) || [];
+  const terpakai = meja.filter((m) => m.status !== "kosong").length;
   const giliran = dipanggil[0];
+  const berikut = booking.find((b) => b.mulai >= Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", hourCycle: "h23" }).format(new Date()))) || booking[0];
+  const namaById = Object.fromEntries(meja.map((m) => [m.id, m.nama]));
 
-  /* data booking dari halaman Booking */
-  const booking = bookings
-    .filter((b) => b.tanggal === hariIni() && b.status === "terjadwal")
-    .sort((a, b) => a.mulai - b.mulai);
-  const berikut = booking.find((b) => b.mulai >= NOW_DEMO);
-  const barisBooking = booking.map((b) => ({
-    kode: b.kode, nama: b.nama, meja: namaMeja(b.meja),
-    durasi: `${jam(b.mulai)}–${jam(b.selesai)}`,
-    status: "terjadwal", link: `/dashboard/booking/${b.kode}`,
+  const barisAntrean = antreanAll.map((a) => ({
+    kode: a.kode, nama: a.nama,
+    meja: a.status === "dipanggil" ? namaById[a.mejaId] || namaMeja(a.mejaId) : a.pref === "any" ? "Bebas" : namaById[a.pref] || namaMeja(a.pref),
+    durasi: a.durasi ? `${a.durasi} jam` : "–",
+    status: a.status,
   }));
-
+  const barisBooking = booking.map((b) => ({ kode: b.kode, nama: b.nama, meja: b.meja, durasi: `${jam(b.mulai)}–${jam(b.selesai)}`, status: "terjadwal", link: `/dashboard/booking/${b.kode}` }));
   const query = q.trim().toLowerCase();
-  const rows = [...ANTREAN.filter((a) => a.status !== "terjadwal"), ...barisBooking]
-    .filter((r) => !query || [r.kode, r.nama, r.meja].some((x) => x.toLowerCase().includes(query)));
+  const rows = [...barisAntrean, ...barisBooking].filter((r) => !query || [r.kode, r.nama, r.meja].some((x) => String(x).toLowerCase().includes(query)));
 
   const notif = [];
-  if (giliran) notif.push({ judul: `${giliran.kode} dipanggil ke ${giliran.meja}`, sub: `Batas hadir pukul ${giliran.batas} WIB` });
-  if (berikut) notif.push({ judul: `Booking ${berikut.kode} pukul ${jam(berikut.mulai)}`, sub: `${namaMeja(berikut.meja)} · ${berikut.nama}` });
-  notif.push({ judul: `${menunggu.length} pemain menunggu giliran`, sub: "Data contoh" });
+  if (giliran) notif.push({ judul: `${giliran.kode} dipanggil ke ${namaById[giliran.mejaId] || "meja"}`, sub: `Batas hadir pukul ${wibHHMM(giliran.batasDatang)} WIB` });
+  if (berikut) notif.push({ judul: `Booking ${berikut.kode} pukul ${jam(berikut.mulai)}`, sub: `${berikut.meja} · ${berikut.nama}` });
+  if (menunggu.length) notif.push({ judul: `${menunggu.length} pemain menunggu giliran` });
+
+  const ind = indikator(an, ds);
+  const dataJam = ind ? keRelatif(ind.jamData) : [];
+  const sentimen = an && an.sentimen;
 
   return (
     <AdminLayout judul="Selamat datang, tim Tera." q={q} setQ={setQ} placeholder="Cari kode atau meja" notif={notif}>
       <style>{css}</style>
+      <style>{extraCss}</style>
+
+      {ovErr && <p className="derr" role="alert">Data operasional belum bisa dimuat: {ovErr}</p>}
 
       <section className="kpis" aria-label="Ringkasan hari ini">
         <article className="card kpi">
           <div className="kpi__top"><span className="ico-box"><Icon name="table" /></span><b>Meja terpakai</b></div>
           <div className="kpi__row">
-            <p className="kpi__num">{terpakai} / {MEJA.length}</p>
-            <span className="tag">{MEJA.length - terpakai} meja tersedia</span>
+            <p className="kpi__num">{ov ? `${terpakai} / ${meja.length}` : "…"}</p>
+            <span className="tag">{ov ? `${meja.length - terpakai} meja tersedia` : "Memuat"}</span>
           </div>
         </article>
         <article className="card kpi">
           <div className="kpi__top"><span className="ico-box"><Icon name="list" /></span><b>Antrean aktif</b></div>
           <div className="kpi__row">
-            <p className="kpi__num">{antrean}</p>
+            <p className="kpi__num">{ov ? dipanggil.length + menunggu.length : "…"}</p>
             <span className="tag">{dipanggil.length} dipanggil · {menunggu.length} menunggu</span>
           </div>
         </article>
         <article className="card kpi">
           <div className="kpi__top"><span className="ico-box"><Icon name="calendar" /></span><b>Booking terjadwal</b></div>
           <div className="kpi__row">
-            <p className="kpi__num">{booking.length}</p>
+            <p className="kpi__num">{ov ? booking.length : "…"}</p>
             <span className="tag">{berikut ? `Berikutnya pukul ${jam(berikut.mulai)}` : "Belum ada"}</span>
           </div>
         </article>
@@ -602,41 +730,116 @@ function Dashboard() {
           <div className="card__head">
             <div>
               <h2>Pemakaian menurut jam</h2>
-              <p className="card__sub">Rata-rata keterisian meja</p>
+              <p className="card__sub">Keramaian relatif per jam</p>
             </div>
-            <span className="tag">{rentang}</span>
+            <div className="dflt">
+              <select className="dsel" value={fHari} onChange={(e) => setFHari(e.target.value)} aria-label="Filter hari">
+                <option value="semua">Semua hari</option>
+                {HARI.map((h, i) => <option key={h} value={i}>{h}</option>)}
+              </select>
+              <select className="dsel" value={fMeja} onChange={(e) => setFMeja(e.target.value)} aria-label="Filter meja">
+                <option value="semua">Semua meja</option>
+                {(meja.length ? meja : [{ id: 1 }, { id: 2 }, { id: 3 }]).map((m) => <option key={m.id} value={m.id}>{namaMeja(m.id)}</option>)}
+              </select>
+              {ind && <span className="tag">{ind.sumber === "simulasi" ? "Data simulasi" : `${ind.total} sesi`}</span>}
+            </div>
           </div>
-          <HourChart data={JAM_DATA} />
+          {anErr && <p className="derr" role="alert">Indikator belum bisa dimuat: {anErr}</p>}
+          {dataJam.length > 1 ? (
+            <HourChart data={dataJam} />
+          ) : (
+            <p className="empty">{an || anErr ? "Belum ada data pemakaian untuk filter ini." : "Memuat grafik…"}</p>
+          )}
+          {ind && (
+            <div className="insights">
+              {Object.keys(KPI_LABEL).map((k) => <div className="ins" key={k}><small>{KPI_LABEL[k]}</small><b>{ind.item[k]}</b></div>)}
+            </div>
+          )}
+          {ind && ind.sumber === "simulasi" && <p className="dnote">Database belum punya riwayat sesi, jadi angka ini berasal dari data simulasi tim Data Science, bukan data operasional nyata.</p>}
         </section>
 
         <section className="card">
           <div className="card__head">
             <h2>Status meja</h2>
-            <span className="tag">14.00 WIB</span>
+            <span className="tag">{wibHHMM(new Date().toISOString())} WIB</span>
           </div>
           <div className="tlist">
-            {MEJA.map((m) => (
+            {meja.map((m) => (
               <div className="trow" key={m.id}>
                 <span className="ico-box"><Icon name="table" /></span>
                 <div><b>{m.nama}</b><small>{m.info}</small></div>
-                <span className={`pill pill--${m.status}`}>{STATUS_LABEL[m.status]}</span>
+                <span className={`pill pill--${m.status === "antrean" ? "dipanggil" : m.status}`}>{STATUS_LABEL[m.status]}</span>
               </div>
             ))}
+            {!ov && !ovErr && <p className="empty">Memuat status meja…</p>}
             {giliran && (
               <div className="called">
                 <span>Giliran dipanggil</span>
-                <b>{giliran.kode} · {giliran.meja}</b>
-                <small>Batas hadir pukul {giliran.batas} WIB</small>
+                <b>{giliran.kode} · {namaById[giliran.mejaId] || "meja"}</b>
+                <small>Batas hadir pukul {wibHHMM(giliran.batasDatang)} WIB</small>
               </div>
             )}
           </div>
         </section>
       </div>
 
+      <div className="grid2">
+        <section className="card">
+          <div className="card__head">
+            <div><h2>Prediksi keramaian</h2><p className="card__sub">Model Data Science, 7 hari ke depan</p></div>
+            <span className="tag">Data simulasi</span>
+          </div>
+          {fcErr && <p className="derr" role="alert">{fcErr}</p>}
+          {!fc && !fcErr && <p className="empty">Memuat prediksi…</p>}
+          {fc && (
+            <>
+              <p className="dnote">Model terpilih: <b>{fc.model_terpilih}</b>. Jam paling sepi yang diprediksi:</p>
+              <div className="chips">{(fc.slot_sepi || []).map((s) => <span className="chip" key={s}>{s}</span>)}</div>
+              {(fc.keterbatasan || []).length > 0 && <p className="dnote">Keterbatasan: {fc.keterbatasan[0]}</p>}
+            </>
+          )}
+          <div className="dflt" style={{ marginTop: 18 }}>
+            <button type="button" className="dbtn" onClick={buatPromo} disabled={promoBusy}>{promoBusy ? "Menyusun draf…" : "Buat draf caption promo"}</button>
+            {promo && <button type="button" className="dbtn dbtn--ghost" onClick={salin}>{copied ? "Tersalin ✓" : "Salin"}</button>}
+          </div>
+          {promoErr && <p className="derr" role="alert">{promoErr}</p>}
+          {promo && <textarea className="dtext" value={promo} onChange={(e) => { setPromo(e.target.value); setCopied(false); }} aria-label="Draf caption promo, bisa diubah" />}
+        </section>
+
+        <section className="card">
+          <div className="card__head">
+            <div><h2>Ringkasan mingguan</h2><p className="card__sub">Dari angka dasbor dan sentimen feedback</p></div>
+            {ws && <span className="tag">{ws.mingguMulai}</span>}
+          </div>
+          {wsErr && <p className="derr" role="alert">{wsErr}</p>}
+          {!ws && !wsErr && <p className="empty">Memuat ringkasan…</p>}
+          {ws && <p className="dnote" style={{ color: "var(--ink)" }}>{ws.adaData ? ws.ringkasan : "Belum ada data untuk minggu ini."}</p>}
+
+          <h2 style={{ marginTop: 22, fontSize: "1.05rem" }}>Kritik &amp; saran terbaru</h2>
+          {sentimen && (
+            <div className="chips">
+              <span className="chip">{sentimen.positif} positif</span>
+              <span className="chip" style={{ background: "#fde0d0", color: "#b04a17" }}>{sentimen.negatif} negatif</span>
+              {sentimen.belumDianalisis > 0 && <span className="chip" style={{ background: "#ece9dc", color: "#4b5a54" }}>{sentimen.belumDianalisis} belum dianalisis</span>}
+            </div>
+          )}
+          {fbs.length === 0 ? <p className="dnote">Belum ada kritik atau saran masuk.</p> : (
+            <ul className="fbl">
+              {fbs.map((f) => (
+                <li key={f.id}>
+                  {f.pesan}
+                  <small>{f.topik} · <span className={`pill pill--${f.sentimen || "belum"}`}>{f.sentimen || "belum dianalisis"}</span></small>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
       <section className="card">
         <div className="card__head">
           <h2>Antrean &amp; booking terbaru</h2>
-          <span className="tag">{antrean} antrean · {booking.length} booking</span>
+          <span className="tag">{dipanggil.length + menunggu.length} antrean · {booking.length} booking</span>
         </div>
         <QueueTable rows={rows} />
       </section>

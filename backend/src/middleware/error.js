@@ -13,7 +13,8 @@ function errorHandler(err, _req, res, _next) {
   res.status(status).json({
     success: false,
     code: err.code || 'INTERNAL_ERROR',
-    message: status >= 500 ? 'Terjadi kesalahan pada server. Coba lagi sebentar lagi.' : err.message,
+    // AppError sengaja ditulis ramah pengguna (mis. layanan AI mati); hanya error tak terduga yang disamarkan
+    message: status >= 500 && !(err instanceof AppError) ? 'Terjadi kesalahan pada server. Coba lagi sebentar lagi.' : err.message,
     details: err.details,
   });
 }

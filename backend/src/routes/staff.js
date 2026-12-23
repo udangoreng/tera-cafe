@@ -4,7 +4,7 @@ const core = require('../services/core');
 const { requireAuth } = require('../middleware/auth');
 const { validate } = require('../middleware/validate');
 const S = require('../validators/schemas');
-const { AppError, asyncH, wib } = require('../lib');
+const { AppError, asyncH, wib, addDays } = require('../lib');
 
 const r = express.Router();
 r.use(requireAuth()); // staff & owner
@@ -51,6 +51,19 @@ r.post('/bookings/:id/complete', validate(S.idParam, 'params'), asyncH(async (re
   await db.query(`UPDATE bookings SET status='selesai' WHERE id=$1`, [b.id]);
   ok(res, { id: b.id, status: 'selesai' });
 }));
+
+// Jadwal booking untuk halaman admin (semua status). Default: 60 hari ke belakang s.d. 60 hari ke depan.
+r.get('/bookings', validate(S.bookingRange, 'query'), asyncH(async (req, res) => {
+  const today = wib().date;
+  ok(res, await core.listBookings({ dari: req.query.dari || addDays(today, -60), sampai: req.query.sampai || addDays(today, 60) }));
+}));
+
+r.post('/bookings', validate(S.staffBooking), asyncH(async (req, res) => res.status(201).json({ success: true, data: await core.createBooking(req.body) })));
+
+r.patch('/bookings/:code', validate(S.codeParam, 'params'), validate(S.bookingReschedule), asyncH(async (req, res) =>
+  ok(res, await core.rescheduleBooking(req.params.code, req.body))));
+
+r.delete('/bookings/:code', validate(S.codeParam, 'params'), asyncH(async (req, res) => ok(res, await core.cancelBooking(req.params.code))));
 
 r.get('/feedback', asyncH(async (_req, res) => {
   const rows = await db.query('SELECT * FROM feedback ORDER BY id DESC LIMIT 200');

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { login as apiLogin, auth } from "../../services/api";
 import { useNavigate } from "react-router-dom";
 
 /* ============================================================
@@ -10,12 +11,10 @@ import { useNavigate } from "react-router-dom";
    public/images/admin/login-photo.jpg
    Kalau belum ada, area foto tampil gradien hijau.
 
-   MODE DEMO: selama DEMO = true, email & sandi apa saja bisa masuk.
-   Nanti set DEMO = false dan sambungkan ke API Express (lihat TODO).
+   Login terhubung ke back-end: POST /api/v1/auth/login (username + sandi).
+   Token JWT disimpan lewat services/api.js dan dikirim otomatis di setiap request.
    ============================================================ */
 
-const DEMO = true;
-const API = process.env.REACT_APP_API_URL || "http://localhost:5000/api/v1";
 const IMG = { photo: "/images/admin/login-photo.jpg" };
 
 /* ---------------- CSS ---------------- */
@@ -221,30 +220,16 @@ function Login() {
     setError("");
 
     if (!email.trim() || !sandi) {
-      setError("Isi email kerja dan kata sandi dulu.");
+      setError("Isi username dan kata sandi dulu.");
       return;
     }
 
     setLoading(true);
     try {
-      if (DEMO) {
-        await new Promise((r) => setTimeout(r, 600));
-        localStorage.setItem("tera_admin", "demo");
-        navigate("/dashboard");
-        return;
-      }
-
-      /* TODO: sambungkan ke backend Express
-         Endpoint contoh: POST /api/auth/login */
-      const res = await fetch(`${API}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, sandi }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Email atau kata sandi belum cocok.");
-      localStorage.setItem("tera_admin", data.token);
-      navigate("/dashboard");
+      const { token, user } = await apiLogin(email.trim(), sandi);
+      auth.save(token, user);
+      // staf -> halaman operasional, owner -> dasbor
+      navigate(user.role === "owner" ? "/dashboard" : "/staff", { replace: true });
     } catch (err) {
       setError(err.message || "Server belum bisa dihubungi. Coba lagi sebentar.");
     } finally {
@@ -291,13 +276,14 @@ function Login() {
 
             <form className="lg__form" onSubmit={kirim} noValidate>
               <div className="lg__field">
-                <label htmlFor="email">Email kerja</label>
+                <label htmlFor="email">Username</label>
                 <div className="lg__input">
                   <input
                     id="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="nama@contoh.com"
+                    type="text"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    placeholder="staff atau owner"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     aria-invalid={!!error && !email.trim()}

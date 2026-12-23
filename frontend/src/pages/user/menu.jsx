@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getMenu } from "../../services/api";
 
 /* ============================================================
    HALAMAN MENU TERA — satu file (struktur + CSS + JS)
@@ -339,6 +340,27 @@ const CATS = [
   { id: "indomie", no: "06", label: "Indomie Series" },
 ];
 
+/* ---------------- HARGA & STOK LIVE ----------------
+   Daftar di atas adalah tampilan dasar (sesuai poster). Bila back-end tersedia, harga dan status
+   "Habis" diambil dari GET /menu (diubah owner di Kelola menu), dicocokkan lewat nama item. */
+function useLiveMenu() {
+  const [byName, setByName] = useState(null);
+  useEffect(() => {
+    let batal = false;
+    getMenu().then((g) => {
+      if (batal) return;
+      const m = {};
+      Object.values(g || {}).forEach((subs) => Object.values(subs).forEach((items) => items.forEach((i) => { m[i.nama.toLowerCase()] = i; })));
+      setByName(m);
+    }).catch(() => { /* back-end belum tersedia: tetap pakai harga dasar */ });
+    return () => { batal = true; };
+  }, []);
+  return (items) => items.map(([nama, harga]) => {
+    const live = byName && byName[nama.toLowerCase()];
+    return live ? [nama, live.harga, live.tersedia] : [nama, harga, true];
+  });
+}
+
 /* ---------------- KOMPONEN KECIL ---------------- */
 function hideBroken(e) {
   e.currentTarget.style.visibility = "hidden";
@@ -347,9 +369,9 @@ function hideBroken(e) {
 function PriceList({ items }) {
   return (
     <ul className="plist">
-      {items.map(([nama, harga]) => (
-        <li key={nama}>
-          <span>{nama}</span>
+      {items.map(([nama, harga, ada = true]) => (
+        <li key={nama} style={ada ? undefined : { opacity: 0.55 }}>
+          <span>{nama}{!ada && <em style={{ marginLeft: 8, fontSize: ".72rem", fontStyle: "normal", fontWeight: 700, color: "#963c34" }}>Habis</em>}</span>
           <b>{rp(harga)}</b>
         </li>
       ))}
@@ -381,11 +403,11 @@ function Board({ poster, alt, items, dark, numbered }) {
           <span>Pilihan menu</span>
           <span>Harga (Rp)</span>
         </div>
-        {items.map(([nama, harga], i) => (
-          <div key={nama} className="board__row board__row--item">
+        {items.map(([nama, harga, ada = true], i) => (
+          <div key={nama} className="board__row board__row--item" style={ada ? undefined : { opacity: 0.55 }}>
             <div className="board__name">
               {numbered && <small>{String(i + 1).padStart(2, "0")}</small>}
-              <span>{nama}</span>
+              <span>{nama}{!ada && <em style={{ marginLeft: 8, fontSize: ".72rem", fontStyle: "normal", fontWeight: 700, color: "#963c34" }}>Habis</em>}</span>
             </div>
             <b>{rp(harga)}</b>
           </div>
@@ -397,6 +419,7 @@ function Board({ poster, alt, items, dark, numbered }) {
 
 /* ---------------- HALAMAN MENU ---------------- */
 function Menu() {
+  const live = useLiveMenu();
   return (
     <>
       <style>{css}</style>
@@ -441,17 +464,17 @@ function Menu() {
               <div className="mcol">
                 <div className="mcol__img"><img src={IMG.espresso} alt="Espresso based" onError={hideBroken} /></div>
                 <h3>Espresso based</h3>
-                <PriceList items={ESPRESSO} />
+                <PriceList items={live(ESPRESSO)} />
               </div>
               <div className="mcol">
                 <div className="mcol__img"><img src={IMG.iced} alt="Iced coffee" onError={hideBroken} /></div>
                 <h3>Iced coffee</h3>
-                <PriceList items={ICED} />
+                <PriceList items={live(ICED)} />
               </div>
               <aside className="sidecard">
                 <span className="eyebrow">Pelengkap minuman</span>
                 <h3>Add-on & lainnya</h3>
-                <PriceList items={ADDON} />
+                <PriceList items={live(ADDON)} />
                 <hr />
                 <h3>Manual brew</h3>
                 <p>V60 &amp; Tubruk.<br />Tanyakan biji kopi yang tersedia hari ini ke barista.</p>
@@ -482,7 +505,7 @@ function Menu() {
               <div className="mcol">
                 <div className="mcol__img"><img src={IMG.tea} alt="Tea based" onError={hideBroken} /></div>
                 <h3>Tea based</h3>
-                <PriceList items={TEA} />
+                <PriceList items={live(TEA)} />
               </div>
               <div className="tea__big">
                 <img src={IMG.matcha} alt="Matcha moment" loading="lazy" onError={hideBroken} />
@@ -490,7 +513,7 @@ function Menu() {
               </div>
               <div className="mcol">
                 <h3>Milk &amp; matcha</h3>
-                <PriceList items={MILK} />
+                <PriceList items={live(MILK)} />
               </div>
             </div>
           </section>
@@ -498,19 +521,19 @@ function Menu() {
           {/* ===== 04 MAKANAN ===== */}
           <section id="food" className="msec">
             <SectionHead eyebrow="04 / Comfort on every plate" title="Food & sharing" pill="Makanan" />
-            <Board poster={IMG.makanan} alt="Poster menu makanan Tera" items={FOOD} />
+            <Board poster={IMG.makanan} alt="Poster menu makanan Tera" items={live(FOOD)} />
           </section>
 
           {/* ===== 05 SNACKS ===== */}
           <section id="snacks" className="msec">
             <SectionHead eyebrow="05 / Made to share" title="Snacks" pill="Snacks" />
-            <Board poster={IMG.snacks} alt="Poster menu snacks Tera" items={SNACKS} />
+            <Board poster={IMG.snacks} alt="Poster menu snacks Tera" items={live(SNACKS)} />
           </section>
 
           {/* ===== 06 INDOMIE ===== */}
           <section id="indomie" className="msec">
             <SectionHead eyebrow="06 / Menu baru" title="Indomie Series" pill="Mi instan" />
-            <Board poster={IMG.indomie} alt="Poster Indomie Series Tera" items={INDOMIE} dark numbered />
+            <Board poster={IMG.indomie} alt="Poster Indomie Series Tera" items={live(INDOMIE)} dark numbered />
           </section>
 
           {/* ===== Add-on makanan ===== */}
@@ -520,7 +543,7 @@ function Menu() {
               <h3>Add-on makanan</h3>
             </div>
             <ul>
-              {ADDON_FOOD.map(([nama, harga]) => (
+              {live(ADDON_FOOD).map(([nama, harga]) => (
                 <li key={nama}>
                   <span>{nama}</span>
                   <b>Rp{rp(harga)}</b>

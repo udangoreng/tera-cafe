@@ -5,6 +5,7 @@ import Home from "./pages/user/home";
 import Menu from "./pages/user/menu";
 import Billiard from "./pages/user/billiard";
 import Bantuan from "./pages/user/bantuan";
+import Meja from "./pages/user/meja";
 
 /* halaman admin */
 import RequireAuth from "./pages/admin/RequireAuth";
@@ -23,18 +24,20 @@ function App() {
         <Route path="/menu" element={<Menu />} />
         <Route path="/billiard" element={<Billiard />} />
         <Route path="/bantuan" element={<Bantuan />} />
+        <Route path="/meja/:id" element={<Meja />} />
 
         {/* ----- login ----- */}
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
-
-        {/* ----- admin ----- */}
-        <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+        {/* ----- admin: owner & staf ----- */}
+        <Route path="/staff" element={<RequireAuth><Staff /></RequireAuth>} />
         <Route path="/dashboard/booking" element={<RequireAuth><Booking /></RequireAuth>} />
         <Route path="/dashboard/booking/baru" element={<RequireAuth><BookingBaru /></RequireAuth>} />
         <Route path="/dashboard/booking/:kode" element={<RequireAuth><BookingDetail /></RequireAuth>} />
-        <Route path="/staff" element={<RequireAuth><Staff /></RequireAuth>} />
-        <Route path="/dashboard/menu" element={<RequireAuth><KelolaMenu /></RequireAuth>} />
+
+        {/* ----- admin: khusus owner (back-end juga memeriksa role) ----- */}
+        <Route path="/dashboard" element={<RequireAuth role="owner"><Dashboard /></RequireAuth>} />
+        <Route path="/dashboard/menu" element={<RequireAuth role="owner"><KelolaMenu /></RequireAuth>} />
       </Routes>
     </BrowserRouter>
   );

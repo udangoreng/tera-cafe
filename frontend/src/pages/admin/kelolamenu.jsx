@@ -1,19 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { AdminLayout } from "./dashboard";
+import { getMenu, createMenuItem, updateMenuItem, deleteMenuItem } from "../../services/api";
 
-/* KELOLA MENU ADMIN (daftar, tambah, edit, hapus) — data contoh di localStorage */
-const KEY = "tera_menu_demo";
-const AWAL = [
-  ["Americano", 18000], ["Cafe Latte", 18000], ["Kopi Susu Aren", 18000], ["Iced Matcha", 19000],
-  ["Nasi Goreng", 19000], ["Chicken Katsu Curry", 21000], ["Onion Rings", 16000], ["Tempe Mendoan", 15000],
-].map(([nama, harga], i) => ({ id: i + 1, nama, harga }));
+/* KELOLA MENU ADMIN (daftar, tambah, edit, hapus, tandai habis) — terhubung ke back-end:
+   GET /menu, POST/PATCH/DELETE /owner/menu. Perubahan langsung tampil di halaman menu publik. */
+const NAMA_KATEGORI = { coffee: "Kopi", noncoffee: "Non-kopi", food: "Makanan", snack: "Camilan", snacks: "Camilan" };
+const labelGrup = (k, sk) => `${NAMA_KATEGORI[k] || k} · ${sk}`;
 
-function muat() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY));
-    if (Array.isArray(data)) return data;
-  } catch { /* pakai data awal */ }
-  return AWAL;
+function ratakan(grouped) {
+  const out = [];
+  Object.entries(grouped || {}).forEach(([kategori, subs]) => {
+    Object.entries(subs).forEach(([subkategori, items]) => {
+      items.forEach((i) => out.push({ id: i.id, nama: i.nama, harga: i.harga, tersedia: i.tersedia, kategori, subkategori }));
+    });
+  });
+  return out;
 }
 const angka = (s) => Number(String(s).replace(/\D/g, "").slice(0, 8));
 const ribuan = (n) => (n ? n.toLocaleString("id-ID") : "");
@@ -30,7 +31,8 @@ const css = `
 .mn-tbl th { text-align: left; font-size: .76rem; color: var(--muted); padding: 8px 12px 12px 0; }
 .mn-tbl td { padding: 10px 12px 10px 0; border-top: 1px solid #e3dccb; }
 .mn-tbl td:first-child { font-weight: 700; color: var(--green); }
-.mn-tbl th:first-child { width: 65%; }
+.mn-tbl th:first-child { width: 50%; }
+.mn-ok { background: #d8f0dc; color: #1c6b36; border-radius: 14px; padding: 12px 18px; font-size: .88rem; font-weight: 700; margin-bottom: 14px; }
 .mn-aksi { display: flex; gap: 8px; }
 .mn-split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
 .mn-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 18px; margin: 20px 0; padding: 20px 0; border-block: 1px solid #e3dccb; }
@@ -64,15 +66,26 @@ const css = `
 `;
 
 export default function KelolaMenu() {
-  const [menu, setMenu] = useState(muat);
+  const [menu, setMenu] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [muatErr, setMuatErr] = useState("");
   const [q, setQ] = useState("");
   const [form, setForm] = useState(null); // null = daftar; id null = tambah
   const [hapus, setHapus] = useState(null);
   const [err, setErr] = useState("");
+  const [sibuk, setSibuk] = useState(false);
+  const [flash, setFlash] = useState("");
+
+  const muat = useCallback(async () => {
+    try { setMenu(ratakan(await getMenu())); setMuatErr(""); } catch (e) { setMuatErr(e.message); } finally { setMemuat(false); }
+  }, []);
+  useEffect(() => { muat(); }, [muat]);
 
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(menu)); } catch { /* abaikan */ }
-  }, [menu]);
+    if (!flash) return undefined;
+    const t = setTimeout(() => setFlash(""), 4000);
+    return () => clearTimeout(t);
+  }, [flash]);
 
   useEffect(() => {
     const esc = (e) => e.key === "Escape" && setHapus(null);
@@ -80,20 +93,45 @@ export default function KelolaMenu() {
     return () => document.removeEventListener("keydown", esc);
   }, []);
 
+  const grup = [...new Map(menu.map((m) => [`${m.kategori}|${m.subkategori}`, m])).values()];
   const edit = form && form.id !== null;
   const buka = (data) => { setForm(data); setErr(""); setQ(""); };
   const cari = (v) => { setQ(v); setForm(null); };
   const rows = menu.filter((m) => m.nama.toLowerCase().includes(q.trim().toLowerCase()));
 
-  function simpan(e) {
+  async function simpan(e) {
     e.preventDefault();
+    if (sibuk) return undefined;
     const nama = form.nama.trim();
     if (!nama) return setErr("Isi nama menu.");
     if (!form.harga) return setErr("Isi harga menu.");
     if (menu.some((m) => m.id !== form.id && m.nama.toLowerCase() === nama.toLowerCase())) return setErr("Nama menu sudah ada.");
-    const item = { id: edit ? form.id : Date.now(), nama, harga: form.harga };
-    setMenu(edit ? menu.map((m) => (m.id === item.id ? item : m)) : [...menu, item]);
-    return setForm(null);
+    setSibuk(true);
+    try {
+      if (edit) {
+        await updateMenuItem(form.id, { name: nama, price: form.harga });
+      } else {
+        const [kategori, subkategori] = (form.grup || "").split("|");
+        if (!kategori) { setSibuk(false); return setErr("Pilih kategori menu."); }
+        await createMenuItem({ category: kategori, subcategory: subkategori, name: nama, price: form.harga });
+      }
+      await muat();
+      setFlash(edit ? "Perubahan menu tersimpan." : "Menu baru ditambahkan.");
+      return setForm(null);
+    } catch (e2) {
+      return setErr(e2.message);
+    } finally {
+      setSibuk(false);
+    }
+  }
+
+  async function ubahStok(m) {
+    try { await updateMenuItem(m.id, { available: !m.tersedia }); await muat(); } catch (e) { setMuatErr(e.message); }
+  }
+
+  async function hapusItem() {
+    setSibuk(true);
+    try { await deleteMenuItem(hapus.id); await muat(); setFlash("Menu dihapus."); } catch (e) { setMuatErr(e.message); } finally { setSibuk(false); setHapus(null); }
   }
 
   const judul = !form ? "Kelola menu" : edit ? "Edit menu" : "Tambah menu";
@@ -104,20 +142,24 @@ export default function KelolaMenu() {
     <AdminLayout judul={judul} sub={sub} q={q} setQ={cari} placeholder="Cari nama menu">
       <style>{css}</style>
 
+      {flash && <p className="mn-ok" role="status">{flash}</p>}
+      {muatErr && <p className="mn-err" role="alert">{muatErr}</p>}
+
       {!form ? (
         <section className="card">
           <div className="card__head">
             <div><h2>Katalog menu</h2><p className="card__sub">Kelola nama dan harga menu Tera.</p></div>
-            <button type="button" className="mn-btn mn-btn--utama" onClick={() => buka({ id: null, nama: "", harga: 0 })}>+ Tambah menu</button>
+            <button type="button" className="mn-btn mn-btn--utama" onClick={() => buka({ id: null, nama: "", harga: 0, grup: grup[0] ? `${grup[0].kategori}|${grup[0].subkategori}` : "" })}>+ Tambah menu</button>
           </div>
-          {rows.length === 0 ? <p className="empty">Menu tidak ditemukan.</p> : (
+          {memuat ? <p className="empty">Memuat menu…</p> : rows.length === 0 ? <p className="empty">Menu tidak ditemukan.</p> : (
             <table className="mn-tbl">
-              <thead><tr><th>Nama menu</th><th>Harga</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Nama menu</th><th>Harga</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody>
                 {rows.map((m) => (
                   <tr key={m.id}>
                     <td>{m.nama}</td>
                     <td>{rupiah(m.harga)}</td>
+                    <td><button type="button" className="mn-btn" onClick={() => ubahStok(m)} aria-label={`${m.nama}: ${m.tersedia ? "tersedia, ketuk untuk tandai habis" : "habis, ketuk untuk tandai tersedia"}`}>{m.tersedia ? "Tersedia" : "Habis"}</button></td>
                     <td>
                       <div className="mn-aksi">
                         <button type="button" className="mn-btn" onClick={() => buka(m)}>Edit</button>
@@ -150,10 +192,21 @@ export default function KelolaMenu() {
                   </span>
                 </label>
               </div>
+              <label className="mn-fld" style={{ marginBottom: 18 }}>Kategori
+                {edit ? (
+                  <span className="mn-box mn-box--isi">{labelGrup(form.kategori, form.subkategori)}</span>
+                ) : (
+                  <span className="mn-box">
+                    <select value={form.grup} onChange={(e) => { setForm({ ...form, grup: e.target.value }); setErr(""); }} style={{ border: 0, outline: 0, background: "transparent", width: "100%", font: "inherit" }}>
+                      {grup.map((g) => <option key={`${g.kategori}|${g.subkategori}`} value={`${g.kategori}|${g.subkategori}`}>{labelGrup(g.kategori, g.subkategori)}</option>)}
+                    </select>
+                  </span>
+                )}
+              </label>
               {err && <p className="mn-err" role="alert">{err}</p>}
               <div className="mn-acts">
                 <button type="button" className="mn-btn" onClick={() => setForm(null)}>Batal</button>
-                <button type="submit" className="mn-btn mn-btn--utama">{edit ? "Simpan perubahan" : "Simpan menu"}</button>
+                <button type="submit" className="mn-btn mn-btn--utama" disabled={sibuk}>{sibuk ? "Menyimpan…" : edit ? "Simpan perubahan" : "Simpan menu"}</button>
               </div>
             </form>
             <aside className="mn-info">
@@ -175,7 +228,7 @@ export default function KelolaMenu() {
             <div className="mn-item"><b>{hapus.nama}</b><span>{rupiah(hapus.harga)}</span></div>
             <div className="mn-acts">
               <button type="button" className="mn-btn" autoFocus onClick={() => setHapus(null)}>Batal</button>
-              <button type="button" className="mn-btn mn-btn--merah" onClick={() => { setMenu(menu.filter((m) => m.id !== hapus.id)); setHapus(null); }}>Hapus menu</button>
+              <button type="button" className="mn-btn mn-btn--merah" onClick={hapusItem} disabled={sibuk}>{sibuk ? "Menghapus…" : "Hapus menu"}</button>
             </div>
           </div>
         </div>

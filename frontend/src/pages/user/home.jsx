@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { sendChatMessage } from "../../services/chatApi";
+import { sendChatMessage, toHistory } from "../../services/chatApi";
+import useLiveTables from "../../hooks/useLiveTables";
 /* ============================================================
    BERANDA TERA — satu file (struktur + CSS + JS), seperti beranda.blade.php
    GAMBAR: simpan di  frontend/public/images/  lalu ganti nama di objek IMG.
@@ -347,12 +348,7 @@ const IMG = {
   gallery3: "/images/gallery-3.jpg",   // minuman biru
 };
 
-/* Data sementara. Nanti bisa diganti hasil fetch dari API Express. */
-const TABLES = [
-  { id: 1, nama: "Meja 01", status: "terpakai", siang: "Rp30.000/jam", malam: "Rp35.000/jam" },
-  { id: 2, nama: "Meja 02", status: "kosong", siang: "Rp20.000/jam", malam: "Rp25.000/jam" },
-  { id: 3, nama: "Meja 03", status: "terpakai", siang: "Rp20.000/jam", malam: "Rp25.000/jam" },
-];
+const rpJam = (n) => `Rp${Number(n).toLocaleString("id-ID")}/jam`;
 
 const STATUS_LABEL = { kosong: "Kosong", terpakai: "Terpakai", antrean: "Antre" };
 
@@ -429,6 +425,7 @@ function ChatWidget() {
       const data = await sendChatMessage({
         pesan: val,
         sessionId: sessionId.current,
+        history: toHistory(messages.slice(1)), // lewati sapaan awal
       });
 
       setMessages((current) => [
@@ -439,7 +436,6 @@ function ChatWidget() {
           action: data.aksi || null,
         },
       ]);
-      console.info("Sumber jawaban Asisten Tera:", data.sumber || "tidak diketahui");
     } catch (error) {
       setMessages((current) => [
         ...current,
@@ -531,6 +527,7 @@ function ChatWidget() {
 }
 
 function Home() {
+  const { tables: TABLES, loading: tLoading, error: tError } = useLiveTables();
   return (
     <>
     <style>{css}</style>
@@ -589,6 +586,8 @@ function Home() {
             Pilih meja kosong untuk booking. Kalau semua penuh, masuk ke daftar tunggu.
           </p>
 
+          {tError && <p className="muted" role="alert">Status meja belum bisa dimuat. {tError}</p>}
+          {tLoading && <p className="muted">Memuat status meja…</p>}
           <div className="tables">
             {TABLES.map((t) => (
               <article key={t.id} className="table-card">
@@ -596,8 +595,8 @@ function Home() {
                   <h3>{t.nama}</h3>
                   <span className={`badge badge--${t.status}`}>{STATUS_LABEL[t.status]}</span>
                 </header>
-                <p>Siang <strong>{t.siang}</strong></p>
-                <p>Malam <strong>{t.malam}</strong></p>
+                <p>Siang <strong>{rpJam(t.siang)}</strong></p>
+                <p>Malam <strong>{rpJam(t.malam)}</strong></p>
                 <a
                   href="/billiard"
                   className={`btn ${t.status === "kosong" ? "btn--dark" : "btn--soft"} btn--block`}

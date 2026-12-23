@@ -157,3 +157,71 @@ test('endpoint tidak dikenal & JSON rusak ditangani', async () => {
   const bad = await request(app).post('/api/v1/bookings').set('Content-Type', 'application/json').send('{bad');
   assert.equal(bad.status, 400);
 });
+
+test('admin: jadwal booking, tambah, ubah jadwal, batalkan', async () => {
+  const d = require('../src/lib').addDays(today(), 3);
+  assert.equal((await api('get', '/staff/bookings')).status, 401);
+  const bad = await api('post', '/staff/bookings', staff).send({ mejaId: 1, nama: 'R', tanggal: d, mulai: 15, durasi: 1 });
+  assert.equal(bad.status, 400);
+  const mk = await api('post', '/staff/bookings', staff).send({ mejaId: 1, nama: 'Raka · via WhatsApp', tanggal: d, mulai: 15, durasi: 2 });
+  assert.equal(mk.status, 201);
+  const kode = mk.body.data.kode;
+  const clash = await api('post', '/staff/bookings', staff).send({ mejaId: 1, nama: 'Dewi', tanggal: d, mulai: 16, durasi: 1 });
+  assert.equal(clash.status, 409);
+  const list = (await api('get', '/staff/bookings', staff)).body.data;
+  assert.ok(list.find((b) => b.kode === kode && b.status === 'aktif'));
+  // ubah jadwal ke slot yang tumpang tindih dengan dirinya sendiri harus boleh
+  const mv = await api('patch', `/staff/bookings/${kode}`, staff).send({ mejaId: 1, tanggal: d, mulai: 16, durasi: 2 });
+  assert.equal(mv.status, 200);
+  assert.equal(mv.body.data.mulai, 16);
+  assert.equal((await api('delete', `/staff/bookings/${kode}`, staff)).status, 200);
+  assert.equal((await api('patch', `/staff/bookings/${kode}`, staff).send({ mejaId: 1, tanggal: d, mulai: 16, durasi: 1 })).status, 409);
+});
+
+test('owner: tambah, ubah nama, dan hapus menu', async () => {
+  assert.equal((await api('post', '/owner/menu', staff).send({ category: 'coffee', subcategory: 'Espresso based', name: 'Kopi Uji', price: 17000 })).status, 403);
+  const mk = await api('post', '/owner/menu', owner).send({ category: 'coffee', subcategory: 'Espresso based', name: 'Kopi Uji', price: 17000 });
+  assert.equal(mk.status, 201);
+  const id = mk.body.data.id;
+  assert.equal((await api('post', '/owner/menu', owner).send({ category: 'coffee', subcategory: 'Espresso based', name: 'kopi uji', price: 1000 })).status, 409);
+  const up = await api('patch', `/owner/menu/${id}`, owner).send({ name: 'Kopi Uji 2', price: 18000 });
+  assert.equal(up.body.data.nama, 'Kopi Uji 2');
+  assert.ok((await api('get', '/menu')).body.data.coffee['Espresso based'].some((i) => i.nama === 'Kopi Uji 2'));
+  assert.equal((await api('delete', `/owner/menu/${id}`, owner)).status, 200);
+  assert.equal((await api('delete', `/owner/menu/${id}`, owner)).status, 404);
+});
+
+test('integrasi AI: respons FastAPI dinormalkan (aksi chat, ringkasan, promo, prediksi)', async () => {
+  const ai = require('../src/services/ai');
+  const orig = { ...ai };
+  const seen = {};
+  ai.chat = async () => ({ reply: 'Terima kasih masukannya.', intent: 'feedback_keluhan', confidence: 0.9, action: 'forward_owner' });
+  ai.predictSentiment = async () => ({ sentiment: 'negatif', confidence: 0.8 });
+  ai.weeklySummary = async (w) => { seen.weekly = w; return { summary: 'Ringkasan uji.', used_llm: true }; };
+  ai.quietHours = async () => ({ quiet_hours: ['Selasa 14.00-16.00'] });
+  ai.promoCaption = async (p) => { seen.promo = p; return { caption: 'Yuk main!', used_llm: false }; };
+  ai.forecast = async () => ({ model_terpilih: 'RandomForest', prediksi: [], slot_sepi: ['Selasa 14.00-16.00'], keterbatasan: [] });
+  try {
+    const chat = await api('post', '/chat').send({ pesan: 'pelayanannya lambat banget', channel: 'web' });
+    assert.equal(chat.body.data.aksi.href, '/bantuan');
+    assert.equal(chat.body.data.sumber, 'ai');
+    const fb = (await api('get', '/staff/feedback', staff)).body.data;
+    assert.ok(fb.some((f) => f.pesan === 'pelayanannya lambat banget' && f.sentimen === 'negatif' && f.skor === 0.8));
+
+    const ws = await api('get', '/owner/weekly-summary', owner);
+    assert.equal(ws.body.data.ringkasan, 'Ringkasan uji.');
+    assert.ok(seen.weekly.mingguMulai); // dipetakan ke week_label/metrics di ai.js
+
+    const promo = await api('post', '/owner/promo-draft', owner);
+    assert.equal(promo.body.data.caption, 'Yuk main!');
+    assert.equal(promo.body.data.sumber, 'template');
+    assert.deepEqual(seen.promo.quietHours, ['Selasa 14.00-16.00']);
+
+    const fc = await api('get', '/owner/forecast', owner);
+    assert.equal(fc.body.data.model_terpilih, 'RandomForest');
+    assert.equal(fc.body.data.sumberData, 'SIMULASI (dummy)');
+    assert.equal((await api('get', '/owner/forecast', staff)).status, 403);
+  } finally {
+    Object.assign(ai, orig);
+  }
+});

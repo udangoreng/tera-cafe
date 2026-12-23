@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { sendChatMessage } from "../../services/chatApi";
+import { sendChatMessage, toHistory } from "../../services/chatApi";
+import { sendFeedback } from "../../services/api";
 
 /* ============================================================
    HALAMAN BANTUAN & SARAN TERA — satu file (struktur + CSS + JS)
@@ -263,16 +264,24 @@ function Bantuan() {
   const [pesan, setPesan] = useState("");
   const [error, setError] = useState("");
   const [terkirim, setTerkirim] = useState(false);
+  const [mengirim, setMengirim] = useState(false);
   const adaPII = PII.test(pesan);
 
-  function kirimSaran(e) {
+  async function kirimSaran(e) {
     e.preventDefault();
+    if (mengirim) return;
     if (pesan.trim().length < 10) return setError("Tulis minimal 10 karakter ya, supaya masukanmu bisa dipahami.");
     if (adaPII) return setError("Sepertinya ada nomor telepon atau email di pesanmu. Hapus dulu agar tetap anonim.");
-    /* TODO: kirim ke Express, contoh:
-       fetch("http://localhost:5000/api/saran", { method: "POST", headers: {"Content-Type":"application/json"},
-         body: JSON.stringify({ topik, pesan }) }) */
-    setTerkirim(true);
+    setMengirim(true);
+    setError("");
+    try {
+      await sendFeedback({ topik: topik || "Lainnya", pesan: pesan.trim() });
+      setTerkirim(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMengirim(false);
+    }
   }
 
   function ulang() {
@@ -302,6 +311,7 @@ function Bantuan() {
       const data = await sendChatMessage({
         pesan: val,
         sessionId: sessionId.current,
+        history: toHistory(messages.slice(1)), // lewati sapaan awal
       });
 
       setMessages((current) => [
@@ -312,7 +322,6 @@ function Bantuan() {
           action: data.aksi || null,
         },
       ]);
-      console.info("Sumber jawaban Asisten Tera:", data.sumber || "tidak diketahui");
     } catch (error) {
       setMessages((current) => [
         ...current,
