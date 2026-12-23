@@ -554,7 +554,7 @@ const extraCss = `
 .pill--belum { background: #ece9dc; color: #4b5a54; }
 `;
 
-const KPI_LABEL = { jamRamai: "Jam paling ramai", jamSepi: "Jam paling sepi", hariRamai: "Hari paling ramai", mejaTerbanyak: "Meja paling sering dipakai", durasi: "Rata-rata lama bermain", terlambat: "Giliran terlambat" };
+const KPI_LABEL = { jamRamai: "Jam paling ramai", jamSepi: "Jam paling sepi", hariRamai: "Hari paling ramai", mejaTerbanyak: "Meja paling sering dipakai" };
 
 /* Samakan bentuk indikator dari database (analytics) atau layanan DS (kpis simulasi) */
 function indikator(an, ds) {
@@ -567,8 +567,6 @@ function indikator(an, ds) {
         jamRamai: j(an.jamRamai), jamSepi: j(an.jamSepi),
         hariRamai: an.hariRamai === null ? "–" : HARI[an.hariRamai],
         mejaTerbanyak: an.mejaTerpopuler ? namaMeja(an.mejaTerpopuler) : "–",
-        durasi: an.rataRataDurasiMenit === null ? "–" : `${an.rataRataDurasiMenit} menit`,
-        terlambat: an.persenGiliranTerlambat === null ? "–" : `${an.persenGiliranTerlambat}%`,
       },
       jamData: an.sesiPerJam.map((v, h) => [h, v]).filter(([h]) => h >= BUKA && h < TUTUP),
     };
@@ -580,7 +578,6 @@ function indikator(an, ds) {
       total: k.total_sesi,
       item: {
         jamRamai: k.jam_ramai, jamSepi: k.jam_sepi, hariRamai: k.hari_ramai, mejaTerbanyak: k.meja_terbanyak,
-        durasi: `${k.rata_durasi_menit} menit`, terlambat: `${k.persen_terlambat}%`,
       },
       jamData: Object.entries(k.per_jam).map(([h, v]) => [parseInt(h, 10), v]).filter(([h]) => h >= BUKA && h < TUTUP).sort((a, b) => a[0] - b[0]),
     };
