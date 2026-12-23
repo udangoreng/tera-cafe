@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import {
   auth, getStaffOverview, getAnalytics, getDsSummary, getForecast, getWeeklySummary,
-  getStaffFeedback, createPromoDraft,
+  createPromoDraft,
 } from "../../services/api";
 import { KartuSaran } from "./kritiksaran";
 
@@ -270,7 +270,6 @@ export function AdminLayout({ judul, q = "", setQ, placeholder = "Cari kode atau
         {/* ===== SIDEBAR ===== */}
         <aside className={`side ${drawer ? "is-open" : ""}`} aria-label="Menu admin">
           <Link to={isOwner ? "/dashboard" : "/staff"} className="brand"><b>tera</b><small>Cafe &amp; Billiard</small></Link>
-          <p className="side__label">Operasional</p>
           <nav className="side__nav">
             {nav.map((n) =>
               n.ready ? (
@@ -611,7 +610,6 @@ function Dashboard() {
   const [fcErr, setFcErr] = useState("");
   const [ws, setWs] = useState(null);
   const [wsErr, setWsErr] = useState("");
-  const [fbs, setFbs] = useState([]);
   const [promo, setPromo] = useState("");
   const [promoBusy, setPromoBusy] = useState(false);
   const [promoErr, setPromoErr] = useState("");
@@ -654,7 +652,6 @@ function Dashboard() {
   useEffect(() => {
     getForecast().then((d) => { setFc(d); setFcErr(""); }).catch((e) => setFcErr(e.message));
     getWeeklySummary().then((d) => { setWs(d); setWsErr(""); }).catch((e) => setWsErr(e.message));
-    getStaffFeedback().then((d) => setFbs(d.slice(0, 5))).catch(() => setFbs([]));
   }, []);
 
   async function buatPromo() {
@@ -816,28 +813,20 @@ function Dashboard() {
           {!ws && !wsErr && <p className="empty">Memuat ringkasan…</p>}
           {ws && <p className="dnote" style={{ color: "var(--ink)" }}>{ws.adaData ? ws.ringkasan : "Belum ada data untuk minggu ini."}</p>}
 
-          <h2 style={{ marginTop: 22, fontSize: "1.05rem" }}>Kritik &amp; saran terbaru</h2>
-          {sentimen && (
+          <h2 style={{ marginTop: 22, fontSize: "1.05rem" }}>Sentimen kritik &amp; saran</h2>
+          {sentimen ? (
             <div className="chips">
               <span className="chip">{sentimen.positif} positif</span>
               <span className="chip" style={{ background: "#fde0d0", color: "#b04a17" }}>{sentimen.negatif} negatif</span>
               {sentimen.belumDianalisis > 0 && <span className="chip" style={{ background: "#ece9dc", color: "#4b5a54" }}>{sentimen.belumDianalisis} belum dianalisis</span>}
             </div>
-          )}
-          {fbs.length === 0 ? <p className="dnote">Belum ada kritik atau saran masuk.</p> : (
-            <ul className="fbl">
-              {fbs.map((f) => (
-                <li key={f.id}>
-                  {f.pesan}
-                  <small>{f.topik} · <span className={`pill pill--${f.sentimen || "belum"}`}>{f.sentimen || "belum dianalisis"}</span></small>
-                </li>
-              ))}
-            </ul>
-          )}
+          ) : <p className="dnote">Memuat…</p>}
         </section>
       </div>
 
-        <section className="card">
+      <KartuSaran />
+
+      <section className="card">
         <div className="card__head">
           <h2>Antrean &amp; booking terbaru</h2>
           <span className="tag">{dipanggil.length + menunggu.length} antrean · {booking.length} booking</span>

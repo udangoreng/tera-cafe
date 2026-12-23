@@ -269,7 +269,7 @@ function Staff() {
       <header className="anav">
         <div className="container anav__in">
           <a href="/staff" className="logo">tera<small>Cafe & Billiard</small></a>
-          <span className="anav__label">Operasional / Staf</span>
+          <span className="anav__label">Halaman staf</span>
           <div className="anav__right">
             {auth.getUser() && auth.getUser().role === "owner" && <a href="/dashboard" className="anav__site">Dasbor owner ↗</a>}
             <a href="/" className="anav__site">Lihat website ↗</a>
@@ -285,7 +285,7 @@ function Staff() {
           {/* ===== JUDUL ===== */}
           <div className="stf__top">
             <div>
-              <p className="eyebrow">Operasional hari ini</p>
+              <p className="eyebrow">Hari ini</p>
               <h1>Kelola meja &amp; giliran</h1>
               <p className="stf__sub">
                 {tglHari} • {hmDate(now)} WIB<i>/</i>{data ? "Data langsung dari server" : "Memuat data…"}

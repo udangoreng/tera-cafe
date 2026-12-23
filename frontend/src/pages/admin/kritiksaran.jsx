@@ -3,37 +3,17 @@ import { Link } from "react-router-dom";
 import { AdminLayout } from "./dashboard";
 import { getStaffFeedback } from "../../services/api";
 
-/* KRITIK & SARAN ADMIN — data contoh di localStorage browser */
-const KEY = "tera_saran_demo";
-const AWAL = [{
-  id: "KS-001",
-  judul: "Pencahayaan di area billiard",
-  topik: "Fasilitas",
-  waktu: "2026-11-11T14:00:00+07:00",
-  pesan: "Mohon lampu di sekitar Meja 02 dibuat lebih terang, terutama saat malam. Saat bermain, bola di sudut meja sulit terlihat.",
-}];
-
-function muat() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY));
-    if (Array.isArray(data)) return data;
-  } catch { /* pakai data awal */ }
-  return AWAL;
-}
-
-/* dipanggil dari halaman Bantuan saat pengunjung mengirim saran */
-export function tambahSaran(topik, pesan) {
-  const list = muat();
-  const isi = pesan.trim();
-  const item = {
-    id: `KS-${String(list.length + 1).padStart(3, "0")}`,
-    judul: isi.length > 45 ? `${isi.slice(0, 45)}…` : isi,
-    topik: topik || "Lainnya",
-    waktu: new Date().toISOString(),
-    pesan: isi,
-  };
-  try { localStorage.setItem(KEY, JSON.stringify([...list, item])); } catch { /* abaikan */ }
-}
+/* KRITIK & SARAN ADMIN — data dari back-end (GET /staff/feedback), dikirim anonim dari halaman Bantuan */
+const judulDari = (isi) => (isi.length > 45 ? `${isi.slice(0, 45)}…` : isi);
+const dariApi = (f) => ({
+  id: `KS-${String(f.id).padStart(3, "0")}`,
+  judul: judulDari(f.pesan),
+  topik: f.topik || "Lainnya",
+  waktu: f.dibuat,
+  pesan: f.pesan,
+  sentimen: f.sentimen,
+});
+const labelSentimen = (s) => (s === "positif" ? "Positif" : s === "negatif" ? "Negatif" : "Belum dianalisis");
 
 const tanggal = (iso, bulan) => {
   const d = new Date(iso);
@@ -76,8 +56,17 @@ const css = `
 `;
 
 export default function KritikSaran() {
-  const [list] = useState(muat);
+  const [list, setList] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [err, setErr] = useState("");
   const [pilih, setPilih] = useState(null);
+
+  useEffect(() => {
+    getStaffFeedback()
+      .then((d) => { setList(d.map(dariApi)); setErr(""); })
+      .catch((e) => setErr(e.message))
+      .finally(() => setMemuat(false));
+  }, []);
   const urut = [...list].sort((a, b) => new Date(b.waktu) - new Date(a.waktu));
 
   return (
@@ -88,7 +77,7 @@ export default function KritikSaran() {
         <section className="card ks-detail">
           <div className="ks-atas">
             <span>DETAIL MASUKAN / {pilih.id}</span>
-            <span className="ks-status">Diterima</span>
+            <span className="ks-status">{labelSentimen(pilih.sentimen)}</span>
           </div>
           <h2>{pilih.judul}</h2>
           <p className="ks-meta">{pilih.topik} · Pengguna anonim</p>
@@ -109,18 +98,18 @@ export default function KritikSaran() {
           <section className="card">
             <div className="card__head">
               <div><h2>Kotak masuk</h2><p className="card__sub">Urutan dari masukan terbaru.</p></div>
-              <span className="ks-status">{list.length} masukan contoh</span>
+              <span className="ks-status">{list.length} masukan</span>
             </div>
-            {urut.length === 0 ? <p className="empty">Belum ada masukan.</p> : (
+            {err ? <p className="empty" role="alert">Masukan belum bisa dimuat: {err}</p> : memuat ? <p className="empty">Memuat masukan…</p> : urut.length === 0 ? <p className="empty">Belum ada masukan.</p> : (
               <table className="ks-tbl">
-                <thead><tr><th>Pesan</th><th>Topik</th><th>Dikirim</th><th>Status</th><th>Aksi</th></tr></thead>
+                <thead><tr><th>Pesan</th><th>Topik</th><th>Dikirim</th><th>Sentimen</th><th>Aksi</th></tr></thead>
                 <tbody>
                   {urut.map((s) => (
                     <tr key={s.id}>
                       <td><b>{s.judul}</b><small>{s.id} · Pengguna anonim</small></td>
                       <td>{s.topik}</td>
                       <td>{tanggal(s.waktu, "short")}</td>
-                      <td><span className="ks-status">Diterima</span></td>
+                      <td><span className="ks-status">{labelSentimen(s.sentimen)}</span></td>
                       <td><button type="button" className="ks-btn ks-btn--utama" onClick={() => setPilih(s)}>Lihat detail →</button></td>
                     </tr>
                   ))}
