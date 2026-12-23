@@ -29,7 +29,6 @@ import { KartuSaran } from "./kritiksaran";
 /* ---------------- Menu sidebar ---------------- */
 const NAV = [
   { to: "/dashboard", icon: "grid", label: "Ringkasan", ready: true, end: true, owner: true },
-  { to: "/staff", icon: "table", label: "Operasional", ready: true },
   { to: "/dashboard/booking", icon: "calendar", label: "Booking", ready: true },
   { to: "/dashboard/menu", icon: "book", label: "Kelola menu", ready: true, owner: true },
   { to: "/dashboard/saran", icon: "list", label: "Kritik & Saran", ready: true },
