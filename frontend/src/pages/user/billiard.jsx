@@ -1,13 +1,11 @@
-import { useState, useEffect, useCallback } from "react";
-import useLiveTables from "../../hooks/useLiveTables";
-import { createBooking, joinQueue, getQueueEntry, leaveQueue, getWeeklyScores, postScore } from "../../services/api";
+import { useState } from "react";
 
 /* ============================================================
    HALAMAN BILLIARD TERA — satu file (struktur + CSS + JS)
-   Isi: cek meja & booking, plus daftar tunggu (tombol di bawah halaman).
-   Alamat: /billiard   |   daftar tunggu langsung: /billiard#antrean
+   Isi: cek status meja + booking lewat WhatsApp (tombol "Booking" di kartu meja menuju kartu WhatsApp).
+   Alamat: /billiard   |   tampilan daftar tunggu masih bisa dibuka lewat /billiard#antrean
    GAMBAR: simpan di  frontend/public/images/billiard/  (daftar nama ada di objek IMG)
-   Data meja masih contoh (lihat TODO untuk sambung ke Express).
+   Nomor WhatsApp diatur di konstanta WA_NUMBER. Data meja masih contoh (lihat TODO untuk sambung ke Express).
    ============================================================ */
 
 /* ---------------- CSS ---------------- */
@@ -193,14 +191,6 @@ form .hint:last-child { margin: 12px 0 0; }
 .full-note { margin-top: 22px; }
 
 /* cara main */
-/* kartu booking WhatsApp */
-.wabook { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; background: #fff; border: 1px solid #e6dcc8; border-top: 5px solid var(--orange); border-radius: 18px; padding: 28px 32px; scroll-margin-top: 110px; }
-.wabook h2 { font-size: clamp(1.8rem, 3.4vw, 2.3rem); color: var(--green); margin-bottom: 8px; }
-.wabook p { font-size: .88rem; color: var(--muted); }
-.wabook__num { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-weight: 700; color: var(--green) !important; }
-.wabook__pick { background: var(--orange); color: #fff; font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
-.wabook .btn { flex: none; padding: 15px 28px; }
-
 .howto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
 .howto__item { display: flex; gap: 16px; align-items: flex-start; border-radius: 16px; padding: 22px; background: #fff; border: 1px solid #e6dcc8; transition: transform .25s; }
 .howto__item:hover { transform: translateY(-3px); }
@@ -268,6 +258,14 @@ form .hint:last-child { margin: 12px 0 0; }
 
 .nav__links a.is-active:not(.btn) { color: var(--orange); }
 
+/* kartu booking WhatsApp */
+.wabook { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; background: #fff; border: 1px solid #e6dcc8; border-top: 5px solid var(--orange); border-radius: 18px; padding: 28px 32px; scroll-margin-top: 110px; }
+.wabook h2 { font-size: clamp(1.8rem, 3.4vw, 2.3rem); color: var(--green); margin-bottom: 8px; }
+.wabook p { font-size: .88rem; color: var(--muted); }
+.wabook__num { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-weight: 700; color: var(--green) !important; }
+.wabook__pick { background: var(--orange); color: #fff; font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+.wabook .btn { flex: none; padding: 15px 28px; }
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 960px) {
   .bhero { padding: 44px 0 130px; }
@@ -283,7 +281,6 @@ form .hint:last-child { margin: 12px 0 0; }
   .tcard__media { aspect-ratio: 16 / 9; }
 }
 @media (max-width: 720px) {
-  .nav__links a:last-child { border-bottom: 0; }
   .nav__burger { display: flex; }
   .nav__links { position: absolute; top: 72px; left: 0; right: 0; background: var(--green); flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; display: none; border-bottom: 1px solid rgba(255,255,255,.1); }
   .nav__links.is-open { display: flex; }
@@ -343,6 +340,9 @@ function Navbar() {
               {l.label}
             </a>
           ))}
+          <a href="/billiard" className="btn btn--orange nav__cta" onClick={() => setOpen(false)}>
+            Cek meja
+          </a>
         </nav>
 
         <button
@@ -405,17 +405,19 @@ function hideBroken(e) {
   e.currentTarget.style.visibility = "hidden";
 }
 
-/* Status & tarif meja diambil dari API (GET /tables, SSE /tables/stream). */
-const STATUS_LABEL = { kosong: "Kosong", terpakai: "Terpakai", antrean: "Ditahan" };
+/* ---------------- DATA CONTOH ---------------- */
+/* Nanti ganti dengan data dari API Express (lihat komentar TODO di bawah). */
+const TABLES = [
+  { id: 1, nama: "Meja 01", status: "terpakai", siang: 30000, malam: 35000, info: "Sesi contoh selesai 15.00" },
+  { id: 2, nama: "Meja 02", status: "kosong", siang: 20000, malam: 25000, info: "Siap untuk booking" },
+  { id: 3, nama: "Meja 03", status: "terpakai", siang: 20000, malam: 25000, info: "Sesi contoh selesai 15.30" },
+];
+const STATUS_LABEL = { kosong: "Kosong", terpakai: "Terpakai" };
 const WA_NUMBER = "6282236619600"; // 0822-361-9600 (format internasional, tanpa 0 di depan)
 const WA_DISPLAY = "0822-361-9600";
-const JAM_BUKA = 10;
-const JAM_TUTUP = 24;
-const MULAI_MALAM = 18; // mulai jam ini = tarif malam
 
 const rp = (n) => "Rp" + n.toLocaleString("id-ID");
 const pad = (n) => String(n).padStart(2, "0");
-const jam = (h) => `${pad(h)}.00`;
 const todayISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -423,12 +425,11 @@ const todayISO = () => {
 const tgl = (iso) =>
   new Date(iso + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
-const JAM_OPTIONS = Array.from({ length: JAM_TUTUP - JAM_BUKA }, (_, i) => JAM_BUKA + i);
 const DURASI_OPTIONS = [1, 2, 3, 4];
 
 const LANGKAH = [
-  { no: "01", judul: "Pilih meja", teks: "Lihat meja yang kosong, lalu pilih yang kamu mau.", warna: "orange" },
-  { no: "02", judul: "Isi booking", teks: "Nama panggilan, tanggal, jam mulai, dan durasi bermain.", warna: "aqua" },
+  { no: "01", judul: "Pilih meja", teks: "Lihat meja yang kosong, lalu tekan tombol Booking.", warna: "orange" },
+  { no: "02", judul: "Chat WhatsApp", teks: "Tanyakan ketersediaan dan konfirmasi jadwal main ke tim Tera.", warna: "aqua" },
   { no: "03", judul: "Datang & main", teks: "Tunjukkan kode ke staf. Pembayaran dilakukan di kasir.", warna: "green" },
 ];
 
@@ -455,7 +456,7 @@ function Hero({ eyebrow, title, accent, sub, pill, tone, stamp }) {
 
           <div className="bhero__meta">
             <span className={`pill pill--${tone}`}><i />{pill}</span>
-            {stamp && <span className="bhero__stamp">Diperbarui • {stamp}</span>}
+            {stamp && <span className="bhero__stamp">Data contoh • {stamp}</span>}
           </div>
 
           <ul className="facts">
@@ -480,126 +481,22 @@ function Hero({ eyebrow, title, accent, sub, pill, tone, stamp }) {
 }
 
 /* ---------------- HALAMAN BILLIARD ---------------- */
-/* ---------------- PAPAN SKOR MINGGUAN (EX-7) ---------------- */
-function Scoreboard() {
-  const [papan, setPapan] = useState(null);
-  const [err, setErr] = useState("");
-  const [nama, setNama] = useState("");
-  const [skor, setSkor] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [ok, setOk] = useState("");
-
-  const muat = useCallback(async () => {
-    try { setPapan((await getWeeklyScores()).papan); setErr(""); } catch (e) { setErr(e.message); }
-  }, []);
-  useEffect(() => { muat(); }, [muat]);
-
-  async function kirim(e) {
-    e.preventDefault();
-    if (busy) return;
-    if (!nama.trim()) return setErr("Isi nama panggilan dulu ya.");
-    if (skor === "" || Number.isNaN(Number(skor))) return setErr("Skor harus berupa angka.");
-    setBusy(true); setErr(""); setOk("");
-    try {
-      await postScore({ nama: nama.trim(), skor: Number(skor) });
-      setOk("Skor tercatat!"); setSkor("");
-      await muat();
-    } catch (e2) {
-      setErr(e2.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className="panel rise" style={{ marginTop: 26 }} aria-labelledby="skor-judul">
-      <h2 id="skor-judul">Papan skor mingguan</h2>
-      <p className="hint">Catat hasil mainmu dengan nama panggilan. Papan skor di-reset tiap Senin. Jangan pakai data pribadi.</p>
-      <form onSubmit={kirim} noValidate>
-        <div className="fgrid">
-          <label className="field"><span>Nama panggilan</span><input type="text" maxLength={30} value={nama} onChange={(e) => { setNama(e.target.value); setErr(""); }} /></label>
-          <label className="field"><span>Skor</span><input type="number" inputMode="numeric" min="0" max="9999" value={skor} onChange={(e) => { setSkor(e.target.value); setErr(""); }} /></label>
-        </div>
-        {err && <p className="error" role="alert">{err}</p>}
-        {ok && <p className="hint" role="status">{ok}</p>}
-        <button type="submit" className="btn btn--dark" disabled={busy}>{busy ? "Mengirim…" : "Catat skor"}</button>
-      </form>
-      {papan && (papan.length === 0 ? <p className="hint" style={{ marginTop: 14 }}>Belum ada skor minggu ini. Jadilah yang pertama!</p> : (
-        <ol style={{ listStyle: "none", padding: 0, margin: "16px 0 0", display: "grid", gap: 8 }}>
-          {papan.map((p) => (
-            <li key={p.nama} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid #e6dcc8", paddingTop: 8 }}>
-              <span><b>{p.peringkat}.</b> {p.nama}</span><b>{p.skor}</b>
-            </li>
-          ))}
-        </ol>
-      ))}
-    </section>
-  );
-}
-
 function Billiard() {
   const [view, setView] = useState(() => (window.location.hash === "#antrean" ? "waiting" : "booking"));
 
-  const { tables: TABLES, loading: tablesLoading, error: tablesError } = useLiveTables();
-
-  /* --- booking --- */
+  /* --- meja yang dipilih (dipakai untuk isi pesan WhatsApp) --- */
   const [selectedId, setSelectedId] = useState(null);
-  const [form, setForm] = useState({ nama: "", tanggal: todayISO(), mulai: 14, durasi: 1 });
-  const [error, setError] = useState("");
-  const [booked, setBooked] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
 
   /* --- waiting list --- */
   const [wForm, setWForm] = useState({ nama: "", pref: "any", durasi: 1 });
   const [wError, setWError] = useState("");
-  const [ticket, setTicket] = useState(null); // respons GET /queue/:kode
-  const [wSubmitting, setWSubmitting] = useState(false);
+  const [ticket, setTicket] = useState(null);
+  const [ahead, setAhead] = useState(2);
   const [refreshing, setRefreshing] = useState(false);
 
   const now = new Date();
   const stamp = `${tgl(todayISO())}, ${pad(now.getHours())}.${pad(now.getMinutes())}`;
   const jumlahKosong = TABLES.filter((t) => t.status === "kosong").length;
-  const semuaPenuh = TABLES.length > 0 && jumlahKosong === 0;
-
-  /* pilih meja kosong pertama bila belum ada pilihan / pilihan sudah tidak kosong */
-  useEffect(() => {
-    const stillFree = TABLES.some((t) => t.id === selectedId && t.status === "kosong");
-    if (!stillFree) {
-      const first = TABLES.find((t) => t.status === "kosong");
-      setSelectedId(first ? first.id : null);
-    }
-  }, [TABLES, selectedId]);
-
-  /* tiket antrean: pulihkan dari sesi browser, lalu perbarui otomatis tiap 10 detik */
-  const refreshTicket = useCallback(async (code) => {
-    try {
-      const st = await getQueueEntry(code);
-      setTicket(st);
-      if (st.status !== "menunggu" && st.status !== "dipanggil") {
-        try { sessionStorage.removeItem("tera_queue"); } catch { /* abaikan */ }
-      }
-      return st;
-    } catch (e) {
-      if (e.status === 404) {
-        try { sessionStorage.removeItem("tera_queue"); } catch { /* abaikan */ }
-        setTicket(null);
-      }
-      throw e;
-    }
-  }, []);
-
-  useEffect(() => {
-    let saved = null;
-    try { saved = sessionStorage.getItem("tera_queue"); } catch { /* abaikan */ }
-    if (saved) refreshTicket(saved).catch(() => {});
-  }, [refreshTicket]);
-
-  const ticketCode = ticket && (ticket.status === "menunggu" || ticket.status === "dipanggil") ? ticket.kode : null;
-  useEffect(() => {
-    if (!ticketCode) return undefined;
-    const id = setInterval(() => refreshTicket(ticketCode).catch(() => {}), 10000);
-    return () => clearInterval(id);
-  }, [ticketCode, refreshTicket]);
 
   function go(v) {
     setView(v);
@@ -607,93 +504,38 @@ function Billiard() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* --- hitung ringkasan booking --- */
+  /* --- booking lewat WhatsApp --- */
   const table = TABLES.find((t) => t.id === selectedId);
-  const malam = form.mulai >= MULAI_MALAM;
-  const tarif = table ? (malam ? table.malam : table.siang) : 0;
-  const selesai = form.mulai + Number(form.durasi);
-  const lewatTutup = selesai > JAM_TUTUP;
-  const total = tarif * Number(form.durasi);
+  const pesanWA = table
+    ? `Halo Tera, saya ingin booking ${table.nama}. Apakah masih tersedia?`
+    : "Halo Tera, saya ingin booking meja billiard. Apakah masih tersedia?";
+  const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(pesanWA)}`;
 
-  function setF(key, val) {
-    setForm({ ...form, [key]: val });
-    setError("");
+  function bukaBooking(id) {
+    setSelectedId(id);
+    const el = document.getElementById("booking-wa");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  async function submitBooking(e) {
+  function submitWaiting(e) {
     e.preventDefault();
-    if (submitting) return;
-    if (!form.nama.trim()) return setError("Isi nama panggilan dulu ya.");
-    if (lewatTutup) return setError(`Sesi melewati jam tutup (${jam(JAM_TUTUP % 24)}). Kurangi durasi atau pilih jam lebih awal.`);
-    setSubmitting(true);
-    setError("");
-    try {
-      const res = await createBooking({
-        mejaId: selectedId,
-        nama: form.nama.trim(),
-        tanggal: form.tanggal,
-        mulai: Number(form.mulai),
-        durasi: Number(form.durasi),
-      });
-      setBooked(res);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function submitWaiting(e) {
-    e.preventDefault();
-    if (wSubmitting) return;
     if (!wForm.nama.trim()) return setWError("Isi nama panggilan dulu ya.");
-    setWSubmitting(true);
-    setWError("");
-    try {
-      const st = await joinQueue({
-        nama: wForm.nama.trim(),
-        pref: wForm.pref === "any" ? "any" : Number(wForm.pref),
-        durasi: Number(wForm.durasi),
-      });
-      setTicket(st);
-      try { sessionStorage.setItem("tera_queue", st.kode); } catch { /* abaikan */ }
-    } catch (err) {
-      setWError(err.message);
-    } finally {
-      setWSubmitting(false);
-    }
+    /* TODO: kirim ke API Express (POST /api/antrean) lalu simpan hasilnya di state ticket */
+    setTicket({ kode: "A003", nama: wForm.nama.trim(), pref: wForm.pref, durasi: wForm.durasi });
+    setAhead(2);
   }
 
-  async function refreshStatus() {
-    if (!ticket) return;
+  function refreshStatus() {
+    /* TODO: ganti dengan fetch status antrean dari API */
     setRefreshing(true);
-    try {
-      await refreshTicket(ticket.kode);
-      setWError("");
-    } catch (err) {
-      setWError(err.message);
-    } finally {
+    setTimeout(() => {
+      setAhead((a) => Math.max(0, a - 1));
       setRefreshing(false);
-    }
+    }, 700);
   }
 
-  async function cancelTicket() {
-    if (!ticket) return;
-    try {
-      await leaveQueue(ticket.kode);
-      try { sessionStorage.removeItem("tera_queue"); } catch { /* abaikan */ }
-      setTicket(null);
-      setWError("");
-    } catch (err) {
-      setWError(err.message);
-    }
-  }
-
-  const ahead = ticket && ticket.ahead !== null && ticket.ahead !== undefined ? ticket.ahead : 0;
-  const tk = ticket || { kode: "A---", nama: "", pref: "any", durasi: 1 };
-  const tkPref = tk.pref === "any" ? "meja mana saja" : (TABLES.find((t) => String(t.id) === String(tk.pref)) || {}).nama || `Meja ${tk.pref}`;
-  const ticketActive = ticket && (ticket.status === "menunggu" || ticket.status === "dipanggil");
-  const ticketDone = ticket && !ticketActive;
+  const tk = ticket || { kode: "A003", nama: "", pref: "any", durasi: 1 };
+  const tkPref = tk.pref === "any" ? "meja mana saja" : TABLES.find((t) => String(t.id) === String(tk.pref))?.nama;
 
   return (
     <>
@@ -709,15 +551,13 @@ function Billiard() {
               title="Pilih meja."
               accent="Siapkan permainanmu."
               sub="Status diperbarui oleh staf. Booking untuk meja kosong; daftar tunggu saat semua meja penuh."
-              pill={tablesLoading ? "Memuat status meja…" : tablesError ? "Status meja belum bisa dimuat" : jumlahKosong > 0 ? `${jumlahKosong} dari ${TABLES.length} meja kosong sekarang` : "Semua meja sedang terpakai"}
-              tone={!tablesLoading && !tablesError && jumlahKosong > 0 ? "ok" : "busy"}
+              pill={jumlahKosong > 0 ? `${jumlahKosong} dari ${TABLES.length} meja kosong sekarang` : "Semua meja sedang terpakai"}
+              tone={jumlahKosong > 0 ? "ok" : "busy"}
               stamp={stamp}
             />
 
             <div className="container bbody">
               {/* kartu meja */}
-              {tablesError && <p className="error" role="alert">{tablesError}</p>}
-              {tablesLoading && <p className="muted">Memuat status meja…</p>}
               <div className="tgrid">
                 {TABLES.map((t, i) => {
                   const free = t.status === "kosong";
@@ -746,12 +586,12 @@ function Billiard() {
                           <button
                             type="button"
                             className={`btn btn--block ${chosen ? "btn--orange" : "btn--dark"}`}
-                            onClick={() => { setSelectedId(t.id); setBooked(null); }}
+                            onClick={() => bukaBooking(t.id)}
                           >
-                            {chosen ? `Pilih ${t.nama} ✓` : `Pilih ${t.nama}`}
+                            Booking
                           </button>
                         ) : (
-                          <button type="button" className="btn btn--soft btn--block" disabled>{t.status === "antrean" ? "Ditahan untuk antrean" : "Sedang digunakan"}</button>
+                          <button type="button" className="btn btn--soft btn--block" disabled>Sedang digunakan</button>
                         )}
                       </div>
                     </article>
@@ -759,94 +599,11 @@ function Billiard() {
                 })}
               </div>
 
-              {/* form + ringkasan */}
-              {table ? (
-                <div className="bgrid">
-                  <section className="panel panel--form">
-                    <h2>Booking {table.nama}</h2>
-                    <ol className="steps">
-                      <li className="on">01 Pilih meja</li>
-                      <li className="on">02 Isi booking</li>
-                      <li className={booked ? "on" : ""}>03 Simpan kode</li>
-                    </ol>
-
-                    {booked ? (
-                      <div className="done">
-                        <p className="eyebrow eyebrow--dark">Booking berhasil</p>
-                        <div className="done__code">{booked.kode}</div>
-                        <p>
-                          Atas nama <strong>{booked.nama}</strong> · {booked.meja} · {tgl(booked.tanggal)} · {jam(booked.mulai)}–{jam(booked.selesai % 24)} · {rp(booked.total)}
-                        </p>
-                        <p className="muted">Simpan kode ini dan tunjukkan ke staf saat tiba. Pembayaran dilakukan di kasir.</p>
-                        <button type="button" className="btn btn--soft" onClick={() => setBooked(null)}>Buat booking lain</button>
-                      </div>
-                    ) : (
-                      <form onSubmit={submitBooking} noValidate>
-                        <div className="fgrid">
-                          <label className="field">
-                            <span>Nama panggilan</span>
-                            <input type="text" placeholder="Nama panggilan" value={form.nama} onChange={(e) => setF("nama", e.target.value)} />
-                          </label>
-                          <label className="field">
-                            <span>Tanggal kunjungan</span>
-                            <input type="date" min={todayISO()} value={form.tanggal} onChange={(e) => setF("tanggal", e.target.value)} />
-                          </label>
-                          <label className="field">
-                            <span>Jam mulai</span>
-                            <select value={form.mulai} onChange={(e) => setF("mulai", Number(e.target.value))}>
-                              {JAM_OPTIONS.map((h) => <option key={h} value={h}>{jam(h)}</option>)}
-                            </select>
-                          </label>
-                          <label className="field">
-                            <span>Durasi bermain</span>
-                            <select value={form.durasi} onChange={(e) => setF("durasi", Number(e.target.value))}>
-                              {DURASI_OPTIONS.map((d) => <option key={d} value={d}>{d} jam</option>)}
-                            </select>
-                          </label>
-                        </div>
-                        <p className="hint">Nama panggilan digunakan staf untuk memanggil giliranmu. Booking tidak mengubah status meja; staf yang memperbarui saat kamu tiba.</p>
-                        {error && <p className="error" role="alert">{error}</p>}
-                        <button type="submit" className="btn btn--dark btn--block" disabled={submitting}>{submitting ? "Memproses…" : "Buat booking ↗"}</button>
-                      </form>
-                    )}
-                  </section>
-
-                  <aside className="panel panel--mint">
-                    <Ball n="8" color="#14181a" size={46} className="ball--corner" />
-                    <h2>Ringkasan booking</h2>
-                    <p className="sum__top">
-                      <strong>{table.nama}</strong>
-                      <span className={`tag ${malam ? "tag--night" : "tag--day"}`}>Tarif {malam ? "malam" : "siang"}</span>
-                    </p>
-                    <p className="sum__date">
-                      {tgl(form.tanggal)} / {jam(form.mulai)}–{lewatTutup ? "…" : jam(selesai % 24)}
-                    </p>
-                    <hr />
-                    <p className="sum__label">Estimasi biaya</p>
-                    <p className="sum__total">{rp(total)}</p>
-                    <p className="sum__pay">Pembayaran dilakukan di kasir.</p>
-                    <p className="muted">
-                      Saat giliran tiba, toleransi maksimal 10 menit. Jika terlambat, staf dapat memberikan giliran kepada antrean berikutnya.
-                    </p>
-                  </aside>
-                </div>
-              ) : (
-                !tablesLoading && (
-                  <div className="panel full-note">
-                    <h2>{tablesError ? "Status meja belum bisa dimuat" : "Semua meja sedang terpakai"}</h2>
-                    <p className="muted">{tablesError ? "Periksa koneksi lalu muat ulang halaman." : "Masuk daftar tunggu supaya giliranmu aman."}</p>
-                  </div>
-                )
-              )}
-
-              {/* cara main */}
-              <Scoreboard />
-
-              {/* alternatif: tanya langsung via WhatsApp */}
+              {/* booking lewat WhatsApp */}
               <section id="booking-wa" className="wabook rise">
                 <div className="wabook__text">
-                  <h2>Lebih suka tanya langsung?</h2>
-                  <p>Hubungi tim Tera lewat WhatsApp untuk menanyakan ketersediaan atau mengubah jadwal booking.</p>
+                  <h2>Booking lewat WhatsApp</h2>
+                  <p>Hubungi tim Tera untuk menanyakan ketersediaan dan konfirmasi jadwal main.</p>
                   <p className="wabook__num">
                     {table ? <span className="wabook__pick">{table.nama} dipilih</span> : null}
                     WhatsApp {WA_DISPLAY}
@@ -854,15 +611,16 @@ function Billiard() {
                 </div>
                 <a
                   className="btn btn--dark"
-                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(table ? `Halo Tera, saya ingin menanyakan ${table.nama}. Apakah masih tersedia?` : "Halo Tera, saya ingin menanyakan ketersediaan meja billiard.")}`}
+                  href={waLink}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Hubungi Tera via WhatsApp ${WA_DISPLAY}`}
+                  aria-label={`Booking via WhatsApp ke ${WA_DISPLAY}`}
                 >
-                  Tanya via WhatsApp ↗
+                  Booking via WhatsApp ↗
                 </a>
               </section>
 
+              {/* cara main */}
               <div className="howto">
                 {LANGKAH.map((l) => (
                   <div key={l.no} className={`howto__item howto__item--${l.warna}`}>
@@ -895,9 +653,6 @@ function Billiard() {
                 </div>
               </section>
 
-              <button type="button" className="textlink" onClick={() => go("waiting")}>
-                Semua meja penuh? Masuk daftar tunggu ↗
-              </button>
             </div>
           </>
         )}
@@ -910,19 +665,19 @@ function Billiard() {
               title="Meja penuh?"
               accent="Amankan giliranmu."
               sub="Masuk daftar tunggu, simpan kode antrean, lalu pantau giliranmu di halaman ini."
-              pill={semuaPenuh ? "Semua meja sedang terpakai" : jumlahKosong > 0 ? `${jumlahKosong} meja kosong — booking langsung` : "Memuat status meja…"}
-              tone={jumlahKosong > 0 ? "ok" : "busy"}
+              pill="Semua meja sedang terpakai"
+              tone="busy"
             />
 
             <div className="container bbody">
               <div className="alert rise">
                 <div className="alert__main">
-                  <h3>{semuaPenuh ? "Semua meja sedang terpakai" : "Status meja saat ini"}</h3>
+                  <h3>Semua meja sedang terpakai</h3>
                   <ul className="alert__list">
-                    {TABLES.map((t) => <li key={t.id}>{t.nama} • {STATUS_LABEL[t.status]}</li>)}
+                    {TABLES.map((t) => <li key={t.id}>{t.nama} • Terpakai</li>)}
                   </ul>
                 </div>
-                <span>Status langsung dari staf</span>
+                <span>Skenario demo • Data contoh</span>
               </div>
 
               <div className="wgrid">
@@ -933,7 +688,7 @@ function Billiard() {
                       <span>Nama panggilan</span>
                       <input
                         type="text"
-                        placeholder="Nama panggilan"
+                        placeholder="Pemain demo"
                         value={wForm.nama}
                         onChange={(e) => { setWForm({ ...wForm, nama: e.target.value }); setWError(""); }}
                       />
@@ -954,60 +709,41 @@ function Billiard() {
                       </label>
                     </div>
                     {wError && <p className="error" role="alert">{wError}</p>}
-                    <button type="submit" className="btn btn--dark btn--block" disabled={wSubmitting || !!ticketActive}>{wSubmitting ? "Memproses…" : ticketActive ? "Kamu sudah terdaftar" : "Masuk daftar tunggu ↗"}</button>
+                    <button type="submit" className="btn btn--dark btn--block">Masuk daftar tunggu ↗</button>
                     <p className="hint">Tidak ada pembayaran online. Bayar saat di kasir.</p>
                   </form>
                 </section>
 
                 <aside className="ticket rise" style={{ animationDelay: "160ms" }} aria-live="polite">
                   <Ball n="8" color="#14181a" size={64} className="ball--ticket" />
-                  <p className="eyebrow">{ticket ? "Tiket antreanmu" : "Tiket muncul setelah mendaftar"}</p>
+                  <p className="eyebrow">{ticket ? "Tiket antreanmu" : "Contoh tiket setelah mendaftar"}</p>
                   <div className="ticket__code">{tk.kode}</div>
 
-                  {ticketActive && (
-                    <div className="queue" aria-hidden="true">
-                      {Array.from({ length: ahead }, (_, i) => <span key={i} className="queue__dot" />)}
-                      <span className="queue__dot queue__dot--me">Kamu</span>
-                    </div>
-                  )}
+                  <div className="queue" aria-hidden="true">
+                    {Array.from({ length: ahead }, (_, i) => <span key={i} className="queue__dot" />)}
+                    <span className="queue__dot queue__dot--me">Kamu</span>
+                  </div>
 
-                  {ticket && ticket.status === "dipanggil" ? (
+                  {ahead === 0 && ticket ? (
                     <>
                       <h3>Giliranmu tiba!</h3>
-                      <p>
-                        Datang ke kasir untuk {ticket.mejaId ? `Meja ${pad(ticket.mejaId)}` : "mejamu"}
-                        {ticket.batasDatang ? ` sebelum ${pad(new Date(ticket.batasDatang).getHours())}.${pad(new Date(ticket.batasDatang).getMinutes())}` : " dalam 10 menit"}, atas nama {tk.nama}.
-                      </p>
-                    </>
-                  ) : ticketDone ? (
-                    <>
-                      <h3>{ticket.status === "selesai" ? "Sesi dimulai" : "Antrean berakhir"}</h3>
-                      <p>{ticket.status === "terlewat" ? "Giliranmu terlewat karena melebihi toleransi 10 menit. Silakan daftar lagi." : ticket.status === "dibatalkan" ? "Antrean dibatalkan." : "Selamat bermain!"}</p>
-                    </>
-                  ) : ticket ? (
-                    <>
-                      <h3>Menunggu giliran</h3>
-                      <p>
-                        Urutan ke-{ticket.urutan} &nbsp;•&nbsp; {ahead} antrean di depanmu<br />
-                        {typeof ticket.estimasiMenit === "number" ? <>Estimasi tunggu sekitar {ticket.estimasiMenit} menit<br /></> : null}
-                        Preferensi: {tkPref} / Durasi: {tk.durasi} jam
-                      </p>
+                      <p>Datang ke kasir dalam 10 menit, atas nama {tk.nama}.</p>
                     </>
                   ) : (
                     <>
-                      <h3>Belum terdaftar</h3>
-                      <p>Isi formulir di samping untuk mendapat kode antrean dan melihat urutanmu.</p>
+                      <h3>Menunggu giliran</h3>
+                      <p>
+                        Urutan ke-{ahead + 1} &nbsp;•&nbsp; {ahead} antrean di depanmu<br />
+                        Preferensi: {tkPref} / Durasi: {tk.durasi} jam
+                      </p>
                     </>
                   )}
                   {ticket && <p className="ticket__name">Atas nama {tk.nama}</p>}
                   <div className="ticket__foot">
-                    <p>Simpan kode ini. Estimasi berubah sesuai durasi sesi dan pembaruan dari staf; halaman ini memperbarui otomatis.</p>
+                    <p>Simpan kode ini. Perkiraan waktu dapat berubah sesuai durasi sesi dan pembaruan dari staf.</p>
                     <button type="button" className="ticket__refresh" onClick={refreshStatus} disabled={!ticket}>
                       Perbarui status <i className={refreshing ? "spin" : ""}>↻</i>
                     </button>
-                    {ticketActive && (
-                      <button type="button" className="ticket__refresh" onClick={cancelTicket}>Batalkan antrean</button>
-                    )}
                   </div>
                 </aside>
               </div>
@@ -1017,7 +753,7 @@ function Billiard() {
                 <div>
                   <h3>Waktu toleransi saat giliran tiba</h3>
                   <p>
-                    Datang dan konfirmasi ke staf maksimal 10 menit setelah dipanggil. Jika terlambat, giliran dapat diberikan kepada antrean berikutnya. Pantau halaman ini; status diperbarui otomatis.
+                    Datang dan konfirmasi ke staf maksimal 10 menit setelah dipanggil. Jika terlambat, giliran dapat diberikan kepada antrean berikutnya. Pantau halaman ini; notifikasi otomatis belum termasuk dalam MVP.
                   </p>
                 </div>
               </div>
