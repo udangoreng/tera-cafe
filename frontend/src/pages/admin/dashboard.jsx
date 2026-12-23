@@ -4,6 +4,7 @@ import {
   auth, getStaffOverview, getAnalytics, getDsSummary, getForecast, getWeeklySummary,
   getStaffFeedback, createPromoDraft,
 } from "../../services/api";
+import { KartuSaran } from "./kritiksaran";
 
 /* ============================================================
    DASHBOARD ADMIN TERA — satu file (kerangka + halaman Ringkasan)
@@ -31,6 +32,7 @@ const NAV = [
   { to: "/staff", icon: "table", label: "Operasional", ready: true },
   { to: "/dashboard/booking", icon: "calendar", label: "Booking", ready: true },
   { to: "/dashboard/menu", icon: "book", label: "Kelola menu", ready: true, owner: true },
+  { to: "/dashboard/saran", icon: "list", label: "Kritik & Saran", ready: true },
 ];
 const jamWib = () => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).replace(":", ".");
 
@@ -836,7 +838,7 @@ function Dashboard() {
         </section>
       </div>
 
-      <section className="card">
+        <section className="card">
         <div className="card__head">
           <h2>Antrean &amp; booking terbaru</h2>
           <span className="tag">{dipanggil.length + menunggu.length} antrean · {booking.length} booking</span>
@@ -848,3 +850,4 @@ function Dashboard() {
 }
 
 export default Dashboard;
+

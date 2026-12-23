@@ -14,6 +14,7 @@ import Dashboard from "./pages/admin/dashboard";
 import Booking, { BookingBaru, BookingDetail } from "./pages/admin/booking";
 import Staff from "./pages/admin/staff";
 import KelolaMenu from "./pages/admin/kelolamenu";
+import KritikSaran from "./pages/admin/kritiksaran";
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
         <Route path="/dashboard/booking" element={<RequireAuth><Booking /></RequireAuth>} />
         <Route path="/dashboard/booking/baru" element={<RequireAuth><BookingBaru /></RequireAuth>} />
         <Route path="/dashboard/booking/:kode" element={<RequireAuth><BookingDetail /></RequireAuth>} />
+        <Route path="/dashboard/saran" element={<RequireAuth><KritikSaran /></RequireAuth>} />
 
         {/* ----- admin: khusus owner (back-end juga memeriksa role) ----- */}
         <Route path="/dashboard" element={<RequireAuth role="owner"><Dashboard /></RequireAuth>} />

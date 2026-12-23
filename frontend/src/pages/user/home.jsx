@@ -609,7 +609,7 @@ function Home() {
 
           <div className="tables__foot">
             <small>Sesi pertama maksimal 90 menit. Perpanjangan di tempat.</small>
-            <a href="/billiard" className="link">Lihat meja & daftar tunggu →</a>
+            <a href="/billiard" className="link">Lihat meja →</a>
           </div>
         </div>
       </section>
